@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="game-mobile.css">
+  <script>if(window.matchMedia("(max-width: 1023px)").matches){document.documentElement.classList.remove("dark");document.documentElement.classList.add("mg-preboot");}else if(localStorage.getItem("theme")==="dark"||(!("theme" in localStorage)&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");}</script>
+  <meta name="color-scheme" content="light dark">
+  <title>Plinko - PRIMEBET99</title>
+  <link rel="icon" type="image/png" href="imgs/lotus999-logo.png">
+  
+  <!-- Immediate theme script to prevent FOUC -->
+  <script>
+    if (!window.matchMedia("(max-width: 1023px)").matches && (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches))) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="dice.html">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Central Authentication Client Engine -->
+  <script src="auth.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              purple: '#5932EA',
+              purpleHover: '#4B28D6',
+              purpleLight: '#ECEBFE',
+              purpleBg: '#F3F2FE',
+              accentRed: '#FF3358',
+              accentRedHover: '#E6264A',
+            },
+            dashboard: {
+              bg: '#F4F6FC',
+              sidebarText: '#64748B',
+              cardBorder: '#ECEFF6',
+              heading: '#0F172A',
+            }
+          },
+          boxShadow: {
+            card: '0 4px 20px -2px rgba(100, 116, 139, 0.06), 0 2px 6px -1px rgba(100, 116, 139, 0.04)',
+            glowRed: '0 0 25px rgba(255, 51, 88, 0.45)',
+            glowPurple: '0 4px 20px rgba(89, 50, 234, 0.4)',
+            glowGreen: '0 0 25px rgba(16, 185, 129, 0.45)',
+            subtle: '0 2px 8px rgba(148, 163, 184, 0.08)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #EFF3F9;
+      background-image: radial-gradient(ellipse 90% 60% at 50% -10%, rgba(89, 50, 234, 0.05), rgba(239, 243, 249, 0));
+      color: #0F172A;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .dark body {
+      background-color: #070B18;
+      background-image: none;
+      color: #F8FAFC;
+    }
+
+    /* Cross-Document View Transitions (Modern Web Guidance) */
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition {
+        navigation: auto;
+      }
+    }
+    ::view-transition-old(root) {
+      animation: 160ms cubic-bezier(0.4, 0, 1, 1) both gameFadeOut;
+    }
+    ::view-transition-new(root) {
+      animation: 260ms cubic-bezier(0, 0, 0.2, 1) both gameFadeIn;
+    }
+    @keyframes gameFadeOut {
+      to { opacity: 0; transform: scale(0.985); }
+    }
+    @keyframes gameFadeIn {
+      from { opacity: 0; transform: scale(1.015); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    header {
+      view-transition-name: main-header;
+    }
+
+    /* Game Opening Animation */
+    @keyframes gamePortalOpen {
+      0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+        filter: blur(3px);
+      }
+      60% {
+        filter: blur(0);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+    .animate-game-open {
+      animation: gamePortalOpen 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+      will-change: transform, opacity, filter;
+    }
+
+    /* Page leaving animation for game switching */
+    body.page-leaving {
+      opacity: 0;
+      transform: scale(0.99);
+      transition: opacity 140ms ease-out, transform 140ms ease-out;
+    }
+
+    /* Multiplier Bin Bounce */
+    @keyframes binPulse {
+      0% { transform: translateY(0) scale(1); filter: brightness(1); }
+      40% { transform: translateY(6px) scale(0.96); filter: brightness(1.7); }
+      75% { transform: translateY(-2px) scale(1.04); filter: brightness(1.3); }
+      100% { transform: translateY(0) scale(1); filter: brightness(1); }
+    }
+    .animate-bin-hit {
+      animation: binPulse 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Hide number input spinners */
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- ================= TOP HEADER (PIXEL-PERFECT TACKED UNIFICATION) ================= -->
+  <header class="w-full bg-white/90 dark:bg-[#0D1426]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 sticky top-0 z-50 px-3 sm:px-6 py-2.5 flex items-center justify-between min-h-[68px] relative shadow-[0_4px_20px_rgba(0,0,0,0.03)] dark:shadow-none transition-colors duration-200">
+    <a href="index.html" class="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 transition shrink-0">&larr; Lobby</a>
+
+    <!-- Brand Logo (Centered) -->
+    <a href="index.html" class="lg:absolute lg:left-1/2 lg:-translate-x-1/2 flex items-center justify-center shrink-0 group select-none" aria-label="Lotus 999 Home">
+      <div class="flex items-center dark:bg-white/95 dark:px-3.5 dark:py-1.5 dark:rounded-xl dark:shadow-sm transition-transform group-hover:scale-105">
+        <img src="imgs/lotus999-logo.png" alt="Lotus 999" class="h-10 xl:h-11 w-auto object-contain" />
+      </div>
+    </a>
+
+
+
+    <!-- Right Actions -->
+    <div class="flex items-center gap-3 shrink-0">
+
+      <!-- Logged-Out Guest Actions (Always rendered for visitors, hidden when authenticated) -->
+      <div id="headerLoggedOutBtns" class="flex items-center gap-2">
+        <a href="auth.html?mode=login&returnUrl=%2Fplinko.html" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-700 dark:text-slate-200 bg-white/80 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/80 shadow-sm transition transform active:scale-95 cursor-pointer">
+          Log In
+        </a>
+        <a href="auth.html?mode=signup&returnUrl=%2Fplinko.html" class="px-4 py-1.5 rounded-full text-xs font-bold bg-brand-purple hover:bg-brand-purpleHover text-white shadow-glowPurple transition transform active:scale-95 cursor-pointer">
+          Sign Up
+        </a>
+      </div>
+
+      <!-- Logged-In User Controls (Tagged with data-nav-auth="user", hidden by default) -->
+      <div id="headerLoggedInControls" data-nav-auth="user" style="display:none !important;" class="flex items-center gap-2 sm:gap-3">
+        <!-- Quick Balance Pill with Eye toggle -->
+        <div class="flex items-center gap-2 bg-gradient-to-r from-[#F4F6FB] to-[#EDF1F9] dark:from-[#131B32] dark:to-[#131B32] border border-slate-200 dark:border-slate-700/60 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-800 dark:text-slate-200 shadow-sm">
+          <div class="w-4 h-4 rounded-full border-2 border-slate-700 dark:border-slate-300 flex items-center justify-center text-[9px] font-black text-slate-700 dark:text-slate-300 leading-none">
+            ₹
+          </div>
+          <span id="headerBalance" class="tabular-nums font-extrabold font-mono">0.00</span>
+          <!-- Balance Hide/Show Eye Button -->
+          <button id="toggleBalanceBtn" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 ml-1 transition cursor-pointer" title="Show/Hide balance">
+            <svg id="eyeIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Deposit Button -->
+        <a href="wallet.html?tab=deposit" id="headerDepositBtn" class="flex items-center gap-1.5 bg-brand-purple hover:bg-brand-purpleHover text-white text-xs font-bold px-4 py-2 rounded-full shadow-glowPurple transition transform active:scale-95 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Deposit</span>
+        </a>
+
+        <!-- Notification Bell -->
+        <button id="headerNotifBtn" class="w-9 h-9 rounded-full bg-[#F3F5FA] hover:bg-slate-100 dark:bg-[#131B32] dark:hover:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-center relative text-slate-600 dark:text-slate-300 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span id="notifBadge" class="hidden absolute top-1.5 right-1.5 min-w-[14px] h-[14px] px-1 bg-brand-accentRed text-white text-[9px] font-black rounded-full ring-2 ring-white dark:ring-[#0D1426] flex items-center justify-center"></span>
+        </button>
+
+        <!-- User Profile Dropdown Trigger -->
+        <div id="headerProfileEl" class="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer select-none">
+          <div id="headerAvatarInitials" class="w-8 h-8 rounded-full bg-brand-purpleLight dark:bg-[#5932EA]/20 text-brand-purple dark:text-indigo-300 font-black text-xs flex items-center justify-center ring-2 ring-indigo-100 dark:ring-indigo-900/40">
+            U
+          </div>
+          <span id="headerUserName" class="text-xs font-bold text-slate-800 dark:text-slate-200">Account</span>
+          <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Admin Control Center Button (Admin Only) -->
+      <button id="adminPanelBtn" data-admin-only style="display:none !important;" class="flex items-center gap-1.5 bg-gradient-to-r from-amber-500/10 to-amber-600/20 hover:from-amber-500/20 hover:to-amber-600/30 text-amber-600 dark:text-amber-400 border border-amber-500/30 dark:border-amber-500/40 text-xs font-extrabold px-3 py-1.5 rounded-full transition shadow-sm cursor-pointer" title="Open House Rigging & Control Center">
+        <svg class="w-3.5 h-3.5 text-amber-500 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+        </svg>
+        <span>Admin</span>
+      </button>
+
+      <!-- Dark Mode Switch Button -->
+      <button id="themeToggleBtn" class="w-9 h-9 rounded-full bg-[#F3F5FA] hover:bg-slate-100 dark:bg-[#131B32] dark:hover:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-center text-slate-600 dark:text-amber-400 transition cursor-pointer" title="Toggle Dark/Light Mode">
+        <!-- Sun Icon (Shown in Dark Mode) -->
+        <svg id="themeToggleLightIcon" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <!-- Moon Icon (Shown in Light Mode) -->
+        <svg id="themeToggleDarkIcon" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+
+    </div>
+  </header>
+
+  <!-- ================= MAIN BODY CONTAINER ================= -->
+  <div class="flex-1 flex flex-col lg:flex-row max-w-[1720px] w-full mx-auto px-3 sm:px-6 py-3 sm:py-3.5 gap-4 lg:gap-6 animate-game-open">
+
+    <!-- ================= LEFT SIDEBAR ================= -->
+    <aside data-mobile-drawer="true" class="hidden lg:flex w-52 shrink-0 flex-col justify-between py-1">
+      <div class="space-y-4">
+        <!-- Main Navigation Links -->
+        <nav class="space-y-1">
+          <!-- 1. Home -->
+          <a href="index.html" class="flex items-center gap-3.5 px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            <span>Home</span>
+          </a>
+
+
+
+          <!-- 4. Promotions -->
+          <a href="#" class="flex items-center gap-3.5 px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="20 12 20 22 4 22 4 12"></polyline>
+              <rect x="2" y="7" width="20" height="5" rx="1"></rect>
+              <line x1="12" y1="22" x2="12" y2="7"></line>
+              <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+              <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+            </svg>
+            <span>Promotions</span>
+          </a>
+
+          <!-- 5. VIP -->
+          <a href="#" class="flex items-center gap-3.5 px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14v2H5v-2z"></path>
+            </svg>
+            <span>VIP</span>
+          </a>
+
+          <!-- 6. Leaderboard -->
+          <a href="#" class="flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            <span>Leaderboard</span>
+          </a>
+        </nav>
+
+        <!-- GAMES CATEGORY (Matching Screenshot) -->
+        <div>
+          <span class="px-3.5 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">Games</span>
+          <nav class="space-y-1">
+            <!-- 1. Mines -->
+            <a href="mines.html" class="flex items-center gap-3 px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+              <div class="w-5 h-5 flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 24 24" class="w-4 h-4 fill-slate-400 group-hover:fill-slate-700 dark:group-hover:fill-slate-200">
+                  <path d="M12 2a1 1 0 0 1 1 1v1.07A8.001 8.001 0 0 1 20 12a8 8 0 1 1-8-8c.34 0 .68.02 1.01.05V3a1 1 0 0 1-1-1zm6.5 10a6.5 6.5 0 1 0-13 0 6.5 6.5 0 0 0 13 0z"/>
+                  <path d="M19.07 4.93a1 1 0 0 1 1.41 0l1.5 1.5a1 1 0 0 1-1.41 1.41l-1.5-1.5a1 1 0 0 1 0-1.41z"/>
+                </svg>
+              </div>
+              <span>Mines</span>
+            </a>
+
+            <!-- 2. Plinko (ACTIVE) -->
+            <a href="plinko.html" class="flex items-center gap-3 px-3 py-1.5 rounded-xl bg-brand-purple/10 dark:bg-[#5932EA]/25 text-brand-purple dark:text-indigo-300 font-bold text-xs shadow-sm border border-brand-purple/20 dark:border-transparent transition">
+              <svg class="w-4 h-4 text-brand-purple dark:text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              <span>Plinko</span>
+            </a>
+
+            <!-- 3. Dice -->
+            <a href="dice.html" class="flex items-center gap-3 px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+              <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="4"/>
+                <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
+                <circle cx="16" cy="16" r="1.5" fill="currentColor"/>
+              </svg>
+              <span>Dice</span>
+            </a>
+
+            <!-- 4. Hi-Lo -->
+            <a href="hilo.html" class="flex items-center gap-3 px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+              <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="4" y="2" width="12" height="16" rx="2"/>
+                <path d="M8 6h4M8 10h4M8 14h2"/>
+              </svg>
+              <span>Hi-Lo</span>
+            </a>
+
+            <!-- 5. Thimbles -->
+            <a href="thimbles.html" class="flex items-center gap-3 px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+              <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+              </svg>
+              <span>Thimbles</span>
+            </a>
+
+            <!-- 6. Coin Flip (Coming Soon) -->
+            <a href="javascript:void(0)" onclick="showComingSoonModal('Coin Flip'); return false;" data-coming-soon="Coin Flip" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group cursor-pointer">
+              <div class="flex items-center gap-3">
+                <svg class="w-4 h-4 text-slate-400 group-hover:text-amber-500 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M12 7v10M9 9.5h6M9 14.5h6"/>
+                </svg>
+                <span>Coin Flip</span>
+              </div>
+              <span class="text-[9px] uppercase font-black tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded-md shadow-2xs">Soon</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Divider Line -->
+        <div class="border-t border-slate-200/80 dark:border-slate-800 pt-2 space-y-1">
+          <!-- 7. Wallet -->
+          <a href="wallet.html" data-nav-item="wallet" data-nav-auth="user" style="display:none !important;" class="flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+              <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+              <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
+            </svg>
+            <span>Wallet</span>
+          </a>
+
+          <!-- 8. Transactions -->
+          <a href="account.html?tab=transactions" data-nav-item="transactions" data-nav-auth="user" style="display:none !important;" class="flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            </svg>
+            <span>Transactions</span>
+          </a>
+
+          <!-- 9. Account -->
+          <a href="account.html" data-nav-item="account" data-nav-auth="user" style="display:none !important;" class="flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Account</span>
+          </a>
+
+          <!-- 10. Support -->
+          <a href="support.html" data-nav-item="support" class="flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Support</span>
+          </a>
+
+          <!-- 11. Admin Panel (Admin Only) -->
+          <a href="admin.html" data-nav-item="admin" data-nav-auth="admin" style="display:none !important;" class="flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 hover:bg-amber-500/10 dark:hover:bg-amber-500/20 text-xs font-bold transition group" title="Open House Control Center">
+            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1 2.83 2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>
+            <span>Admin Panel</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Bottom Daily Rewards Card -->
+      <div class="bg-gradient-to-b from-[#ECEBFE] via-[#E5E2FE] to-[#DDD9FD] dark:from-[#10182E] dark:to-[#10182E] rounded-2xl p-3 text-center mt-3 border border-indigo-200/80 dark:border-slate-800 shadow-[0_8px_20px_rgba(89,50,234,0.08)] transition-colors">
+        <!-- Purple Calendar Icon -->
+        <div class="w-9 h-9 mx-auto mb-1 flex items-center justify-center">
+          <svg class="w-8 h-8 text-brand-purple dark:text-indigo-400" viewBox="0 0 48 48" fill="none">
+            <!-- Calendar Card Body -->
+            <rect x="6" y="10" width="36" height="32" rx="6" fill="#DCD8FD" class="dark:fill-[#1E2745]" stroke="#5932EA" stroke-width="2.5"/>
+            <!-- Binder Rings -->
+            <rect x="12" y="5" width="4" height="9" rx="2" fill="#5932EA"/>
+            <rect x="32" y="5" width="4" height="9" rx="2" fill="#5932EA"/>
+            <!-- Calendar grid lines -->
+            <line x1="12" y1="22" x2="36" y2="22" stroke="#5932EA" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="16" cy="30" r="2.5" fill="#5932EA"/>
+            <circle cx="24" cy="30" r="2.5" fill="#5932EA"/>
+            <circle cx="32" cy="30" r="2.5" fill="#5932EA"/>
+          </svg>
+        </div>
+        <h4 class="font-extrabold text-slate-900 dark:text-white text-xs">Daily Rewards</h4>
+        <p class="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5 mb-2 font-medium">Claim your daily bonus</p>
+        <button class="w-full bg-brand-purple hover:bg-brand-purpleHover text-white text-[11px] font-bold py-2 rounded-xl shadow-glowPurple transition transform active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>Claim Now</span>
+          <span>&rarr;</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ================= CENTER MAIN GAME CONTENT ================= -->
+    <main class="flex-1 min-w-0 space-y-4">
+
+      <!-- ================= 1. BREADCRUMB / GAME HEADER CARD ================= -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <!-- Back button -->
+          <a href="index.html" class="w-9 h-9 rounded-xl bg-white dark:bg-[#0D1426] border border-slate-200/90 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition active:scale-95" title="Back to Games">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+          </a>
+
+          <!-- Title & Subtitle -->
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-purple to-indigo-500 flex items-center justify-center text-white shadow-glowPurple">
+              <svg class="w-5 h-5 fill-white" viewBox="0 0 24 24">
+                <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5zm0 4.5l5 2.8v4.2c0 3.3-2.1 6.3-5 7.2-2.9-.9-5-3.9-5-7.2v-4.2l5-2.8z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-xl font-black tracking-tight text-slate-900 dark:text-white leading-none">Plinko</h1>
+                <svg aria-hidden="true" class="w-4 h-4 text-amber-400 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">
+                Drop the ball and let luck do the work. Land in a high multiplier slot!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Help & Provably Fair Buttons -->
+        <div class="flex items-center gap-2">
+          <button id="howToPlayBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#0D1426] border border-slate-200/90 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition active:scale-95">
+            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>How to Play ?</span>
+          </button>
+
+          <button id="provablyFairBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#0D1426] border border-slate-200/90 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition active:scale-95">
+            <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <polyline points="9 12 11 14 15 10"/>
+            </svg>
+            <span>Provably Fair</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= 2. MAIN GAME ARENA (BOARD + CONTROLS) ================= -->
+      <div class="grid grid-cols-12 gap-5">
+
+        <!-- LEFT: PLINKO BOARD (7 COLUMNS) -->
+        <div class="col-span-12 lg:col-span-7 bg-[#0B1021] dark:bg-[#090D1C] rounded-2xl p-3 sm:p-4 border border-slate-800 shadow-[0_12px_30px_-5px_rgba(10,15,35,0.4)] flex flex-col justify-between items-center relative overflow-hidden select-none min-h-[380px] sm:min-h-[490px]">
+          
+          <!-- Neon ambient backdrop glows -->
+          <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-64 h-32 bg-brand-purple/20 blur-3xl pointer-events-none"></div>
+          <div class="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-brand-purple/10 to-transparent pointer-events-none"></div>
+
+          <!-- Top Drop Nozzle Indicator -->
+          <div class="relative z-10 flex flex-col items-center mb-1">
+            <div id="plinkoNozzle" class="w-8 h-8 rounded-full bg-gradient-to-tr from-brand-purple to-indigo-400 p-0.5 shadow-[0_0_15px_rgba(139,92,246,0.8)] animate-pulse transition-transform duration-100">
+              <div class="w-full h-full rounded-full bg-[#181135] flex items-center justify-center">
+                <div class="w-3 h-3 rounded-full bg-white shadow-[0_0_8px_#FFF]"></div>
+              </div>
+            </div>
+            <!-- Subtitle guide dots -->
+            <div class="flex gap-4 text-[9px] font-bold text-slate-500 mt-0.5">
+              <span>▲</span>
+            </div>
+          </div>
+
+          <!-- Canvas Plinko Physics Board -->
+          <div class="relative w-full flex-1 flex items-center justify-center z-10">
+            <canvas id="plinkoCanvas" class="w-full max-w-[530px] h-[270px] sm:h-[370px] block"></canvas>
+          </div>
+
+          <!-- Multiplier Bins Row Container (Dynamic DOM overlay at bottom of canvas) -->
+          <div id="binsContainer" class="w-full max-w-[530px] flex items-center justify-between gap-0.5 sm:gap-1 px-0.5 sm:px-1 z-20 mt-1">
+            <!-- Dynamically populated bins (8, 12, or 16 rows) -->
+          </div>
+        </div>
+
+        <!-- RIGHT: GAME CONTROLS CARD (5 COLUMNS) -->
+        <div class="col-span-12 lg:col-span-5 bg-white dark:bg-[#0D1426] rounded-2xl p-4 sm:p-5 border border-slate-200/90 dark:border-slate-800/80 shadow-[0_10px_25px_-5px_rgba(50,60,110,0.06)] flex flex-col justify-between transition-colors">
+          
+          <div>
+            <!-- Segmented Pill Tab: Manual vs Auto Play -->
+            <div class="bg-[#F1F4FA] dark:bg-[#131B32] p-1 rounded-xl flex text-xs font-extrabold mb-4 border border-slate-200/50 dark:border-transparent">
+              <button id="tabManual" class="flex-1 py-1.5 rounded-lg bg-white dark:bg-[#1C2644] text-brand-purple dark:text-indigo-400 shadow-sm border border-brand-purple/20 dark:border-transparent transition">
+                Manual
+              </button>
+              <button id="tabAutoPlay" class="flex-1 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition">
+                Auto Play
+              </button>
+            </div>
+
+            <!-- Bet Amount Section -->
+            <div class="mb-4">
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">Bet Amount</label>
+              
+              <!-- Input box with decrement and increment buttons -->
+              <div class="flex items-center bg-[#F1F4FA] dark:bg-[#131B32] rounded-xl border border-slate-200/80 dark:border-slate-700/80 p-1 mb-2.5">
+                <div class="flex-1 px-3 flex items-center gap-1.5 font-black text-slate-900 dark:text-white text-sm">
+                  <span>₹</span>
+                  <input id="betInput" type="number" min="10" step="10" value="100" class="w-full bg-transparent font-black text-slate-900 dark:text-white focus:outline-none font-mono">
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button id="btnMinus" class="w-8 h-8 rounded-lg bg-white dark:bg-[#1C2644] hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center font-black text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700 text-sm shadow-2xs transition active:scale-95" title="Decrease Bet">
+                    —
+                  </button>
+                  <button id="btnPlus" class="w-8 h-8 rounded-lg bg-white dark:bg-[#1C2644] hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center font-black text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700 text-sm shadow-2xs transition active:scale-95" title="Increase Bet">
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick Presets -->
+              <div class="grid grid-cols-4 gap-2" id="quickBetGroup">
+                <button data-amount="10" class="quick-bet-btn py-1.5 rounded-xl text-xs font-bold bg-[#F1F4FA] dark:bg-[#131B32] hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 transition active:scale-95">₹ 10</button>
+                <button data-amount="100" class="quick-bet-btn py-1.5 rounded-xl text-xs font-black bg-brand-purple/10 dark:bg-brand-purple/20 text-brand-purple dark:text-indigo-300 border border-brand-purple/40 dark:border-brand-purple/50 transition active:scale-95">₹ 100</button>
+                <button data-amount="500" class="quick-bet-btn py-1.5 rounded-xl text-xs font-bold bg-[#F1F4FA] dark:bg-[#131B32] hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 transition active:scale-95">₹ 500</button>
+                <button data-amount="1000" class="quick-bet-btn py-1.5 rounded-xl text-xs font-bold bg-[#F1F4FA] dark:bg-[#131B32] hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 transition active:scale-95">₹ 1,000</button>
+              </div>
+            </div>
+
+            <!-- Rows (Risk Level) Section -->
+            <div class="mb-4">
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">Rows (Risk Level)</label>
+              <div class="grid grid-cols-3 gap-2" id="rowsSelectorGroup">
+                <button data-rows="8" class="row-selector-btn py-2 rounded-xl text-xs font-black bg-[#F1F4FA] dark:bg-[#131B32] text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/60 transition active:scale-95">8</button>
+                <button data-rows="12" class="row-selector-btn py-2 rounded-xl text-xs font-black bg-[#F1F4FA] dark:bg-[#131B32] text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/60 transition active:scale-95">12</button>
+                <button data-rows="16" class="row-selector-btn py-2 rounded-xl text-xs font-black bg-brand-purple text-white shadow-glowPurple border border-brand-purple transition active:scale-95">16</button>
+              </div>
+            </div>
+
+            <!-- Auto Play Extra Options (Shown when Auto Play is toggled) -->
+            <div id="autoPlayOptions" class="hidden space-y-3 mb-4 p-3 rounded-xl bg-slate-50 dark:bg-[#131B32]/60 border border-slate-200/70 dark:border-slate-700/60">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Number of Drops:</span>
+                <div class="flex gap-1" id="autoDropsSelector">
+                  <button data-drops="10" class="auto-drop-btn px-2.5 py-1 rounded-lg text-xs font-black bg-brand-purple text-white shadow-sm">10</button>
+                  <button data-drops="25" class="auto-drop-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">25</button>
+                  <button data-drops="50" class="auto-drop-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">50</button>
+                  <button data-drops="0" class="auto-drop-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">∞</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+                <span>Drop Speed:</span>
+                <select id="autoSpeedSelect" class="bg-white dark:bg-[#1C2644] border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-none">
+                  <option value="600">Normal (600ms)</option>
+                  <option value="300" selected>Fast (300ms)</option>
+                  <option value="140">Turbo (140ms)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Main Play / Auto Drop Action Button -->
+            <div class="mt-4">
+              <button id="mainDropBtn" class="w-full bg-brand-purple hover:bg-brand-purpleHover text-white font-extrabold text-sm py-3.5 rounded-xl shadow-glowPurple transition-all flex items-center justify-center gap-2 transform active:scale-98 cursor-pointer">
+                <!-- Drop Triangle Icon -->
+                <svg id="dropIcon" class="w-4 h-4 fill-white" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+                <span id="dropBtnText">Drop Ball</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bottom Status Hint -->
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500 font-bold">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              99% Provably Fair RTP
+            </span>
+            <span id="activeBallsCount" class="font-mono text-slate-600 dark:text-slate-300">0 balls in play</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= 3. BETTING HISTORY TABLE (FULL WIDTH) ================= -->
+      <section class="bg-white dark:bg-[#0D1426] rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800/80 shadow-[0_10px_25px_-5px_rgba(50,60,110,0.06)] transition-colors">
+        <!-- Header Controls -->
+        <div class="flex items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800 mb-3">
+          <div class="flex items-center gap-2">
+            <!-- Clock icon -->
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <h3 class="font-black text-sm text-slate-900 dark:text-white">Betting History</h3>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <!-- Filter Tabs -->
+            <div class="bg-[#F1F4FA] dark:bg-[#131B32] p-0.5 rounded-xl flex text-xs font-bold border border-slate-200/60 dark:border-transparent">
+              <button id="filterAll" class="history-filter-btn px-3 py-1 rounded-lg bg-brand-purple text-white shadow-sm transition">All</button>
+              <button id="filterWins" class="history-filter-btn px-3 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Wins</button>
+              <button id="filterLosses" class="history-filter-btn px-3 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Losses</button>
+            </div>
+
+            <!-- Page Size Dropdown -->
+            <div class="relative">
+              <select class="bg-[#F1F4FA] dark:bg-[#131B32] border border-slate-200/60 dark:border-transparent rounded-xl px-3 py-1 text-xs font-bold text-slate-700 dark:text-slate-300 focus:outline-none cursor-pointer">
+                <option>50 per page</option>
+                <option>25 per page</option>
+                <option>10 per page</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto" role="region" aria-label="Betting History" tabindex="0">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="text-[11px] font-bold text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800 pb-2">
+                <th class="py-2.5 font-bold">#</th>
+                <th class="py-2.5 font-bold">Time</th>
+                <th class="py-2.5 font-bold">Bet Amount</th>
+                <th class="py-2.5 font-bold">Rows</th>
+                <th class="py-2.5 font-bold">Result</th>
+                <th class="py-2.5 font-bold">Multiplier</th>
+                <th class="py-2.5 font-bold text-right">Profit</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 font-medium">
+              <!-- Dynamically Populated Rows -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================= RIGHT SIDEBAR ================= -->
+    <aside class="w-full lg:w-72 shrink-0 space-y-4">
+
+      <!-- ================= 1. LIVE STATISTICS ================= -->
+      <div class="bg-white dark:bg-[#0D1426] rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800/80 shadow-[0_10px_25px_-5px_rgba(50,60,110,0.06)] transition-colors">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h4 class="font-black text-xs text-slate-900 dark:text-white">Live Statistics</h4>
+            <span class="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-500/30 text-[9px] font-black text-emerald-600 dark:text-emerald-400">Live</span>
+          </div>
+
+          <button class="flex items-center gap-1 text-[11px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg">
+            <span>24h</span>
+            <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 3 Stats KPI Row -->
+        <div class="grid grid-cols-3 gap-2">
+          <!-- Total Bets -->
+          <div class="bg-[#F8FAFC] dark:bg-[#131B32] p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 flex flex-col justify-between">
+            <div class="w-6 h-6 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-500 flex items-center justify-center mb-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+              </svg>
+            </div>
+            <div>
+              <span class="text-[9px] font-bold text-slate-400 dark:text-slate-400 block leading-tight">Total Bets</span>
+              <span id="statTotalBets" class="font-black text-xs text-slate-900 dark:text-white tabular-nums">0</span>
+            </div>
+          </div>
+
+          <!-- Total Wagered -->
+          <div class="bg-[#F8FAFC] dark:bg-[#131B32] p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 flex flex-col justify-between">
+            <div class="w-6 h-6 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-500 flex items-center justify-center mb-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/>
+              </svg>
+            </div>
+            <div>
+              <span class="text-[9px] font-bold text-slate-400 dark:text-slate-400 block leading-tight">Total Wagered</span>
+              <span id="statTotalWagered" class="font-black text-[11px] text-slate-900 dark:text-white tabular-nums">₹ 0</span>
+            </div>
+          </div>
+
+          <!-- Biggest Win -->
+          <div class="bg-[#F8FAFC] dark:bg-[#131B32] p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 flex flex-col justify-between">
+            <div class="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-500 flex items-center justify-center mb-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
+              </svg>
+            </div>
+            <div>
+              <span class="text-[9px] font-bold text-slate-400 dark:text-slate-400 block leading-tight">Biggest Win</span>
+              <span id="statBiggestWin" class="font-black text-[11px] text-slate-900 dark:text-white tabular-nums">₹ 0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 2. RECENT DROPS (LIVE) ================= -->
+      <div class="bg-white dark:bg-[#0D1426] rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800/80 shadow-[0_10px_25px_-5px_rgba(50,60,110,0.06)] transition-colors">
+        <h4 class="font-extrabold text-xs text-slate-900 dark:text-white mb-2.5 flex items-center justify-between">
+          <span>Recent Drops (Live)</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        </h4>
+
+        <!-- 2 Rows of 5 Multiplier Pills -->
+        <div id="recentDropsGrid" class="grid grid-cols-5 gap-1.5 text-center">
+          <!-- Dynamically populated / Default matches reference image -->
+        </div>
+      </div>
+
+      <!-- ================= 3. RISK VS REWARD ================= -->
+      <div class="bg-white dark:bg-[#0D1426] rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800/80 shadow-[0_10px_25px_-5px_rgba(50,60,110,0.06)] transition-colors">
+        <h4 class="font-extrabold text-xs text-slate-900 dark:text-white mb-3">Risk vs Reward</h4>
+
+        <div class="space-y-2.5 text-xs">
+          <!-- Low -->
+          <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-[#131B32] border border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-500 flex items-center justify-center font-bold text-[10px]">
+                <svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              </div>
+              <div>
+                <span class="font-bold text-slate-800 dark:text-slate-200 block text-[11px]">Low (8 rows)</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] text-slate-400 block">Higher chance</span>
+              <span class="text-[9px] text-slate-400 block font-medium">Lower reward</span>
+            </div>
+          </div>
+
+          <!-- Medium -->
+          <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-[#131B32] border border-slate-100 dark:border-slate-800">
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-500 flex items-center justify-center font-bold text-[10px]">
+                <svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              </div>
+              <div>
+                <span class="font-bold text-slate-800 dark:text-slate-200 block text-[11px]">Medium (12 rows)</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] text-slate-400 block">Balanced</span>
+            </div>
+          </div>
+
+          <!-- High -->
+          <div class="flex items-center justify-between p-2 rounded-xl bg-brand-purple/5 dark:bg-brand-purple/20 border border-brand-purple/30">
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-500 flex items-center justify-center font-bold text-[10px]">
+                <svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><path d="M12 23c-3.9 0-7-3.1-7-7 0-3.1 1.9-5.8 4.6-7.7-.2 1.8.5 3.1 1.8 3.7-.3-2.6 1-5.8 3.6-8 0 2.9 1.6 5.1 3.2 6.8C19.4 12.1 20 14 20 16c0 3.9-3.6 7-8 7z"/></svg>
+              </div>
+              <div>
+                <span class="font-bold text-brand-purple dark:text-indigo-300 block text-[11px]">High (16 rows)</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] text-slate-400 block">Lower chance</span>
+              <span class="text-[9px] text-brand-purple dark:text-indigo-400 font-bold block">Higher reward</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 4. PLINKO TOURNAMENT PROMO CARD ================= -->
+      <div class="relative rounded-2xl p-4 overflow-hidden bg-gradient-to-br from-[#1E113E] via-[#261352] to-[#150B2D] text-white shadow-card border border-purple-900/50 group">
+        <!-- Ambient Purple glow -->
+        <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-brand-purple/30 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <h4 class="font-black text-sm text-white leading-tight">Plinko Tournament</h4>
+          <p class="text-[10px] text-purple-200/80 font-medium mt-0.5 mb-3">Climb the leaderboard and win rewards!</p>
+          
+          <button class="bg-white hover:bg-slate-100 text-slate-900 text-[11px] font-black px-4 py-1.5 rounded-xl shadow-md transition transform active:scale-95 flex items-center gap-1.5 cursor-pointer">
+            <span>Join Now</span>
+            <span>&rarr;</span>
+          </button>
+        </div>
+
+        <!-- 3D Podium & Gold Trophy Graphic -->
+        <div class="absolute right-1 -bottom-1 w-28 h-24 pointer-events-none">
+          <svg viewBox="0 0 120 100" class="w-full h-full">
+            <rect x="18" y="55" width="26" height="35" rx="3" fill="#6B21A8"/>
+            <text x="31" y="78" fill="#FFFFFF" font-size="12" font-weight="900" text-anchor="middle">2</text>
+            <rect x="44" y="40" width="32" height="50" rx="3" fill="#8B5CF6"/>
+            <text x="60" y="68" fill="#FFFFFF" font-size="14" font-weight="900" text-anchor="middle">1</text>
+            <rect x="76" y="65" width="26" height="25" rx="3" fill="#6B21A8"/>
+            <text x="89" y="82" fill="#FFFFFF" font-size="11" font-weight="900" text-anchor="middle">3</text>
+            <g transform="translate(48, 16) scale(0.65)">
+              <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z" fill="#FBBF24"/>
+            </g>
+            <g transform="translate(85, 20) scale(0.65)">
+              <polygon points="12,2 2,9 12,22 22,9" fill="#10B981" filter="drop-shadow(0 0 6px #34D399)"/>
+              <polygon points="12,2 2,9 12,9" fill="#34D399"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <!-- ================= HOW TO PLAY MODAL ================= -->
+  <div id="howToPlayModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#0D1426] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+          <span>How to Play Plinko</span>
+        </h3>
+        <button id="closeHowToPlayBtn" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white transition">
+          &times;
+        </button>
+      </div>
+
+      <div class="space-y-3.5 my-4 text-xs text-slate-600 dark:text-slate-300">
+        <div class="flex items-start gap-3">
+          <div class="w-6 h-6 rounded-full bg-brand-purple/10 text-brand-purple font-black flex items-center justify-center shrink-0">1</div>
+          <p><strong class="text-slate-900 dark:text-white">Choose Rows & Bet:</strong> Pick between 8, 12, or 16 rows. Higher rows offer astronomical multipliers up to 1000x!</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-6 h-6 rounded-full bg-brand-purple/10 text-brand-purple font-black flex items-center justify-center shrink-0">2</div>
+          <p><strong class="text-slate-900 dark:text-white">Press Drop Ball:</strong> Drop a single ball or spam the button to send multiple balls bouncing through the peg maze.</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-6 h-6 rounded-full bg-brand-purple/10 text-brand-purple font-black flex items-center justify-center shrink-0">3</div>
+          <p><strong class="text-slate-900 dark:text-white">Land in a Multiplier:</strong> Each ball bounces off pegs and lands into one of the multiplier bins at the bottom.</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-6 h-6 rounded-full bg-brand-purple/10 text-brand-purple font-black flex items-center justify-center shrink-0">4</div>
+          <p><strong class="text-slate-900 dark:text-white">Instant Payout:</strong> Payout is automatically added to your balance: Bet &times; Multiplier!</p>
+        </div>
+      </div>
+
+      <button id="confirmHowToPlayBtn" class="w-full bg-brand-purple hover:bg-brand-purpleHover text-white font-extrabold text-xs py-2.5 rounded-xl transition">
+        Got It, Let's Play!
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= PROVABLY FAIR MODAL ================= -->
+  <div id="provablyFairModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#0D1426] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+          <span class="text-emerald-500">&#10003;</span>
+          <span>Provably Fair Verification</span>
+        </h3>
+        <button id="closeProvablyFairBtn" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white transition">
+          &times;
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-500 dark:text-slate-400 my-3">
+        Every ball drop on PRIMEBET99 is mathematically verifiable using cryptographic SHA-256 HMAC algorithms.
+      </p>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Server Seed (Hashed)</label>
+          <div class="bg-slate-100 dark:bg-slate-800 p-2 rounded-xl font-mono text-[11px] text-slate-600 dark:text-slate-300 break-all select-all border border-slate-200/60 dark:border-slate-700">
+            e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Client Seed</label>
+          <div class="flex gap-2">
+            <input id="clientSeedInput" type="text" value="primebet-plinko-seed-99" class="flex-1 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl font-mono text-[11px] text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-slate-700 focus:outline-none">
+            <button class="bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 px-3 py-1.5 rounded-xl font-bold text-slate-700 dark:text-slate-200 text-xs transition">Change</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Nonce</label>
+          <div id="nonceDisplay" class="bg-slate-100 dark:bg-slate-800 p-2 rounded-xl font-mono text-[11px] text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-slate-700">
+            482921
+          </div>
+        </div>
+      </div>
+
+      <button id="confirmProvablyFairBtn" class="w-full mt-4 bg-brand-purple hover:bg-brand-purpleHover text-white font-extrabold text-xs py-2.5 rounded-xl transition">
+        Close Verification
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= PLINKO ENGINE & SOUND SCRIPT ================= -->
+  <script>
+    // ==========================================
+    // 1. WEB AUDIO API SYNTHESIZER (ZERO DEPS)
+    // ==========================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // Play tactile crystal tink sound when ball hits peg
+    function playPegTinkSound(rowRatio = 0.5) {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        // Pitch rises as ball goes down
+        const freq = 600 + (rowRatio * 600);
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.3, ctx.currentTime + 0.04);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.04);
+      } catch(e) {}
+    }
+
+    // Play slot landing sound based on multiplier
+    function playBinLandSound(mult) {
+      try {
+        const ctx = getAudioCtx();
+        if (mult >= 100) {
+          // Massive Win celebration
+          const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.07);
+            gain.gain.setValueAtTime(0.2, ctx.currentTime + idx * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.07 + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.07);
+            osc.stop(ctx.currentTime + idx * 0.07 + 0.28);
+          });
+        } else if (mult >= 2) {
+          // Good Win double chime
+          const notes = [659.25, 880];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.08);
+            gain.gain.setValueAtTime(0.14, ctx.currentTime + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.08 + 0.2);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.08);
+            osc.stop(ctx.currentTime + idx * 0.08 + 0.2);
+          });
+        } else {
+          // Soft lower chime
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(330, ctx.currentTime + 0.09);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.09);
+        }
+      } catch(e) {}
+    }
+
+    // ==========================================
+    // 2. WALLET & BALANCE STATE
+    // ==========================================
+    let userBalance = (window.PrimebetAuth && window.PrimebetAuth.authenticated) ? window.PrimebetAuth.balance : (parseFloat(localStorage.getItem('primebet_balance')) || 0.00);
+    let isBalanceHidden = false;
+
+    if (window.PrimebetAuth) {
+      window.PrimebetAuth.onChange(auth => {
+        if (auth.authenticated) {
+          userBalance = auth.balance;
+          updateBalanceDisplays();
+        }
+      });
+    }
+
+    function updateBalanceDisplays() {
+      localStorage.setItem('primebet_balance', userBalance.toFixed(2));
+      const formatted = isBalanceHidden 
+        ? '••••••••' 
+        : userBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      
+      const headerElem = document.getElementById('headerBalance');
+      if (headerElem) headerElem.textContent = formatted;
+    }
+
+    const toggleBalanceBtn = document.getElementById('toggleBalanceBtn');
+    if (toggleBalanceBtn) {
+      toggleBalanceBtn.addEventListener('click', () => {
+        isBalanceHidden = !isBalanceHidden;
+        updateBalanceDisplays();
+      });
+    }
+
+    // ==========================================
+    // 3. PLINKO MULTIPLIER TABLES (8, 12, 16 ROWS)
+    // ==========================================
+    const MULTIPLIERS = {
+      8: [29, 4, 1.5, 0.3, 0.2, 0.3, 1.5, 4, 29],
+      12: [170, 24, 8.1, 2, 0.7, 0.5, 0.2, 0.5, 0.7, 2, 8.1, 24, 170],
+      16: [1000, 130, 26, 9, 4, 2, 0.5, 0.2, 0.2, 0.5, 2, 4, 9, 26, 130, 1000]
+    };
+
+    // Bin styling classes based on multiplier magnitude
+    function getBinStyle(mult) {
+      if (mult >= 500) {
+        return {
+          bg: 'bg-gradient-to-t from-red-600 via-rose-600 to-red-500',
+          border: 'border-red-400',
+          shadow: 'shadow-[0_0_12px_rgba(239,68,68,0.7)]',
+          text: 'text-white font-black'
+        };
+      } else if (mult >= 100) {
+        return {
+          bg: 'bg-gradient-to-t from-rose-600 to-orange-600',
+          border: 'border-rose-400',
+          shadow: 'shadow-[0_0_10px_rgba(244,63,94,0.6)]',
+          text: 'text-white font-black'
+        };
+      } else if (mult >= 20) {
+        return {
+          bg: 'bg-gradient-to-t from-orange-600 to-amber-500',
+          border: 'border-orange-400',
+          shadow: 'shadow-[0_0_8px_rgba(249,115,22,0.5)]',
+          text: 'text-white font-black'
+        };
+      } else if (mult >= 4) {
+        return {
+          bg: 'bg-gradient-to-t from-amber-500 to-yellow-400',
+          border: 'border-amber-300',
+          shadow: 'shadow-[0_0_8px_rgba(245,158,11,0.5)]',
+          text: 'text-slate-900 font-black'
+        };
+      } else if (mult >= 1.5) {
+        return {
+          bg: 'bg-gradient-to-t from-lime-500 to-emerald-400',
+          border: 'border-lime-300',
+          shadow: 'shadow-[0_0_6px_rgba(132,204,22,0.5)]',
+          text: 'text-slate-900 font-extrabold'
+        };
+      } else {
+        return {
+          bg: 'bg-gradient-to-t from-emerald-600 to-teal-400',
+          border: 'border-teal-300',
+          shadow: 'shadow-[0_0_6px_rgba(20,184,166,0.5)]',
+          text: 'text-slate-900 font-extrabold'
+        };
+      }
+    }
+
+    // ==========================================
+    // 4. PLINKO CANVAS PHYSICS & RENDERING
+    // ==========================================
+    const canvas = document.getElementById('plinkoCanvas');
+    const ctx = canvas.getContext('2d');
+    const binsContainer = document.getElementById('binsContainer');
+
+    let currentRows = 16;
+    // Mobile game shell (game-mobile.js) re-themes the canvas in white + gold
+    const MG = () => document.body.classList.contains('mg-active');
+    let currentBet = 100;
+    let currentNonce = 482921;
+
+    let pegs = [];
+    let activeBalls = [];
+    let sparks = [];
+    let shockwaves = [];
+    let confetti = [];
+    let floatingTexts = [];
+    let dustParticles = [];
+
+    // Initialize 30 ambient floating dust particles for living background
+    function initDustParticles(width, height) {
+      dustParticles = [];
+      for (let i = 0; i < 32; i++) {
+        dustParticles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 8,
+          vy: -8 - Math.random() * 12,
+          size: 1 + Math.random() * 2,
+          alpha: 0.15 + Math.random() * 0.35,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    // Resize canvas with high-DPI retina sharpness
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      buildBoard();
+      initDustParticles(rect.width, rect.height);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // Build pegs geometry & bottom multiplier bins
+    function buildBoard() {
+      const rect = canvas.getBoundingClientRect();
+      const width = rect.width;
+      const height = rect.height;
+
+      pegs = [];
+      const rowCount = currentRows;
+      const startY = 32;
+      const endY = height - 18;
+      const rowSpacing = (endY - startY) / rowCount;
+
+      const bottomPegCount = rowCount + 2;
+      const spacing = (width * 0.88) / (bottomPegCount - 1);
+
+      for (let r = 0; r < rowCount; r++) {
+        const count = r + 3; // Row 0 has 3 pegs
+        const rowWidth = spacing * (count - 1);
+        const startX = (width - rowWidth) / 2;
+
+        for (let i = 0; i < count; i++) {
+          pegs.push({
+            x: startX + i * spacing,
+            y: startY + r * rowSpacing,
+            r: 3.5,
+            row: r,
+            col: i,
+            flash: 0
+          });
+        }
+      }
+
+      // Render Multiplier Bins in DOM container
+      const mults = MULTIPLIERS[rowCount];
+      binsContainer.innerHTML = '';
+      mults.forEach((m, idx) => {
+        const style = getBinStyle(m);
+        const bin = document.createElement('div');
+        bin.className = `bin-slot flex-1 py-1.5 px-0.5 rounded-lg border text-center transition transform select-none cursor-default ${style.bg} ${style.border} ${style.shadow} ${style.text}`;
+        bin.dataset.index = idx;
+        bin.dataset.mult = m;
+        
+        let label = `${m}x`;
+        bin.innerHTML = `
+          <div class="text-[9px] sm:text-[10px] leading-none whitespace-nowrap tracking-tight font-black">${label}</div>
+        `;
+        binsContainer.appendChild(bin);
+      });
+    }
+
+    // ==========================================
+    // 5. BALL DROPPING ENGINE WITH RIGGING INTEGRATION
+    // ==========================================
+    function dropBall() {
+      if (window.PrimebetAuth && !window.PrimebetAuth.authenticated) {
+        window.PrimebetAuth.showAuthModal('Log in or sign up to play Plinko.');
+        return;
+      }
+
+      const betVal = parseFloat(document.getElementById('betInput').value);
+      if (isNaN(betVal) || betVal <= 0) {
+        alert('Please enter a valid bet amount.');
+        return;
+      }
+      if (betVal > userBalance) {
+        alert('Insufficient balance. Please deposit funds or lower your bet.');
+        return;
+      }
+
+      // Deduct bet from balance immediately
+      userBalance -= betVal;
+      updateBalanceDisplays();
+      currentNonce++;
+      document.getElementById('nonceDisplay').textContent = currentNonce;
+
+      // Animate top dropper nozzle with physical recoil impulse
+      const nozzle = document.getElementById('plinkoNozzle');
+      if (nozzle) {
+        nozzle.style.transform = 'scale(0.82) translateY(-2px)';
+        setTimeout(() => {
+          nozzle.style.transform = 'scale(1.15) translateY(2px)';
+          setTimeout(() => { nozzle.style.transform = 'scale(1) translateY(0)'; }, 100);
+        }, 80);
+      }
+
+      // Determine Target Bin through Casino Rigging Engine
+      const targetBin = (typeof evaluatePlinkoDrop === 'function')
+        ? evaluatePlinkoDrop(currentRows, betVal)
+        : evaluateNaturalDrop(currentRows);
+
+      // Build realistic path nodes through the pegs for this targetBin
+      const pathNodes = generateBallPath(currentRows, targetBin);
+
+      const rect = canvas.getBoundingClientRect();
+      const neonHues = ['#C084FC', '#F472B6', '#38BDF8', '#34D399', '#FBBF24'];
+      const chosenColor = MG() ? '#FACC15' : neonHues[Math.floor(Math.random() * neonHues.length)];
+
+      const ball = {
+        id: Math.random(),
+        bet: betVal,
+        rows: currentRows,
+        targetBin: targetBin,
+        mult: MULTIPLIERS[currentRows][targetBin],
+        pathNodes: pathNodes,
+        currentNodeIdx: 0,
+        x: rect.width / 2 + (Math.random() - 0.5) * 4,
+        y: 12,
+        vx: (Math.random() - 0.5) * 12,
+        vy: 35,
+        radius: 6,
+        color: chosenColor,
+        trail: [],
+        landed: false
+      };
+
+      activeBalls.push(ball);
+      updateActiveBallsCounter();
+    }
+
+    // Fallback natural binomial drop
+    function evaluateNaturalDrop(rowCount) {
+      let rights = 0;
+      for (let i = 0; i < rowCount; i++) {
+        if (Math.random() < 0.5) rights++;
+      }
+      return rights;
+    }
+
+    // Generate path sequence through pegs
+    function generateBallPath(rowCount, targetBin) {
+      const deflections = [];
+      for (let i = 0; i < targetBin; i++) deflections.push(1);
+      for (let i = 0; i < rowCount - targetBin; i++) deflections.push(0);
+
+      // Shuffle deflections randomly
+      for (let i = deflections.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deflections[i], deflections[j]] = [deflections[j], deflections[i]];
+      }
+
+      const rect = canvas.getBoundingClientRect();
+      const width = rect.width;
+      const height = rect.height;
+      const startY = 32;
+      const endY = height - 18;
+      const rowSpacing = (endY - startY) / rowCount;
+      
+      const bottomPegCount = rowCount + 2;
+      const spacing = (width * 0.88) / (bottomPegCount - 1);
+
+      const nodes = [];
+      let currentPegIndex = 1; // Starts at Row 0, Peg 1
+
+      for (let r = 0; r < rowCount; r++) {
+        const count = r + 3;
+        const rowWidth = spacing * (count - 1);
+        const startX = (width - rowWidth) / 2;
+
+        const pegX = startX + currentPegIndex * spacing;
+        const pegY = startY + r * rowSpacing;
+
+        // Push the precise collision target coordinates
+        nodes.push({ x: pegX, y: pegY, rIndex: r });
+
+        // Deflect right or left for next row
+        if (deflections[r] === 1) {
+          currentPegIndex++;
+        }
+      }
+
+      // Final target at bin slot
+      const binRowWidth = spacing * (rowCount + 3 - 1);
+      const binStartX = (width - binRowWidth) / 2;
+      const finalX = binStartX + currentPegIndex * spacing + spacing / 2;
+      nodes.push({ x: finalX, y: height + 8, rIndex: rowCount });
+
+      return nodes;
+    }
+
+    // ==========================================
+    // 6. 60FPS PHYSICS & CANVAS ANIMATION LOOP
+    // ==========================================
+    let lastTime = performance.now();
+
+    function updateAndRender() {
+      const now = performance.now();
+      const dt = Math.min((now - lastTime) / 1000, 0.033);
+      lastTime = now;
+
+      const rect = canvas.getBoundingClientRect();
+      const width = rect.width || 530;
+      const height = rect.height || 370;
+      const dpr = window.devicePixelRatio || 1;
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Draw Ambient Floating Stardust Particles
+      for (let p of dustParticles) {
+        p.x += p.vx * dt + Math.sin(now * 0.002 + p.phase) * 0.3;
+        p.y += p.vy * dt;
+        if (p.y < 0) { p.y = height + 4; p.x = Math.random() * width; }
+        if (p.x < 0) p.x = width;
+        if (p.x > width) p.x = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = MG() ? 'rgba(0,0,0,0)' : `rgba(168, 85, 247, ${p.alpha * (0.6 + 0.4 * Math.sin(now * 0.003 + p.phase))})`;
+        ctx.fill();
+      }
+
+      // 2. Draw Angled Lateral Glowing Neon Rails with Electric Shimmer
+      const railGlowGrad = ctx.createLinearGradient(0, 0, 0, height);
+      const shift = (now * 0.001) % 1;
+      railGlowGrad.addColorStop(0, 'rgba(99, 102, 241, 0.25)');
+      railGlowGrad.addColorStop(Math.max(0, shift - 0.2), 'rgba(168, 85, 247, 0.6)');
+      railGlowGrad.addColorStop(shift, 'rgba(236, 72, 153, 0.95)');
+      railGlowGrad.addColorStop(Math.min(1, shift + 0.2), 'rgba(168, 85, 247, 0.6)');
+      railGlowGrad.addColorStop(1, 'rgba(99, 102, 241, 0.25)');
+
+      ctx.save();
+      ctx.lineWidth = 3.5;
+      if (MG()) ctx.globalAlpha = 0;
+      ctx.strokeStyle = railGlowGrad;
+      ctx.shadowColor = '#C084FC';
+      ctx.shadowBlur = 14;
+
+      // Left Rail
+      ctx.beginPath();
+      ctx.moveTo(width / 2 - 24, 20);
+      ctx.lineTo(width * 0.04, height - 16);
+      ctx.stroke();
+
+      // Right Rail
+      ctx.beginPath();
+      ctx.moveTo(width / 2 + 24, 20);
+      ctx.lineTo(width * 0.96, height - 16);
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Draw Pegs with Ambient Wave Shimmer & Flash Blooms
+      for (let i = 0; i < pegs.length; i++) {
+        const p = pegs[i];
+        ctx.save();
+        ctx.beginPath();
+
+        const waveGlow = Math.sin(now * 0.0028 + (p.row || 0) * 0.45) * 0.3;
+        const baseRadius = p.r;
+
+        if (p.flash > 0) {
+          // Flashing Peg on hit with intense neon bloom
+          ctx.arc(p.x, p.y, baseRadius + p.flash * 3, 0, Math.PI * 2);
+          ctx.shadowColor = '#FFFFFF';
+          ctx.shadowBlur = 22;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, baseRadius + p.flash * 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = MG() ? '#FEF3C7' : '#E9D5FF';
+          ctx.fill();
+
+          p.flash -= dt * 4.2;
+        } else {
+          // Ambient living peg with subtle rhythmic pulse
+          ctx.arc(p.x, p.y, baseRadius, 0, Math.PI * 2);
+          const alpha = Math.min(1, Math.max(0.35, 0.55 + waveGlow));
+          ctx.shadowColor = MG() ? `rgba(250, 204, 21, ${alpha * 0.45})` : `rgba(192, 132, 252, ${alpha})`;
+          ctx.shadowBlur = 6 + waveGlow * 4;
+          ctx.fillStyle = `rgba(241, 245, 249, ${0.75 + waveGlow * 0.25})`;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 4. Update & Draw Peg Shockwave Ripple Rings
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += (sw.maxR - sw.r) * 12 * dt + 15 * dt;
+        sw.alpha -= 2.6 * dt;
+
+        if (sw.alpha <= 0 || sw.r >= sw.maxR) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.strokeStyle = MG() ? `rgba(250, 204, 21, ${sw.alpha})` : `rgba(192, 132, 252, ${sw.alpha})`;
+        ctx.lineWidth = 2 * sw.alpha;
+        ctx.shadowColor = MG() ? '#FACC15' : '#A855F7';
+        ctx.shadowBlur = 10;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 5. Update & Draw Peg Collision Sparks
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vy += 180 * dt; // gravity on sparks
+        s.life -= s.decay * dt;
+
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size * s.life, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.shadowColor = s.color;
+        ctx.shadowBlur = 8;
+        ctx.globalAlpha = Math.max(0, s.life);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 6. Update & Draw Active Plinko Balls
+      for (let i = activeBalls.length - 1; i >= 0; i--) {
+        const b = activeBalls[i];
+
+        // Store trail positions
+        b.trail.push({ x: b.x, y: b.y, alpha: 1 });
+        if (b.trail.length > 10) b.trail.shift();
+
+        // Draw Luminous Comet Tail
+        for (let t = 0; t < b.trail.length; t++) {
+          const tp = b.trail[t];
+          const factor = (t + 1) / b.trail.length;
+          const trailR = b.radius * (0.3 + 0.7 * factor);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(tp.x, tp.y, trailR, 0, Math.PI * 2);
+          ctx.fillStyle = MG() ? `rgba(250, 204, 21, ${factor * 0.45})` : `rgba(192, 132, 252, ${factor * 0.45})`;
+          ctx.shadowColor = MG() ? '#FACC15' : '#C084FC';
+          ctx.shadowBlur = 10 * factor;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Physics-driven Predictive Parabolic Steering
+        const targetNode = b.pathNodes[b.currentNodeIdx];
+        if (targetNode) {
+          // Adjust target Y upwards to represent the point of collision (ball radius + peg radius)
+          // Actually, since targetNode.y is the peg center, the ball hits it when distance is 9.5.
+          const collisionY = targetNode.y - (b.radius + 3.5);
+          const dy = collisionY - b.y;
+          const dx = targetNode.x - b.x;
+
+          const g = 1500; // Increased gravity for snappy, realistic fast falling
+          b.vy += g * dt;
+          
+          if (dy > 0) {
+            // Predict time 't' to reach collisionY under gravity
+            // dy = b.vy * t + 0.5 * g * t^2
+            const a = 0.5 * g;
+            const bb = b.vy;
+            const c = -dy;
+            const discriminant = bb * bb - 4 * a * c;
+            
+            if (discriminant >= 0) {
+               let t = (-bb + Math.sqrt(discriminant)) / (2 * a);
+               t = Math.max(t, 0.015); // Epsilon to prevent jitter at target
+               
+               // The exact horizontal velocity required to arc perfectly into the peg
+               const desiredVx = dx / t;
+               b.vx = desiredVx;
+            }
+          }
+
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+
+          // Check if ball has hit the top of the peg
+          if (b.vy > 0 && b.y >= collisionY) {
+            b.y = collisionY;
+            b.x = targetNode.x;
+            
+            b.currentNodeIdx++;
+            playPegTinkSound(targetNode.rIndex / b.rows);
+
+            // True elastic upward bounce!
+            // Increased bounce for the higher gravity
+            b.vy = -(190 + Math.random() * 60);
+
+            // Flash closest peg
+            let closestPeg = null;
+            let minDist = 999;
+            for (let p of pegs) {
+              const d = Math.hypot(p.x - targetNode.x, p.y - targetNode.y);
+              if (d < minDist) { minDist = d; closestPeg = p; }
+            }
+            if (closestPeg) closestPeg.flash = 1;
+
+            // Spawn shockwave ring
+            shockwaves.push({ x: targetNode.x, y: targetNode.y, r: 4, maxR: 19, alpha: 1 });
+
+            // Spawn 6 collision sparks
+            for (let k = 0; k < 6; k++) {
+              const ang = Math.random() * Math.PI * 2;
+              const spd = 35 + Math.random() * 85;
+              sparks.push({
+                x: targetNode.x,
+                y: targetNode.y,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd - 20,
+                size: 1.5 + Math.random() * 2,
+                color: (Math.random() < 0.5) ? '#FFFFFF' : b.color,
+                life: 1,
+                decay: 2.8 + Math.random() * 1.5
+              });
+            }
+          }
+        } else {
+          // Final descent into multiplier bin
+          b.vy += 300 * dt;
+          b.y += b.vy * dt;
+        }
+
+        // Draw Glowing Energy Ball
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.shadowColor = b.color;
+        ctx.shadowBlur = 18;
+
+        const grad = ctx.createRadialGradient(b.x - 2, b.y - 2, 1, b.x, b.y, b.radius);
+        grad.addColorStop(0, '#FFFFFF');
+        grad.addColorStop(0.35, b.color);
+        grad.addColorStop(1, MG() ? '#B45309' : '#581C87');
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Inner specular highlight
+        ctx.beginPath();
+        ctx.arc(b.x - 1.8, b.y - 1.8, b.radius * 0.32, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.fill();
+        ctx.restore();
+
+        // Check if landed at bottom bin slot
+        if (b.y >= height - 12) {
+          onBallLanded(b);
+          activeBalls.splice(i, 1);
+          updateActiveBallsCounter();
+        }
+      }
+
+      // 7. Update & Draw Confetti Particles from Multiplier Bins
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+        c.vy += 180 * dt; // gravity
+        c.rot += c.rotSpeed * dt;
+        c.life -= c.decay * dt;
+
+        if (c.life <= 0 || c.y > height + 20) {
+          confetti.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.rot);
+        ctx.fillStyle = c.color;
+        ctx.globalAlpha = Math.max(0, c.life);
+        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        ctx.restore();
+      }
+
+      // 8. Update & Draw Floating Win Text Indicators
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.life -= ft.decay * dt;
+        ft.alpha = Math.max(0, ft.life);
+
+        if (ft.life <= 0) {
+          floatingTexts.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.font = 'bold 12px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.shadowColor = '#000000';
+        ctx.shadowBlur = 6;
+        ctx.fillStyle = ft.color;
+        ctx.globalAlpha = ft.alpha;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+      requestAnimationFrame(updateAndRender);
+    }
+
+    function updateActiveBallsCounter() {
+      const elem = document.getElementById('activeBallsCount');
+      if (elem) {
+        elem.textContent = `${activeBalls.length} ball${activeBalls.length === 1 ? '' : 's'} in play`;
+      }
+    }
+
+    // Ball reached bottom multiplier bin
+    function onBallLanded(ball) {
+      const payout = Math.round(ball.bet * ball.mult);
+      const isWin = ball.mult >= 1.0;
+      const profit = Math.round(payout - ball.bet);
+
+      // Add winnings to balance
+      userBalance += payout;
+      updateBalanceDisplays();
+
+      // Sound
+      playBinLandSound(ball.mult);
+
+      // Pulse Bin Slot in DOM
+      const binSlot = binsContainer.querySelector(`[data-index="${ball.targetBin}"]`);
+      if (binSlot) {
+        binSlot.classList.remove('animate-bin-hit');
+        void binSlot.offsetWidth; // force reflow
+        binSlot.classList.add('animate-bin-hit');
+      }
+
+      // Spawn Celebratory Confetti Burst from the bin
+      const isJackpot = ball.mult >= 10;
+      const confColors = isJackpot 
+        ? ['#FBBF24', '#F59E0B', '#EF4444', '#EC4899', '#FFFFFF', '#A855F7'] 
+        : ['#34D399', '#10B981', '#60A5FA', '#C084FC', '#FFFFFF'];
+      
+      const count = isJackpot ? 26 : 14;
+      for (let k = 0; k < count; k++) {
+        const ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.5;
+        const spd = 65 + Math.random() * (isJackpot ? 160 : 100);
+        confetti.push({
+          x: ball.x,
+          y: (canvas.getBoundingClientRect().height || 370) - 14,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          w: 3 + Math.random() * 3,
+          h: 4 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 12,
+          color: confColors[Math.floor(Math.random() * confColors.length)],
+          life: 1,
+          decay: isJackpot ? 0.9 : 1.4
+        });
+      }
+
+      // Spawn Floating Win Multiplier Badge
+      const rectH = (canvas.getBoundingClientRect().height || 370);
+      const textLabel = isWin 
+        ? `+₹${payout.toLocaleString('en-IN')} (${ball.mult}x)`
+        : `${ball.mult}x`;
+      floatingTexts.push({
+        text: textLabel,
+        x: ball.x,
+        y: rectH - 22,
+        vy: -32,
+        color: isJackpot ? '#FBBF24' : (isWin ? '#34D399' : '#94A3B8'),
+        life: 1,
+        decay: 0.85
+      });
+
+      // Record Round in Global Casino Engine & Statistics
+      if (typeof recordRoundOutcome === 'function') {
+        recordRoundOutcome(ball.bet, payout, isWin, ball.mult, ball.rows, 0);
+      }
+      if (window.PrimebetAuth && window.PrimebetAuth.authenticated) {
+        window.PrimebetAuth.recordRound(
+          'Plinko',
+          ball.bet,
+          ball.mult,
+          payout,
+          isWin,
+          { rows: ball.rows, bin: ball.targetBin }
+        ).then(res => {
+          if (res && res.balance !== undefined) {
+            userBalance = res.balance;
+            updateBalanceDisplays();
+          }
+        }).catch(err => console.error(err));
+      }
+
+      // Update Recent Drops chip list
+      addRecentDrop(ball.mult);
+
+      // Add record to History Table
+      addHistoryRecord(ball.bet, ball.rows, ball.mult, profit, isWin);
+
+      // Update sidebar statistics
+      renderLiveStats();
+    }
+
+    // ==========================================
+    // 7. RECENT DROPS (LIVE) LIST
+    // ==========================================
+    const DEFAULT_RECENT_DROPS = [];
+    let recentDrops = [...DEFAULT_RECENT_DROPS];
+
+    function renderRecentDrops() {
+      const grid = document.getElementById('recentDropsGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      if (recentDrops.length === 0) {
+        grid.innerHTML = `<div class="col-span-5 py-3 text-center text-[11px] font-semibold text-slate-400">No drops yet</div>`;
+        return;
+      }
+
+      recentDrops.slice(0, 10).forEach(mult => {
+        const badge = document.createElement('div');
+        let bg = 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
+        if (mult >= 1000) {
+          bg = 'bg-rose-500 text-white font-black shadow-[0_0_10px_rgba(244,63,94,0.6)] border-rose-400';
+        } else if (mult >= 20) {
+          bg = 'bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400 border-orange-500/20 font-black';
+        } else if (mult >= 4) {
+          bg = 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-500/20 font-bold';
+        } else if (mult >= 1.5) {
+          bg = 'bg-lime-50 dark:bg-lime-950/40 text-lime-600 dark:text-lime-400 border-lime-500/20 font-bold';
+        }
+
+        badge.className = `py-1 rounded-lg text-[10px] font-extrabold border transition-transform ${bg}`;
+        badge.textContent = `${mult}x`;
+        grid.appendChild(badge);
+      });
+    }
+
+    function addRecentDrop(mult) {
+      recentDrops.unshift(mult);
+      renderRecentDrops();
+    }
+
+    // ==========================================
+    // 8. BETTING HISTORY TABLE
+    // ==========================================
+    const DEFAULT_HISTORY = [];
+    let historyRecords = [...DEFAULT_HISTORY];
+    let currentHistoryFilter = 'all';
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById('historyTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const filtered = historyRecords.filter(r => {
+        if (currentHistoryFilter === 'wins') return r.won;
+        if (currentHistoryFilter === 'losses') return !r.won;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        const emptyRow = document.createElement('tr');
+        emptyRow.innerHTML = `<td colspan="7" class="py-6 text-center text-xs font-bold text-slate-400">No rounds played yet</td>`;
+        tbody.appendChild(emptyRow);
+        return;
+      }
+
+      filtered.forEach(record => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors';
+
+        const resultColor = record.mult >= 1000 
+          ? 'text-rose-600 dark:text-rose-400 font-black' 
+          : record.mult >= 20 
+            ? 'text-orange-500 font-extrabold' 
+            : record.mult >= 2 
+              ? 'text-amber-500 font-bold' 
+              : 'text-emerald-600 dark:text-emerald-400 font-bold';
+
+        const multColor = record.won 
+          ? (record.mult >= 500 ? 'text-amber-500 font-black' : 'text-slate-800 dark:text-slate-200 font-bold')
+          : 'text-rose-500 font-bold';
+
+        const profitText = record.won
+          ? `<span class="font-black text-emerald-600 dark:text-emerald-400">+₹${record.profit.toLocaleString('en-IN')}</span>`
+          : `<span class="font-black text-rose-500">-₹${Math.abs(record.profit).toLocaleString('en-IN')}</span>`;
+
+        tr.innerHTML = `
+          <td class="py-2.5 font-mono text-slate-500 dark:text-slate-400">${record.id}</td>
+          <td class="py-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap">${record.time}</td>
+          <td class="py-2.5 font-bold text-slate-900 dark:text-white">₹ ${record.bet.toLocaleString('en-IN')}</td>
+          <td class="py-2.5 font-bold text-slate-600 dark:text-slate-300">${record.rows}</td>
+          <td class="py-2.5 ${resultColor}">${record.mult}x</td>
+          <td class="py-2.5 ${multColor}">${record.mult.toFixed(2)}x</td>
+          <td class="py-2.5 text-right font-mono">${profitText}</td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function addHistoryRecord(bet, rows, mult, profit, won) {
+      const now = new Date();
+      const timeStr = `${now.getDate().toString().padStart(2, '0')} Oct, ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+      const newRecord = {
+        id: '#' + currentNonce,
+        time: timeStr,
+        bet: bet,
+        rows: rows,
+        mult: mult,
+        profit: profit,
+        won: won
+      };
+
+      historyRecords.unshift(newRecord);
+      renderHistoryTable();
+    }
+
+    // Filter Buttons
+    const filterAllBtn = document.getElementById('filterAll');
+    const filterWinsBtn = document.getElementById('filterWins');
+    const filterLossesBtn = document.getElementById('filterLosses');
+
+    function setHistoryFilter(filter) {
+      currentHistoryFilter = filter;
+      const btns = [filterAllBtn, filterWinsBtn, filterLossesBtn];
+      btns.forEach(b => {
+        b.className = 'history-filter-btn px-3 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      });
+
+      if (filter === 'all') filterAllBtn.className = 'history-filter-btn px-3 py-1 rounded-lg bg-brand-purple text-white shadow-sm transition';
+      if (filter === 'wins') filterWinsBtn.className = 'history-filter-btn px-3 py-1 rounded-lg bg-emerald-600 text-white shadow-sm transition';
+      if (filter === 'losses') filterLossesBtn.className = 'history-filter-btn px-3 py-1 rounded-lg bg-rose-600 text-white shadow-sm transition';
+
+      renderHistoryTable();
+    }
+
+    filterAllBtn.addEventListener('click', () => setHistoryFilter('all'));
+    filterWinsBtn.addEventListener('click', () => setHistoryFilter('wins'));
+    filterLossesBtn.addEventListener('click', () => setHistoryFilter('losses'));
+
+    // ==========================================
+    // 9. DYNAMIC SIDEBAR STATISTICS
+    // ==========================================
+    function renderLiveStats() {
+      if (typeof getGameStats !== 'function') return;
+      const stats = getGameStats();
+
+      const totalBetsElem = document.getElementById('statTotalBets');
+      if (totalBetsElem) totalBetsElem.textContent = (stats.totalBets || 0).toLocaleString('en-IN');
+
+      const totalWageredElem = document.getElementById('statTotalWagered');
+      if (totalWageredElem) totalWageredElem.textContent = '₹ ' + (stats.totalWagered || 0).toLocaleString('en-IN');
+
+      const biggestWinElem = document.getElementById('statBiggestWin');
+      if (biggestWinElem) biggestWinElem.textContent = '₹ ' + (stats.biggestWin || 0).toLocaleString('en-IN');
+    }
+
+    window.addEventListener('primebet_stats_updated', renderLiveStats);
+    window.addEventListener('storage', () => {
+      userBalance = parseFloat(localStorage.getItem('primebet_balance')) || 0.00;
+      updateBalanceDisplays();
+      renderLiveStats();
+    });
+
+    // Smooth Game Navigation Helper
+    window.navigateWithGameTransition = function(url) {
+      if (!url || url === '#' || url === window.location.pathname) return;
+      document.body.classList.add('page-leaving');
+      setTimeout(() => {
+        window.location.href = url;
+      }, 140);
+    };
+
+    // Attach smooth transition to internal links
+    document.querySelectorAll('a[href$=".html"]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        const href = link.getAttribute('href');
+        if (href && !href.startsWith('http') && !href.startsWith('#')) {
+          e.preventDefault();
+          window.navigateWithGameTransition(href);
+        }
+      });
+    });
+
+    // ==========================================
+    // 10. CONTROLS, ROWS, CHIPS & AUTO PLAY LOGIC
+    // ==========================================
+    const betInput = document.getElementById('betInput');
+    const btnMinus = document.getElementById('btnMinus');
+    const btnPlus = document.getElementById('btnPlus');
+    const quickBetBtns = document.querySelectorAll('.quick-bet-btn');
+    const rowSelectorBtns = document.querySelectorAll('.row-selector-btn');
+    const mainDropBtn = document.getElementById('mainDropBtn');
+    const dropBtnText = document.getElementById('dropBtnText');
+
+    btnMinus.addEventListener('click', () => {
+      let val = Math.max(10, (parseFloat(betInput.value) || 100) - 100);
+      betInput.value = val;
+    });
+
+    btnPlus.addEventListener('click', () => {
+      let val = (parseFloat(betInput.value) || 100) + 100;
+      betInput.value = val;
+    });
+
+    quickBetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        quickBetBtns.forEach(b => {
+          b.className = 'quick-bet-btn py-1.5 rounded-xl text-xs font-bold bg-[#F1F4FA] dark:bg-[#131B32] hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 transition active:scale-95';
+        });
+        btn.className = 'quick-bet-btn py-1.5 rounded-xl text-xs font-black bg-brand-purple/10 dark:bg-brand-purple/20 text-brand-purple dark:text-indigo-300 border border-brand-purple/40 dark:border-brand-purple/50 transition active:scale-95';
+        betInput.value = btn.dataset.amount;
+      });
+    });
+
+    rowSelectorBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        rowSelectorBtns.forEach(b => {
+          b.className = 'row-selector-btn py-2 rounded-xl text-xs font-black bg-[#F1F4FA] dark:bg-[#131B32] text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/60 transition active:scale-95';
+        });
+        btn.className = 'row-selector-btn py-2 rounded-xl text-xs font-black bg-brand-purple text-white shadow-glowPurple border border-brand-purple transition active:scale-95';
+        
+        currentRows = parseInt(btn.dataset.rows, 10);
+        buildBoard();
+      });
+    });
+
+    // Main Action Button Click (Drop Ball or Start/Stop Auto Drop)
+    mainDropBtn.addEventListener('click', () => {
+      if (isAutoPlaying) {
+        stopAutoPlay();
+      } else if (currentMode === 'autoplay') {
+        startAutoPlay();
+      } else {
+        dropBall();
+      }
+    });
+
+    // ==========================================
+    // 11. AUTO PLAY ENGINE
+    // ==========================================
+    const tabManual = document.getElementById('tabManual');
+    const tabAutoPlay = document.getElementById('tabAutoPlay');
+    const autoPlayOptions = document.getElementById('autoPlayOptions');
+    const autoDropBtns = document.querySelectorAll('.auto-drop-btn');
+    const autoSpeedSelect = document.getElementById('autoSpeedSelect');
+
+    let currentMode = 'manual'; // 'manual' or 'autoplay'
+    let isAutoPlaying = false;
+    let autoDropsTarget = 10;
+    let autoDropsLeft = 10;
+    let autoPlayInterval = null;
+
+    tabManual.addEventListener('click', () => {
+      if (isAutoPlaying) stopAutoPlay();
+      currentMode = 'manual';
+      tabManual.className = 'flex-1 py-1.5 rounded-lg bg-white dark:bg-[#1C2644] text-brand-purple dark:text-indigo-400 shadow-sm border border-brand-purple/20 dark:border-transparent transition';
+      tabAutoPlay.className = 'flex-1 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition';
+      autoPlayOptions.classList.add('hidden');
+      mainDropBtn.className = 'w-full bg-brand-purple hover:bg-brand-purpleHover text-white font-extrabold text-sm py-3.5 rounded-xl shadow-glowPurple transition-all flex items-center justify-center gap-2 transform active:scale-98 cursor-pointer';
+      dropBtnText.textContent = 'Drop Ball';
+    });
+
+    tabAutoPlay.addEventListener('click', () => {
+      currentMode = 'autoplay';
+      tabAutoPlay.className = 'flex-1 py-1.5 rounded-lg bg-white dark:bg-[#1C2644] text-brand-purple dark:text-indigo-400 shadow-sm border border-brand-purple/20 dark:border-transparent transition';
+      tabManual.className = 'flex-1 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition';
+      autoPlayOptions.classList.remove('hidden');
+      mainDropBtn.className = 'w-full bg-gradient-to-r from-brand-purple to-indigo-600 hover:brightness-110 text-white font-black text-sm py-3.5 rounded-xl shadow-glowPurple transition-all flex items-center justify-center gap-2 transform active:scale-98 cursor-pointer';
+      dropBtnText.textContent = 'Start Auto Drop';
+    });
+
+    autoDropBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        autoDropBtns.forEach(b => {
+          b.className = 'auto-drop-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+        });
+        btn.className = 'auto-drop-btn px-2.5 py-1 rounded-lg text-xs font-black bg-brand-purple text-white shadow-sm';
+        autoDropsTarget = parseInt(btn.dataset.drops, 10);
+      });
+    });
+
+    function startAutoPlay() {
+      const betVal = parseFloat(betInput.value);
+      if (isNaN(betVal) || betVal <= 0 || betVal > userBalance) {
+        alert('Insufficient balance for Auto Drop.');
+        return;
+      }
+
+      isAutoPlaying = true;
+      autoDropsLeft = autoDropsTarget;
+
+      mainDropBtn.className = 'w-full bg-rose-600 hover:bg-rose-700 text-white font-black text-sm py-3.5 rounded-xl shadow-glowRed transition-all flex items-center justify-center gap-2 transform active:scale-98 cursor-pointer animate-pulse';
+      if (document.getElementById('dropIcon')) document.getElementById('dropIcon').innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2"/>'; dropBtnText.textContent = `Stop Auto Drop (${autoDropsLeft === 0 ? '∞' : autoDropsLeft})`;
+
+      const speedMs = parseInt(autoSpeedSelect.value, 10) || 300;
+
+      // Drop first ball immediately
+      dropBall();
+      if (autoDropsTarget > 0) autoDropsLeft--;
+      if (document.getElementById('dropIcon')) document.getElementById('dropIcon').innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2"/>'; dropBtnText.textContent = `Stop Auto Drop (${autoDropsLeft === 0 ? '∞' : autoDropsLeft})`;
+
+      autoPlayInterval = setInterval(() => {
+        if (!isAutoPlaying) return;
+        const currentBetVal = parseFloat(betInput.value);
+        if (currentBetVal > userBalance) {
+          stopAutoPlay();
+          alert('Auto Drop halted: Insufficient balance.');
+          return;
+        }
+
+        dropBall();
+
+        if (autoDropsTarget > 0) {
+          autoDropsLeft--;
+          dropBtnText.textContent = `Stop Auto Drop (${autoDropsLeft})`;
+          if (autoDropsLeft <= 0) {
+            stopAutoPlay();
+          }
+        }
+      }, speedMs);
+    }
+
+    function stopAutoPlay() {
+      isAutoPlaying = false;
+      if (autoPlayInterval) {
+        clearInterval(autoPlayInterval);
+        autoPlayInterval = null;
+      }
+      const dropIconEl = document.getElementById('dropIcon'); if (dropIconEl) dropIconEl.innerHTML = '<path d="M8 5v14l11-7z"/>'; if (currentMode === 'autoplay') {
+        mainDropBtn.className = 'w-full bg-gradient-to-r from-brand-purple to-indigo-600 hover:brightness-110 text-white font-black text-sm py-3.5 rounded-xl shadow-glowPurple transition-all flex items-center justify-center gap-2 transform active:scale-98 cursor-pointer';
+        dropBtnText.textContent = 'Start Auto Drop';
+      } else {
+        mainDropBtn.className = 'w-full bg-brand-purple hover:bg-brand-purpleHover text-white font-extrabold text-sm py-3.5 rounded-xl shadow-glowPurple transition-all flex items-center justify-center gap-2 transform active:scale-98 cursor-pointer';
+        dropBtnText.textContent = 'Drop Ball';
+      }
+    }
+
+    // ==========================================
+    // 12. MODALS & THEME TOGGLE
+    // ==========================================
+    const howToPlayModal = document.getElementById('howToPlayModal');
+    const provablyFairModal = document.getElementById('provablyFairModal');
+
+    document.getElementById('howToPlayBtn').addEventListener('click', () => {
+      howToPlayModal.classList.remove('hidden');
+      howToPlayModal.classList.add('flex');
+    });
+    document.getElementById('closeHowToPlayBtn').addEventListener('click', () => {
+      howToPlayModal.classList.add('hidden');
+      howToPlayModal.classList.remove('flex');
+    });
+    document.getElementById('confirmHowToPlayBtn').addEventListener('click', () => {
+      howToPlayModal.classList.add('hidden');
+      howToPlayModal.classList.remove('flex');
+    });
+
+    document.getElementById('provablyFairBtn').addEventListener('click', () => {
+      provablyFairModal.classList.remove('hidden');
+      provablyFairModal.classList.add('flex');
+    });
+    document.getElementById('closeProvablyFairBtn').addEventListener('click', () => {
+      provablyFairModal.classList.add('hidden');
+      provablyFairModal.classList.remove('flex');
+    });
+    document.getElementById('confirmProvablyFairBtn').addEventListener('click', () => {
+      provablyFairModal.classList.add('hidden');
+      provablyFairModal.classList.remove('flex');
+    });
+
+    [howToPlayModal, provablyFairModal].forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      });
+    });
+
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const darkIcon = document.getElementById('themeToggleDarkIcon');
+    const lightIcon = document.getElementById('themeToggleLightIcon');
+
+    function syncThemeIcons() {
+      const isDark = document.documentElement.classList.contains('dark');
+      if (isDark) {
+        darkIcon.classList.add('hidden');
+        lightIcon.classList.remove('hidden');
+      } else {
+        lightIcon.classList.add('hidden');
+        darkIcon.classList.remove('hidden');
+      }
+    }
+
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        syncThemeIcons();
+      });
+    }
+
+    // Initialize Plinko Game
+    syncThemeIcons();
+    updateBalanceDisplays();
+    renderRecentDrops();
+    renderHistoryTable();
+    renderLiveStats();
+    resizeCanvas();
+    requestAnimationFrame(updateAndRender);
+  </script>
+
+  <!-- Casino Admin & Rigging Control Engine -->
+  <script src="admin-config.js"></script>
+  <script>
+    if (typeof getAdminModalHTML === 'function') {
+      document.body.insertAdjacentHTML('beforeend', getAdminModalHTML());
+      initAdminModal();
+    }
+  </script>
+  <script src="game-mobile.js"></script>
+</body>
+</html>

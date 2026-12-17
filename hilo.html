@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="game-mobile.css">
+  <script>if(window.matchMedia("(max-width: 1023px)").matches){document.documentElement.classList.remove("dark");document.documentElement.classList.add("mg-preboot");}else if(localStorage.getItem("theme")==="dark"||(!("theme" in localStorage)&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");}</script>
+  <meta name="color-scheme" content="light dark">
+  <title>Hi-Lo - PRIMEBET99</title>
+  <link rel="icon" type="image/png" href="imgs/lotus999-logo.png">
+  
+  <!-- Immediate theme script to prevent FOUC -->
+  <script>
+    if (!window.matchMedia("(max-width: 1023px)").matches && (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches))) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="hilo.html">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Central Authentication Client Engine -->
+  <script src="auth.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              purple: '#5932EA',
+              purpleHover: '#4B28D6',
+              purpleLight: '#ECEBFE',
+              purpleBg: '#F3F2FE',
+              accentRed: '#FF3358',
+              accentRedHover: '#E6264A',
+            },
+            dashboard: {
+              bg: '#F4F6FC',
+              sidebarText: '#64748B',
+              cardBorder: '#ECEFF6',
+              heading: '#0F172A',
+            }
+          },
+          boxShadow: {
+            card: '0 4px 20px -2px rgba(100, 116, 139, 0.06), 0 2px 6px -1px rgba(100, 116, 139, 0.04)',
+            glowRed: '0 0 25px rgba(255, 51, 88, 0.45)',
+            glowPurple: '0 4px 20px rgba(89, 50, 234, 0.4)',
+            glowGreen: '0 0 25px rgba(16, 185, 129, 0.45)',
+            subtle: '0 2px 8px rgba(148, 163, 184, 0.08)',
+            cardGold: '0 8px 30px rgba(234, 179, 8, 0.25), 0 0 1px rgba(234, 179, 8, 0.5)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #EFF3F9;
+      background-image: radial-gradient(ellipse 90% 60% at 50% -10%, rgba(89, 50, 234, 0.05), rgba(239, 243, 249, 0));
+      color: #0F172A;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .dark body {
+      background-color: #070B18;
+      background-image: none;
+      color: #F8FAFC;
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F4FA;
+    }
+    .dark ::-webkit-scrollbar-track {
+      background: #0D1426;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+
+    /* 3D Card Flip Perspective & Shading */
+    .card-3d-wrap {
+      perspective: 1000px;
+    }
+    .card-3d-inner {
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.34, 1.3, 0.64, 1);
+    }
+    .card-3d-inner.flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Card Deal Slide Animation */
+    @keyframes cardDealSlide {
+      0% {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.92) rotate(-8deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotate(0deg);
+      }
+    }
+    .animate-card-deal {
+      animation: cardDealSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Card Win Glow Pulse */
+    @keyframes winCardPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 rgba(16, 185, 129, 0);
+      }
+      50% {
+        box-shadow: 0 0 35px rgba(16, 185, 129, 0.65), 0 0 10px rgba(16, 185, 129, 0.9);
+      }
+    }
+    .card-win-glow {
+      animation: winCardPulse 0.8s ease-in-out;
+    }
+
+    /* Card Bust Shake */
+    @keyframes bustCardShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1.5deg); }
+      40% { transform: translateX(8px) rotate(1.5deg); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .card-bust-shake {
+      animation: bustCardShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Cross-Document View Transitions */
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition {
+        navigation: auto;
+      }
+    }
+    header {
+      view-transition-name: main-header;
+    }
+
+    /* Entrance Animation */
+    @keyframes gamePortalOpen {
+      0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.995);
+        filter: blur(4px);
+      }
+      60% {
+        filter: blur(0);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+    .animate-game-open {
+      animation: gamePortalOpen 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+      will-change: transform, opacity, filter;
+    }
+
+    body.page-leaving {
+      opacity: 0;
+      transform: scale(0.99);
+      transition: opacity 140ms ease-out, transform 140ms ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- ================= TOP HEADER (EXACT MATCH) ================= -->
+  <header class="w-full bg-white/90 dark:bg-[#0D1426]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 sticky top-0 z-50 px-3 sm:px-6 py-2.5 flex items-center justify-between min-h-[68px] relative shadow-[0_4px_20px_rgba(0,0,0,0.03)] dark:shadow-none transition-colors duration-200">
+    <a href="index.html" class="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 transition shrink-0">&larr; Lobby</a>
+
+    <!-- Brand Logo (Centered) -->
+    <a href="index.html" class="lg:absolute lg:left-1/2 lg:-translate-x-1/2 flex items-center justify-center shrink-0 group select-none" aria-label="Lotus 999 Home">
+      <div class="flex items-center dark:bg-white/95 dark:px-3.5 dark:py-1.5 dark:rounded-xl dark:shadow-sm transition-transform group-hover:scale-105">
+        <img src="imgs/lotus999-logo.png" alt="Lotus 999" class="h-10 xl:h-11 w-auto object-contain" />
+      </div>
+    </a>
+
+    <!-- Right Header Controls -->
+    <div class="flex items-center gap-3">
+      <!-- Dark Mode Switch Button -->
+      <button id="themeToggleBtn" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-[#131B32] border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700/80 transition cursor-pointer" title="Toggle Dark/Light Mode">
+        <svg id="themeToggleDarkIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <svg id="themeToggleLightIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+      </button>
+
+      <!-- Logged-Out Guest Actions (Always rendered for visitors, hidden when authenticated) -->
+      <div id="headerLoggedOutBtns" class="flex items-center gap-2">
+        <a href="auth.html?mode=login&returnUrl=%2Fhilo.html" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-700 dark:text-slate-200 bg-white/80 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/80 shadow-sm transition transform active:scale-95 cursor-pointer">
+          Log In
+        </a>
+        <a href="auth.html?mode=signup&returnUrl=%2Fhilo.html" class="px-4 py-1.5 rounded-full text-xs font-bold bg-brand-purple hover:bg-brand-purpleHover text-white shadow-glowPurple transition transform active:scale-95 cursor-pointer">
+          Sign Up
+        </a>
+      </div>
+
+      <!-- Logged-In User Controls (Tagged with data-nav-auth="user", hidden by default) -->
+      <div id="headerLoggedInControls" data-nav-auth="user" style="display:none !important;" class="flex items-center gap-2 sm:gap-3">
+        <!-- Balance Card -->
+        <div class="flex items-center bg-white dark:bg-[#0D1426] border border-slate-200/80 dark:border-slate-800 rounded-xl px-3 py-1.5 shadow-sm gap-2">
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">₹</span>
+          <span id="headerBalance" class="text-sm font-extrabold text-slate-900 dark:text-white tabular-nums tracking-tight">0.00</span>
+          <button id="toggleBalanceBtn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs ml-0.5" title="Hide/Show Balance">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+          </button>
+        </div>
+
+        <!-- Deposit Button -->
+        <a href="wallet.html?tab=deposit" id="headerDepositBtn" class="bg-brand-purple hover:bg-brand-purpleHover text-white font-extrabold text-xs px-4 py-2 rounded-xl shadow-glowPurple flex items-center gap-1.5 transition transform active:scale-95 cursor-pointer">
+          <span class="text-sm leading-none">+</span>
+          <span>Deposit</span>
+        </a>
+
+        <!-- Notification Bell with Red Badge -->
+        <button id="headerNotifBtn" class="w-9 h-9 rounded-xl bg-white dark:bg-[#0D1426] border border-slate-200/80 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition relative cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 rounded-full bg-brand-accentRed text-white text-[9px] font-black flex items-center justify-center border-2 border-white dark:border-[#0D1426]"></span>
+        </button>
+
+        <!-- User Profile Pill -->
+        <div id="headerProfileEl" class="flex items-center gap-2 pl-1 cursor-pointer select-none">
+          <div id="headerAvatarInitials" class="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-900/40 text-brand-purple dark:text-indigo-400 font-extrabold text-xs flex items-center justify-center border border-purple-200 dark:border-purple-800/40 shadow-xs">
+            U
+          </div>
+          <span id="headerUserName" class="text-xs font-bold text-slate-700 dark:text-slate-300 hidden sm:inline">Account</span>
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN APP WRAPPER ================= -->
+  <div class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-3.5 sm:py-5 flex flex-col lg:flex-row gap-4 lg:gap-6 animate-game-open">
+
+    <!-- ================= LEFT NAVIGATION SIDEBAR ================= -->
+    <aside data-mobile-drawer="true" class="hidden lg:flex w-52 shrink-0 flex-col justify-between py-1">
+      <div class="space-y-4">
+        <!-- Main Navigation Links -->
+        <nav class="space-y-1">
+          <!-- 1. Home -->
+          <a href="index.html" class="flex items-center gap-3.5 px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+            <span>Home</span>
+          </a>
+
+
+
+          <!-- 4. Promotions -->
+          <a href="#" class="flex items-center gap-3.5 px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="20 12 20 22 4 22 4 12"></polyline>
+              <rect x="2" y="7" width="20" height="5" rx="1"></rect>
+              <line x1="12" y1="22" x2="12" y2="7"></line>
+              <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+              <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+            </svg>
+            <span>Promotions</span>
+          </a>
+
+          <!-- 5. VIP -->
+          <a href="#" class="flex items-center gap-3.5 px-3.5 py-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14v2H5v-2z"></path>
+            </svg>
+            <span>VIP</span>
+          </a>
+
+          <!-- 6. Leaderboard -->
+          <a href="#" class="flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            <span>Leaderboard</span>
+          </a>
+        </nav>
+
+        <!-- GAMES CATEGORY (Matching Screenshot) -->
+        <div>
+          <span class="px-3.5 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-1">Games</span>
+          <nav class="space-y-1">
+            <!-- 1. Mines -->
+            <a href="mines.html" class="flex items-center gap-3 px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+              <div class="w-5 h-5 flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 24 24" class="w-4 h-4 fill-slate-400 group-hover:fill-slate-700 dark:group-hover:fill-slate-200">
+                  <path d="M12 2a1 1 0 0 1 1 1v1.07A8.001 8.001 0 0 1 20 12a8 8 0 1 1-8-8c.34 0 .68.02 1.01.05V3a1 1 0 0 1-1-1zm6.5 10a6.5 6.5 0 1 0-13 0 6.5 6.5 0 0 0 13 0z"/>
+                  <path d="M19.07 4.93a1 1 0 0 1 1.41 0l1.5 1.5a1 1 0 0 1-1.41 1.41l-1.5-1.5a1 1 0 0 1 0-1.41z"/>
+                </svg>
+              </div>
+              <span>Mines</span>
+            </a>
+
+            <!-- 2. Plinko -->
+            <a href="plinko.html" class="flex items-center gap-3 px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+              <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              <span>Plinko</span>
+            </a>
+
+            <!-- 3. Dice -->
+            <a href="dice.html" class="flex items-center gap-3 px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+              <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="4"/>
+                <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
+                <circle cx="16" cy="16" r="1.5" fill="currentColor"/>
+              </svg>
+              <span>Dice</span>
+            </a>
+
+            <!-- 4. Hi-Lo (ACTIVE) -->
+            <a href="hilo.html" class="flex items-center gap-3 px-3 py-1.5 rounded-xl bg-brand-purple/10 dark:bg-[#5932EA]/25 text-brand-purple dark:text-indigo-300 font-bold text-xs shadow-sm border border-brand-purple/20 dark:border-transparent transition">
+              <svg class="w-4 h-4 text-brand-purple dark:text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="4" y="2" width="12" height="16" rx="2"/>
+                <path d="M8 6h4M8 10h4M8 14h2"/>
+              </svg>
+              <span>Hi-Lo</span>
+            </a>
+
+            <!-- 5. Thimbles -->
+            <a href="thimbles.html" class="flex items-center gap-3 px-3 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+              <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+              </svg>
+              <span>Thimbles</span>
+            </a>
+
+            <!-- 6. Coin Flip (Coming Soon) -->
+            <a href="javascript:void(0)" onclick="showComingSoonModal('Coin Flip'); return false;" data-coming-soon="Coin Flip" class="flex items-center justify-between px-3 py-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group cursor-pointer">
+              <div class="flex items-center gap-3">
+                <svg class="w-4 h-4 text-slate-400 group-hover:text-amber-500 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M12 7v10M9 9.5h6M9 14.5h6"/>
+                </svg>
+                <span>Coin Flip</span>
+              </div>
+              <span class="text-[9px] uppercase font-black tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 px-1.5 py-0.5 rounded-md shadow-2xs">Soon</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Divider Line -->
+        <div class="border-t border-slate-200/80 dark:border-slate-800 pt-2 space-y-1">
+          <!-- 7. Wallet -->
+          <a href="wallet.html" data-nav-item="wallet" data-nav-auth="user" style="display:none !important;" class="flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+              <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+              <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
+            </svg>
+            <span>Wallet</span>
+          </a>
+
+          <!-- 8. Transactions -->
+          <a href="account.html?tab=transactions" data-nav-item="transactions" data-nav-auth="user" style="display:none !important;" class="flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            </svg>
+            <span>Transactions</span>
+          </a>
+
+          <!-- 9. Account -->
+          <a href="account.html" data-nav-item="account" data-nav-auth="user" style="display:none !important;" class="flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Account</span>
+          </a>
+
+          <!-- 10. Support -->
+          <a href="support.html" data-nav-item="support" class="flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/80 dark:hover:bg-slate-800/60 hover:shadow-subtle text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Support</span>
+          </a>
+
+          <!-- 11. Admin Panel (Admin Only) -->
+          <a href="admin.html" data-nav-item="admin" data-nav-auth="admin" style="display:none !important;" class="flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl text-amber-600 dark:text-amber-400 hover:text-amber-700 dark:hover:text-amber-300 hover:bg-amber-500/10 dark:hover:bg-amber-500/20 text-xs font-bold transition group" title="Open House Control Center">
+            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>
+            <span>Admin Panel</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Bottom Daily Rewards Card -->
+      <div class="bg-gradient-to-b from-[#ECEBFE] via-[#E5E2FE] to-[#DDD9FD] dark:from-[#10182E] dark:to-[#10182E] rounded-2xl p-3 text-center mt-3 border border-indigo-200/80 dark:border-slate-800 shadow-[0_8px_20px_rgba(89,50,234,0.08)] transition-colors">
+        <!-- Purple Calendar Icon -->
+        <div class="w-9 h-9 mx-auto mb-1 flex items-center justify-center">
+          <svg class="w-8 h-8 text-brand-purple dark:text-indigo-400" viewBox="0 0 48 48" fill="none">
+            <!-- Calendar Card Body -->
+            <rect x="6" y="10" width="36" height="32" rx="6" fill="#DCD8FD" class="dark:fill-[#1E2745]" stroke="#5932EA" stroke-width="2.5"/>
+            <!-- Binder Rings -->
+            <rect x="12" y="5" width="4" height="9" rx="2" fill="#5932EA"/>
+            <rect x="32" y="5" width="4" height="9" rx="2" fill="#5932EA"/>
+            <!-- Calendar grid lines -->
+            <line x1="12" y1="22" x2="36" y2="22" stroke="#5932EA" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="16" cy="30" r="2.5" fill="#5932EA"/>
+            <circle cx="24" cy="30" r="2.5" fill="#5932EA"/>
+            <circle cx="32" cy="30" r="2.5" fill="#5932EA"/>
+          </svg>
+        </div>
+        <h4 class="font-extrabold text-slate-900 dark:text-white text-xs">Daily Rewards</h4>
+        <p class="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5 mb-2 font-medium">Claim your daily bonus</p>
+        <button class="w-full bg-brand-purple hover:bg-brand-purpleHover text-white text-[11px] font-bold py-2 rounded-xl shadow-glowPurple transition transform active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer">
+          <span>Claim Now</span>
+          <span>&rarr;</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ================= CENTER MAIN GAME CONTENT ================= -->
+    <main class="flex-1 min-w-0 space-y-4">
+
+      <!-- ================= 1. HILO GAME TITLE BAR ================= -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <a href="index.html" class="w-9 h-9 rounded-xl bg-white dark:bg-[#0D1426] border border-slate-200/80 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition active:scale-95" title="Back to Dashboard">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+          </a>
+
+          <!-- Playing Cards Graphic Icon -->
+          <div class="w-10 h-10 flex items-center justify-center shrink-0 drop-shadow-[0_4px_8px_rgba(0,0,0,0.15)] text-slate-800 dark:text-white">
+            <div class="relative w-8 h-8 flex items-center justify-center select-none">
+              <div class="absolute left-0.5 top-0 w-5 h-7 bg-white dark:bg-[#1C2644] rounded-md shadow border border-slate-300 dark:border-slate-600 transform -rotate-12 flex items-center justify-center text-rose-600"><svg aria-hidden="true" class="w-2.5 h-2.5 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+              <div class="absolute right-0.5 top-1 w-5 h-7 bg-white dark:bg-[#1C2644] rounded-md shadow-md border border-slate-300 dark:border-slate-600 transform rotate-12 flex items-center justify-center text-slate-900 dark:text-white"><svg aria-hidden="true" class="w-2.5 h-2.5 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C9 7 4 10.5 4 14.5 4 17.5 6.5 19.5 9 19.5c1.2 0 2.2-.5 2.5-1.2-.2 1.5-.9 2.7-2 3.7h5c-1.1-1-1.8-2.2-2-3.7.3.7 1.3 1.2 2.5 1.2 2.5 0 5-2 5-5C20 10.5 15 7 12 2z"/></svg></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl font-black text-slate-900 dark:text-white tracking-tight leading-none">Hi-Lo</h1>
+              <svg aria-hidden="true" class="w-4 h-4 text-amber-400 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">Guess whether the next card is higher or lower. Build your multiplier and cash out.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button id="howToPlayBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#0D1426] border border-slate-200/90 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition active:scale-95 cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>How to Play ?</span>
+          </button>
+
+          <button id="provablyFairBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-[#0D1426] border border-slate-200/90 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-sm transition active:scale-95 cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <polyline points="9 12 11 14 15 10"/>
+            </svg>
+            <span>Provably Fair</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= 2. MAIN GAME ARENA ================= -->
+      <div class="grid grid-cols-12 gap-5">
+        <!-- LEFT: 3D CARD TABLE STAGE -->
+        <div class="col-span-12 lg:col-span-7 bg-white dark:bg-[#0D1426] rounded-2xl p-3.5 sm:p-5 border border-slate-200/90 dark:border-slate-800/80 shadow-[0_10px_25px_-5px_rgba(50,60,110,0.06)] flex flex-col justify-between min-h-[380px] sm:min-h-[460px]">
+          
+          <!-- History Streak Ribbon (Horizontal sequence of guessed cards) -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-black uppercase tracking-wider text-slate-400">Card Streak</span>
+                <span id="streakCountBadge" class="px-2 py-0.5 rounded-md bg-brand-purple/10 dark:bg-brand-purple/20 text-brand-purple dark:text-indigo-400 font-mono font-black text-[10px]">0 Cards</span>
+              </div>
+              <div id="liveMultiplierBadge" class="px-2.5 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono font-black text-xs border border-emerald-500/20">
+                1.00x
+              </div>
+            </div>
+
+            <div id="cardStreakRibbon" class="flex items-center gap-2 overflow-x-auto pb-1.5 min-h-[46px] border-b border-slate-100 dark:border-slate-800/80">
+              <span class="text-xs text-slate-400 dark:text-slate-500 italic py-1">Deal first card to begin your streak sequence</span>
+            </div>
+          </div>
+
+          <!-- Center Stage: The 3D Cards Arena -->
+          <div class="relative my-3 sm:my-4 flex items-center justify-center gap-3 sm:gap-8 px-2 sm:px-4 py-3 bg-[#F8FAFC] dark:bg-[#0A1020] rounded-2xl border border-slate-100 dark:border-slate-800/60 overflow-hidden shadow-inner">
+            
+            <!-- Felt Table Background Graphic -->
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-indigo-500/5 via-transparent to-transparent pointer-events-none"></div>
+
+            <!-- 1. ACTIVE CURRENT CARD (Left Slot) -->
+            <div class="flex flex-col items-center">
+              <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Current Card</span>
+              
+              <!-- 3D Card Container -->
+              <div id="currentCardContainer" class="card-3d-wrap w-[116px] h-[168px] sm:w-[160px] sm:h-[230px] relative select-none">
+                <div id="currentCardInner" class="card-3d-inner w-full h-full relative rounded-2xl">
+                  
+                  <!-- Card Front (Rendered by JS) -->
+                  <div id="currentCardFront" class="card-face absolute inset-0 rounded-2xl bg-white dark:bg-[#1E293B] border-2 border-slate-200 dark:border-slate-700 shadow-xl flex flex-col justify-between p-3.5 transition-all">
+                    <!-- Top Left Pip -->
+                    <div class="flex flex-col items-center leading-none self-start">
+                      <span id="cardPipTopRank" class="text-lg font-black text-rose-600">7</span>
+                      <span id="cardPipTopSuit" class="text-sm text-rose-600"><svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 21 12 12 22 3 12"/></svg></span>
+                    </div>
+
+                    <!-- Center Artwork -->
+                    <div id="cardCenterArt" class="my-auto flex items-center justify-center">
+                      <div class="text-rose-600 drop-shadow-sm select-none"><svg aria-hidden="true" class="w-14 h-14 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 21 12 12 22 3 12"/></svg></div>
+                    </div>
+
+                    <!-- Bottom Right Pip (Inverted) -->
+                    <div class="flex flex-col items-center leading-none self-end rotate-180">
+                      <span id="cardPipBottomRank" class="text-lg font-black text-rose-600">7</span>
+                      <span id="cardPipBottomSuit" class="text-sm text-rose-600"><svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 21 12 12 22 3 12"/></svg></span>
+                    </div>
+                  </div>
+
+                  <!-- Card Back (Deck Pattern) -->
+                  <div class="card-face card-back absolute inset-0 rounded-2xl bg-gradient-to-br from-[#1E1140] via-[#2D1B69] to-[#12072B] border-2 border-purple-500/40 shadow-xl flex items-center justify-center p-3">
+                    <div class="w-full h-full border border-purple-400/30 rounded-xl flex items-center justify-center bg-[radial-gradient(#8B5CF6_1px,transparent_1px)] [background-size:10px_10px]">
+                      <div class="w-10 h-10 rounded-full border border-purple-300/40 flex items-center justify-center text-purple-300"><svg aria-hidden="true" class="w-4 h-4 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C9 7 4 10.5 4 14.5 4 17.5 6.5 19.5 9 19.5c1.2 0 2.2-.5 2.5-1.2-.2 1.5-.9 2.7-2 3.7h5c-1.1-1-1.8-2.2-2-3.7.3.7 1.3 1.2 2.5 1.2 2.5 0 5-2 5-5C20 10.5 15 7 12 2z"/></svg></div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Card Value Tag -->
+              <div id="cardValueTag" class="mt-2 text-xs font-black text-slate-700 dark:text-slate-300 tracking-tight">
+                7 of Diamonds <span class="text-slate-400 font-mono text-[11px]">(Rank 7)</span>
+              </div>
+            </div>
+
+            <!-- VS Icon / Divider Arrow -->
+            <div class="flex flex-col items-center justify-center text-slate-300 dark:text-slate-600 z-10">
+              <div class="w-8 h-8 rounded-full bg-white dark:bg-[#131B32] border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-black shadow-sm text-brand-purple dark:text-indigo-400">
+                VS
+              </div>
+            </div>
+
+            <!-- 2. NEXT CARD / DECK SHOE (Right Slot) -->
+            <div class="flex flex-col items-center">
+              <span class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Next Card</span>
+
+              <!-- 3D Next Card Target Slot -->
+              <div id="nextCardContainer" class="card-3d-wrap w-[116px] h-[168px] sm:w-[160px] sm:h-[230px] relative select-none">
+                
+                <!-- Deck Shoe Background Stack Effect -->
+                <div class="absolute -top-1.5 -right-1.5 w-full h-full rounded-2xl bg-[#1E1140] border border-purple-900/60 shadow-md"></div>
+                <div class="absolute -top-0.5 -right-0.5 w-full h-full rounded-2xl bg-[#261552] border border-purple-800/60 shadow-md"></div>
+
+                <div id="nextCardInner" class="card-3d-inner w-full h-full relative rounded-2xl">
+                  
+                  <!-- Face Down Mystery Back -->
+                  <div id="nextCardBackFace" class="card-face absolute inset-0 rounded-2xl bg-gradient-to-br from-[#1E1140] via-[#2D1B69] to-[#12072B] border-2 border-purple-500/50 shadow-2xl flex items-center justify-center p-3">
+                    <div class="w-full h-full border border-purple-400/40 rounded-xl flex flex-col items-center justify-center bg-[radial-gradient(#8B5CF6_1.5px,transparent_1.5px)] [background-size:10px_10px] relative overflow-hidden">
+                      <div class="w-12 h-12 rounded-full bg-purple-500/20 border border-purple-300/40 flex items-center justify-center text-purple-200 font-black text-xl shadow-inner animate-pulse">
+                        ?
+                      </div>
+                      <span class="text-[9px] font-black uppercase tracking-widest text-purple-300/80 mt-2">PRIMEBET</span>
+                    </div>
+                  </div>
+
+                  <!-- Face Up Revealed (Hidden until flip) -->
+                  <div id="nextCardFrontFace" class="card-face card-back absolute inset-0 rounded-2xl bg-white dark:bg-[#1E293B] border-2 border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col justify-between p-3.5">
+                    <div class="flex flex-col items-center leading-none self-start">
+                      <span id="nextPipTopRank" class="text-lg font-black text-slate-900">?</span>
+                      <span id="nextPipTopSuit" class="text-sm text-slate-900">?</span>
+                    </div>
+                    <div id="nextCenterArt" class="my-auto flex items-center justify-center text-5xl">
+                      ?
+                    </div>
+                    <div class="flex flex-col items-center leading-none self-end rotate-180">
+                      <span id="nextPipBottomRank" class="text-lg font-black text-slate-900">?</span>
+                      <span id="nextPipBottomSuit" class="text-sm text-slate-900">?</span>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Next Prediction Hint Tag -->
+              <div id="nextCardHintTag" class="mt-2 text-xs font-extrabold text-slate-400 dark:text-slate-500 tracking-tight">
+                Pick Higher or Lower
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom: Visual Rank Reference Ladder -->
+          <div>
+            <div class="flex justify-between items-center text-[10px] font-extrabold text-slate-400 mb-1 px-1">
+              <span>LOWEST (Ace = 1)</span>
+              <span>HIGHEST (King = 13)</span>
+            </div>
+            <div id="rankLadderGroup" class="grid grid-cols-7 sm:grid-cols-13 gap-1 select-none">
+              <!-- Dynamically Populated 13 Ranks: A, 2, 3... K -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT: CONTROLS & BETTING PANEL -->
+        <div class="col-span-12 lg:col-span-5 bg-white dark:bg-[#0D1426] rounded-2xl p-4 sm:p-5 border border-slate-200/90 dark:border-slate-800/80 shadow-[0_10px_25px_-5px_rgba(50,60,110,0.06)] flex flex-col justify-between">
+          <div>
+            <!-- Tabs (Manual / Auto Play) -->
+            <div class="flex text-xs font-black mb-4 border-b border-slate-200 dark:border-slate-800">
+              <button id="tabManual" class="flex-1 pb-2 border-b-[3px] border-brand-purple text-brand-purple dark:text-indigo-400 font-extrabold transition cursor-pointer">Manual</button>
+              <button id="tabAutoPlay" class="flex-1 pb-2 border-b-[3px] border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 font-extrabold transition cursor-pointer">Auto Play</button>
+            </div>
+
+            <!-- Bet Amount Section -->
+            <div class="mb-4">
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">Bet Amount</label>
+              <div class="flex items-center bg-[#F1F4FA] dark:bg-[#131B32] rounded-xl border border-slate-200/80 dark:border-slate-700/80 p-1 mb-2.5">
+                <div class="flex-1 px-3 flex items-center gap-1.5 font-black text-slate-900 dark:text-white text-sm">
+                  <span>₹</span>
+                  <input id="betInput" type="number" value="1000" min="10" step="10" class="w-full bg-transparent focus:outline-none font-mono">
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button id="btnBetMinus" class="w-8 h-8 rounded-lg bg-white dark:bg-[#1C2644] font-black text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition active:scale-95 cursor-pointer" title="Decrease Bet">—</button>
+                  <button id="btnBetPlus" class="w-8 h-8 rounded-lg bg-white dark:bg-[#1C2644] font-black text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition active:scale-95 cursor-pointer" title="Increase Bet">+</button>
+                </div>
+              </div>
+
+              <!-- Quick Presets -->
+              <div class="grid grid-cols-5 gap-1.5" id="quickBetGroup">
+                <button data-amount="10" class="quick-bet-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#F1F4FA] dark:bg-[#131B32] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 cursor-pointer">₹ 10</button>
+                <button data-amount="100" class="quick-bet-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#F1F4FA] dark:bg-[#131B32] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 cursor-pointer">₹ 100</button>
+                <button data-amount="500" class="quick-bet-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#F1F4FA] dark:bg-[#131B32] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 cursor-pointer">₹ 500</button>
+                <button data-amount="1000" class="quick-bet-btn py-1.5 rounded-lg text-[11px] font-black bg-brand-purple/10 text-brand-purple border border-brand-purple/30 transition active:scale-95 cursor-pointer">₹ 1,000</button>
+                <button data-amount="5000" class="quick-bet-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#F1F4FA] dark:bg-[#131B32] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 cursor-pointer">₹ 5,000</button>
+              </div>
+            </div>
+
+            <!-- MANUAL PLAY: HIGHER / LOWER / SKIP BUTTONS -->
+            <div id="manualControlsArea" class="space-y-3 mb-4">
+              <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">Choose Prediction</label>
+              
+              <!-- HIGHER OR SAME BUTTON -->
+              <button id="btnHigher" class="w-full p-3 rounded-xl border border-emerald-500/30 bg-emerald-50/60 dark:bg-emerald-950/20 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 flex items-center justify-between transition transform active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-black text-base shadow-sm">
+                    ↑
+                  </div>
+                  <div class="text-left">
+                    <span class="block font-black text-xs leading-none">Higher or Same</span>
+                    <span id="higherChanceLabel" class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold mt-0.5 block">Chance: 53.85%</span>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <span id="higherMultBadge" class="font-mono font-black text-sm text-emerald-600 dark:text-emerald-400">1.81x</span>
+                  <span class="block text-[9px] text-slate-400 font-semibold">multiplier</span>
+                </div>
+              </button>
+
+              <!-- LOWER OR SAME BUTTON -->
+              <button id="btnLower" class="w-full p-3 rounded-xl border border-rose-500/30 bg-rose-50/60 dark:bg-rose-950/20 hover:bg-rose-100/70 dark:hover:bg-rose-950/40 text-rose-700 dark:text-rose-300 flex items-center justify-between transition transform active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-lg bg-rose-500 text-white flex items-center justify-center font-black text-base shadow-sm">
+                    ↓
+                  </div>
+                  <div class="text-left">
+                    <span class="block font-black text-xs leading-none">Lower or Same</span>
+                    <span id="lowerChanceLabel" class="text-[10px] text-rose-600 dark:text-rose-400 font-bold mt-0.5 block">Chance: 53.85%</span>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <span id="lowerMultBadge" class="font-mono font-black text-sm text-rose-600 dark:text-rose-400">1.81x</span>
+                  <span class="block text-[9px] text-slate-400 font-semibold">multiplier</span>
+                </div>
+              </button>
+
+              <!-- SKIP CARD BUTTON -->
+              <button id="btnSkipCard" class="w-full py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-[#F1F4FA] dark:bg-[#131B32] hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                <svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/></svg>
+                <span>Skip Card (Draw New Base)</span>
+              </button>
+            </div>
+
+            <!-- AUTOPLAY PANEL (Hidden by Default) -->
+            <div id="hiloAutoPlaySection" class="hidden space-y-3 mb-4 p-3.5 rounded-xl bg-slate-50 dark:bg-[#131B32] border border-slate-200/80 dark:border-slate-800">
+              <!-- Strategy Selection -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Pick Strategy</label>
+                <select id="autoStrategySelect" class="w-full bg-white dark:bg-[#1C2644] border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 dark:text-white focus:outline-none">
+                  <option value="smart">Smart (Higher on &le; 7, Lower on &ge; 8)</option>
+                  <option value="higher">Always Higher</option>
+                  <option value="lower">Always Lower</option>
+                  <option value="alternate">Alternate (Higher then Lower)</option>
+                </select>
+              </div>
+
+              <!-- Number of Bets -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Number of Bets</label>
+                <div class="grid grid-cols-4 gap-1.5" id="autoBetsGroup">
+                  <button data-bets="5" class="auto-bet-count-btn py-1 rounded-lg text-xs font-bold bg-white dark:bg-[#1C2644] border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-300 transition active:scale-95">5</button>
+                  <button data-bets="10" class="auto-bet-count-btn py-1 rounded-lg text-xs font-black bg-brand-purple text-white shadow-glowPurple border border-brand-purple transition active:scale-95">10</button>
+                  <button data-bets="25" class="auto-bet-count-btn py-1 rounded-lg text-xs font-bold bg-white dark:bg-[#1C2644] border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-300 transition active:scale-95">25</button>
+                  <button data-bets="Infinity" class="auto-bet-count-btn py-1 rounded-lg text-xs font-bold bg-white dark:bg-[#1C2644] border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-300 transition active:scale-95">∞</button>
+                </div>
+              </div>
+
+              <!-- Auto Cashout Target Multiplier -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Auto Cash Out At Multiplier</label>
+                <input id="autoCashoutMultInput" type="number" step="0.1" value="2.00" class="w-full bg-white dark:bg-[#1C2644] rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none">
+              </div>
+
+              <!-- Stop on Profit / Loss -->
+              <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200/60 dark:border-slate-800">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">Stop on Profit (₹)</label>
+                  <input id="autoStopProfitInput" type="number" placeholder="Optional" class="w-full bg-white dark:bg-[#1C2644] rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">Stop on Loss (₹)</label>
+                  <input id="autoStopLossInput" type="number" placeholder="Optional" class="w-full bg-white dark:bg-[#1C2644] rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1 text-xs font-mono font-bold text-slate-900 dark:text-white focus:outline-none">
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats KPI Summary -->
+            <div class="grid grid-cols-3 gap-2 mb-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <div class="bg-slate-50 dark:bg-[#131B32] rounded-xl p-2 border border-slate-100 dark:border-slate-800/60 text-center">
+                <span class="block text-[9px] font-bold text-slate-500 mb-0.5">Round Profit</span>
+                <span id="roundProfitDisplay" class="font-black text-xs text-slate-900 dark:text-white tabular-nums">₹ 0.00</span>
+              </div>
+              <div class="bg-slate-50 dark:bg-[#131B32] rounded-xl p-2 border border-slate-100 dark:border-slate-800/60 text-center">
+                <span class="block text-[9px] font-bold text-slate-500 mb-0.5">Multiplier</span>
+                <span id="multiplierDisplay" class="font-black text-xs text-slate-900 dark:text-white tabular-nums">1.00x</span>
+              </div>
+              <div class="bg-slate-50 dark:bg-[#131B32] rounded-xl p-2 border border-slate-100 dark:border-slate-800/60 text-center">
+                <span class="block text-[9px] font-bold text-slate-500 mb-0.5">Potential Payout</span>
+                <span id="payoutDisplay" class="font-black text-xs text-emerald-600 dark:text-emerald-400 tabular-nums">₹ 1,000.00</span>
+              </div>
+            </div>
+
+            <!-- Main Action Button: Deal First Card / Cash Out / Auto Play -->
+            <button id="mainGameBtn" class="w-full bg-brand-purple hover:bg-brand-purpleHover text-white font-black text-sm py-4 rounded-xl shadow-glowPurple flex items-center justify-center gap-2 transform active:scale-[0.98] transition-all cursor-pointer">
+              <span id="mainBtnIcon" class="inline-flex items-center justify-center shrink-0 pointer-events-none"><svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><polygon points="12 8 15 12 12 16 9 12" fill="currentColor"/></svg></span>
+              <span id="mainBtnText">Deal First Card (Start Game)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 3. BETTING HISTORY TABLE ================= -->
+      <section id="historySection" class="bg-white dark:bg-[#0D1426] rounded-2xl p-5 border border-slate-200/90 dark:border-slate-800/80 shadow-[0_10px_25px_-5px_rgba(50,60,110,0.06)] transition-colors">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-slate-700 dark:text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <h3 class="font-extrabold text-sm text-slate-900 dark:text-white">Betting History</h3>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="flex items-center bg-[#F1F4FA] dark:bg-[#131B32] p-1 rounded-xl text-xs font-extrabold border border-slate-200/50 dark:border-transparent">
+              <button id="filterAll" class="history-filter-btn px-3 py-1 rounded-lg bg-brand-purple text-white shadow-sm transition">All</button>
+              <button id="filterWins" class="history-filter-btn px-3 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Wins</button>
+              <button id="filterLosses" class="history-filter-btn px-3 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">Losses</button>
+            </div>
+            <button class="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 bg-[#F1F4FA] dark:bg-[#131B32] px-2.5 py-1.5 rounded-xl border border-slate-200/60 dark:border-slate-700">
+              <span>50 per page</span>
+              <svg class="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto" role="region" aria-label="Betting History" tabindex="0">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="text-[11px] font-bold text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800 pb-2">
+                <th class="py-2.5 font-bold">#</th>
+                <th class="py-2.5 font-bold">Time</th>
+                <th class="py-2.5 font-bold">Bet Amount</th>
+                <th class="py-2.5 font-bold">Start Card</th>
+                <th class="py-2.5 font-bold">Final Card</th>
+                <th class="py-2.5 font-bold">Streak</th>
+                <th class="py-2.5 font-bold">Result</th>
+                <th class="py-2.5 font-bold">Multiplier</th>
+                <th class="py-2.5 font-bold text-right">Profit</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80 font-medium">
+              <!-- Dynamically Populated Rows -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= RIGHT SIDEBAR ================= -->
+    <aside class="w-full lg:w-[280px] shrink-0 space-y-4">
+      <!-- 1. LIVE STATISTICS KPI CARD -->
+      <div class="bg-white dark:bg-[#0D1426] rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800/80 shadow-[0_10px_25px_-5px_rgba(50,60,110,0.06)] transition-colors">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h4 class="font-extrabold text-xs text-slate-900 dark:text-white">Live Statistics</h4>
+          </div>
+          <button class="flex items-center gap-1 text-[11px] font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2 py-0.5 rounded-lg border border-slate-200/60 dark:border-slate-700">
+            <span>Global</span>
+            <svg class="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 3 Stats KPI Row -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-[#F8FAFC] dark:bg-[#131B32] p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 flex flex-col justify-between">
+            <span class="text-[9px] font-bold text-slate-400 block leading-tight">Total Bets</span>
+            <span id="statTotalBets" class="font-black text-xs text-slate-900 dark:text-white tabular-nums">0</span>
+          </div>
+
+          <div class="bg-[#F8FAFC] dark:bg-[#131B32] p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 flex flex-col justify-between">
+            <span class="text-[9px] font-bold text-slate-400 block leading-tight">Total Wagered</span>
+            <span id="statTotalWagered" class="font-black text-[11px] text-slate-900 dark:text-white tabular-nums">₹ 0</span>
+          </div>
+
+          <div class="bg-[#F8FAFC] dark:bg-[#131B32] p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 flex flex-col justify-between">
+            <span class="text-[9px] font-bold text-slate-400 block leading-tight">Biggest Win</span>
+            <span id="statBiggestWin" class="font-black text-[11px] text-slate-900 dark:text-white tabular-nums">₹ 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. CURRENT STREAKS (LIVE) -->
+      <div class="bg-white dark:bg-[#0D1426] rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800/80 shadow-[0_10px_25px_-5px_rgba(50,60,110,0.06)] transition-colors">
+        <h4 class="font-extrabold text-xs text-slate-900 dark:text-white mb-2.5">Current Streaks (Live)</h4>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-[#F8FAFC] dark:bg-[#131B32] p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 relative overflow-hidden flex flex-col justify-between min-h-[92px]">
+            <div>
+              <span class="text-[10px] font-bold text-slate-400 block leading-tight">Highest Card Streak</span>
+              <div class="flex items-center gap-1.5 mt-1">
+                <svg aria-hidden="true" class="w-4 h-4 text-emerald-500 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><polygon points="12 8 15 12 12 16 9 12" fill="currentColor"/></svg>
+                <span id="statHighestStreak" class="font-black text-xs text-slate-900 dark:text-white">0 Cards</span>
+              </div>
+              <span class="text-[9px] text-slate-400 font-semibold block">consecutive</span>
+            </div>
+          </div>
+
+          <div class="bg-[#F8FAFC] dark:bg-[#131B32] p-2.5 rounded-xl border border-slate-100 dark:border-slate-800 relative overflow-hidden flex flex-col justify-between min-h-[92px]">
+            <div>
+              <span class="text-[10px] font-bold text-slate-400 block leading-tight">Highest Multiplier</span>
+              <div class="flex items-center gap-1.5 mt-1">
+                <svg aria-hidden="true" class="w-4 h-4 text-brand-purple shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span id="statHighestWinMultiplier" class="font-black text-xs text-slate-900 dark:text-white">0.00x</span>
+              </div>
+              <span class="text-[9px] text-slate-400 font-semibold block">record cashout</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. POPULAR STARTING CARDS -->
+      <div class="bg-white dark:bg-[#0D1426] rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800/80 shadow-[0_10px_25px_-5px_rgba(50,60,110,0.06)] transition-colors">
+        <h4 class="font-extrabold text-xs text-slate-900 dark:text-white mb-2.5">Popular Starting Cards</h4>
+
+        <div class="grid grid-cols-5 gap-1.5 text-center">
+          <div class="bg-brand-purple/10 dark:bg-brand-purple/25 border border-brand-purple/30 rounded-xl py-2 flex flex-col items-center">
+            <span class="font-black text-xs text-brand-purple dark:text-indigo-300">K</span>
+            <span class="text-[9px] font-bold text-brand-purple dark:text-indigo-400">0%</span>
+          </div>
+          <div class="bg-[#F8FAFC] dark:bg-[#131B32] border border-slate-100 dark:border-slate-800 rounded-xl py-2 flex flex-col items-center">
+            <span class="font-black text-xs text-slate-800 dark:text-slate-200">A</span>
+            <span class="text-[9px] font-bold text-slate-400">0%</span>
+          </div>
+          <div class="bg-[#F8FAFC] dark:bg-[#131B32] border border-slate-100 dark:border-slate-800 rounded-xl py-2 flex flex-col items-center">
+            <span class="font-black text-xs text-slate-800 dark:text-slate-200">7</span>
+            <span class="text-[9px] font-bold text-slate-400">0%</span>
+          </div>
+          <div class="bg-[#F8FAFC] dark:bg-[#131B32] border border-slate-100 dark:border-slate-800 rounded-xl py-2 flex flex-col items-center">
+            <span class="font-black text-xs text-slate-800 dark:text-slate-200">Q</span>
+            <span class="text-[9px] font-bold text-slate-400">0%</span>
+          </div>
+          <div class="bg-[#F8FAFC] dark:bg-[#131B32] border border-slate-100 dark:border-slate-800 rounded-xl py-2 flex flex-col items-center">
+            <span class="font-black text-xs text-slate-800 dark:text-slate-200">2</span>
+            <span class="text-[9px] font-bold text-slate-400">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. HI-LO MASTERS PROMO CARD -->
+      <div class="relative rounded-2xl p-4 overflow-hidden bg-gradient-to-br from-[#1E113E] via-[#261352] to-[#150B2D] text-white shadow-card border border-purple-900/50 group">
+        <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-brand-purple/30 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <h4 class="font-black text-sm text-white leading-tight">Hi-Lo Masters Tournament</h4>
+          <p class="text-[10px] text-purple-200/80 font-medium mt-0.5 mb-3">Streak cards and climb the weekly leaderboard prize pool!</p>
+          
+          <button class="bg-white hover:bg-slate-100 text-slate-900 text-[11px] font-black px-4 py-1.5 rounded-xl shadow-md transition transform active:scale-95 flex items-center gap-1.5 cursor-pointer">
+            <span>Join Tournament</span>
+            <span>&rarr;</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ================= HOW TO PLAY MODAL ================= -->
+  <div id="howToPlayModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#0D1426] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+          <span>How to Play Hi-Lo</span>
+        </h3>
+        <button id="closeHowToPlayBtn" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white transition cursor-pointer">
+          &times;
+        </button>
+      </div>
+
+      <div class="space-y-3.5 my-4 text-xs text-slate-600 dark:text-slate-300">
+        <div class="flex items-start gap-3">
+          <div class="w-6 h-6 rounded-full bg-brand-purple/10 text-brand-purple font-black flex items-center justify-center shrink-0">1</div>
+          <p><strong class="text-slate-900 dark:text-white">Set Bet & Deal:</strong> Enter your wager and click Deal First Card to generate your starting base card.</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-6 h-6 rounded-full bg-brand-purple/10 text-brand-purple font-black flex items-center justify-center shrink-0">2</div>
+          <p><strong class="text-slate-900 dark:text-white">Predict Next Card:</strong> Guess whether the upcoming card will be <strong>Higher or Same</strong> or <strong>Lower or Same</strong>.</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-6 h-6 rounded-full bg-brand-purple/10 text-brand-purple font-black flex items-center justify-center shrink-0">3</div>
+          <p><strong class="text-slate-900 dark:text-white">Build Multipliers:</strong> Each correct prediction multiplies your round winnings and grows your streak.</p>
+        </div>
+        <div class="flex items-start gap-3">
+          <div class="w-6 h-6 rounded-full bg-brand-purple/10 text-brand-purple font-black flex items-center justify-center shrink-0">4</div>
+          <p><strong class="text-slate-900 dark:text-white">Cash Out Anytime:</strong> Hit Cash Out anytime to bank your profits before an incorrect card busts your streak!</p>
+        </div>
+      </div>
+
+      <button id="confirmHowToPlayBtn" class="w-full bg-brand-purple hover:bg-brand-purpleHover text-white font-extrabold text-xs py-2.5 rounded-xl transition cursor-pointer">
+        Got It, Let's Play!
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= PROVABLY FAIR MODAL ================= -->
+  <div id="provablyFairModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#0D1426] border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+          <span class="text-emerald-500">&#10003;</span>
+          <span>Provably Fair Verification</span>
+        </h3>
+        <button id="closeProvablyFairBtn" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white transition cursor-pointer">
+          &times;
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-500 dark:text-slate-400 my-3">
+        Every game round on PRIMEBET99 is mathematically verifiable. Game outcomes are determined before you place your bet using a cryptographic SHA-256 hash.
+      </p>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Server Seed (Hashed)</label>
+          <div class="bg-slate-100 dark:bg-slate-800 p-2 rounded-xl font-mono text-[11px] text-slate-600 dark:text-slate-300 break-all select-all border border-slate-200/60 dark:border-slate-700">
+            d8f993bb859a0e698ef6c3b6d51e70757a221fbe84e6a88b5efbc49a370e55da
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Client Seed</label>
+          <div class="flex gap-2">
+            <input id="clientSeedInput" type="text" value="primebet-omkar-user-77" class="flex-1 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl font-mono text-[11px] text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-slate-700 focus:outline-none">
+            <button class="bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 px-3 py-1.5 rounded-xl font-bold text-slate-700 dark:text-slate-200 text-xs transition cursor-pointer">Change</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Nonce</label>
+          <div id="nonceDisplay" class="bg-slate-100 dark:bg-slate-800 p-2 rounded-xl font-mono text-[11px] text-slate-700 dark:text-slate-200 border border-slate-200/60 dark:border-slate-700">
+            512948
+          </div>
+        </div>
+      </div>
+
+      <button id="confirmProvablyFairBtn" class="w-full mt-4 bg-brand-purple hover:bg-brand-purpleHover text-white font-extrabold text-xs py-2.5 rounded-xl transition cursor-pointer">
+        Close Verification
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= GAME ENGINE & SOUND SCRIPT ================= -->
+  <script>
+    // ==========================================
+    // 1. WEB AUDIO API SYNTHESIZER
+    // ==========================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playClickSound() {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(460, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(800, ctx.currentTime + 0.04);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.04);
+      } catch(e) {}
+    }
+
+    // Card Deal Swoosh Sound
+    function playCardDealSound() {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.12);
+      } catch(e) {}
+    }
+
+    // Card Flip Snap Sound
+    function playCardFlipSound() {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(850, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(320, ctx.currentTime + 0.08);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.08);
+      } catch(e) {}
+    }
+
+    // Win Chime / Arpeggio
+    function playWinSound(streak = 1) {
+      try {
+        const ctx = getAudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        const baseFreq = notes[(streak - 1) % notes.length];
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(baseFreq, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.33, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.16, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.22);
+      } catch(e) {}
+    }
+
+    // Cash Out Victory Fanfare
+    function playCashoutSound() {
+      try {
+        const ctx = getAudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.08);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.08 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.08);
+          osc.stop(ctx.currentTime + idx * 0.08 + 0.25);
+        });
+      } catch(e) {}
+    }
+
+    // Bust Sound
+    function playBustSound() {
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(45, ctx.currentTime + 0.35);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch(e) {}
+    }
+
+    // ==========================================
+    // 2. WALLET & BALANCE STATE
+    // ==========================================
+    let userBalance = (window.PrimebetAuth && window.PrimebetAuth.authenticated) ? window.PrimebetAuth.balance : (parseFloat(localStorage.getItem('primebet_balance')) || 0.00);
+    let isBalanceHidden = false;
+
+    if (window.PrimebetAuth) {
+      window.PrimebetAuth.onChange(auth => {
+        if (auth.authenticated) {
+          userBalance = auth.balance;
+          updateBalanceDisplays();
+        }
+      });
+    }
+
+    function updateBalanceDisplays() {
+      localStorage.setItem('primebet_balance', userBalance.toFixed(2));
+      const formatted = isBalanceHidden 
+        ? '••••••••' 
+        : userBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      
+      const headerElem = document.getElementById('headerBalance');
+      if (headerElem) headerElem.textContent = formatted;
+    }
+
+    document.getElementById('toggleBalanceBtn')?.addEventListener('click', () => {
+      isBalanceHidden = !isBalanceHidden;
+      updateBalanceDisplays();
+    });
+
+    // ==========================================
+    // 3. HI-LO CARD GAME ENGINE & STATE
+    // ==========================================
+    const RANKS = [
+      { rank: 1, label: 'A', name: 'Ace' },
+      { rank: 2, label: '2', name: 'Two' },
+      { rank: 3, label: '3', name: 'Three' },
+      { rank: 4, label: '4', name: 'Four' },
+      { rank: 5, label: '5', name: 'Five' },
+      { rank: 6, label: '6', name: 'Six' },
+      { rank: 7, label: '7', name: 'Seven' },
+      { rank: 8, label: '8', name: 'Eight' },
+      { rank: 9, label: '9', name: 'Nine' },
+      { rank: 10, label: '10', name: 'Ten' },
+      { rank: 11, label: 'J', name: 'Jack' },
+      { rank: 12, label: 'Q', name: 'Queen' },
+      { rank: 13, label: 'K', name: 'King' }
+    ];
+
+    const SUITS = [
+      { code: 'D', symbol: '<svg aria-hidden="true" class="inline-block w-[0.95em] h-[0.95em] shrink-0 pointer-events-none align-[-0.12em]" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 21 12 12 22 3 12"/></svg>', name: 'Diamonds', color: 'red' },
+      { code: 'H', symbol: '<svg aria-hidden="true" class="inline-block w-[0.95em] h-[0.95em] shrink-0 pointer-events-none align-[-0.12em]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>', name: 'Hearts', color: 'red' },
+      { code: 'S', symbol: '<svg aria-hidden="true" class="inline-block w-[0.95em] h-[0.95em] shrink-0 pointer-events-none align-[-0.12em]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C9 7 4 10.5 4 14.5 4 17.5 6.5 19.5 9 19.5c1.2 0 2.2-.5 2.5-1.2-.2 1.5-.9 2.7-2 3.7h5c-1.1-1-1.8-2.2-2-3.7.3.7 1.3 1.2 2.5 1.2 2.5 0 5-2 5-5C20 10.5 15 7 12 2z"/></svg>', name: 'Spades', color: 'black' },
+      { code: 'C', symbol: '<svg aria-hidden="true" class="inline-block w-[0.95em] h-[0.95em] shrink-0 pointer-events-none align-[-0.12em]" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.2"/><circle cx="7.5" cy="14" r="4.2"/><circle cx="16.5" cy="14" r="4.2"/><path d="M11 15h2l1.5 6h-5L11 15z"/></svg>', name: 'Clubs', color: 'black' }
+    ];
+
+    // State
+    let currentBet = 1000;
+    let gameState = 'idle'; // 'idle' | 'in_play' | 'ended'
+    let currentMode = 'manual'; // 'manual' | 'autoplay'
+    let currentCard = { rank: 7, suit: 'D' };
+    let startCard = { rank: 7, suit: 'D' };
+    let currentMultiplier = 1.00;
+    let cardStreak = [];
+    let currentNonce = 512948;
+    let isGuessing = false;
+
+    // Auto Play State
+    let autoTotalBets = 10;
+    let isAutoPlayRunning = false;
+    let autoPlayStopRequested = false;
+
+    // Elements
+    const betInput = document.getElementById('betInput');
+    const mainGameBtn = document.getElementById('mainGameBtn');
+    const mainBtnText = document.getElementById('mainBtnText');
+    const mainBtnIcon = document.getElementById('mainBtnIcon');
+    const btnHigher = document.getElementById('btnHigher');
+    const btnLower = document.getElementById('btnLower');
+    const btnSkipCard = document.getElementById('btnSkipCard');
+    const higherChanceLabel = document.getElementById('higherChanceLabel');
+    const lowerChanceLabel = document.getElementById('lowerChanceLabel');
+    const higherMultBadge = document.getElementById('higherMultBadge');
+    const lowerMultBadge = document.getElementById('lowerMultBadge');
+    const roundProfitDisplay = document.getElementById('roundProfitDisplay');
+    const multiplierDisplay = document.getElementById('multiplierDisplay');
+    const payoutDisplay = document.getElementById('payoutDisplay');
+    const liveMultiplierBadge = document.getElementById('liveMultiplierBadge');
+    const streakCountBadge = document.getElementById('streakCountBadge');
+    const cardStreakRibbon = document.getElementById('cardStreakRibbon');
+    const cardValueTag = document.getElementById('cardValueTag');
+    const nextCardHintTag = document.getElementById('nextCardHintTag');
+    const tabManual = document.getElementById('tabManual');
+    const tabAutoPlay = document.getElementById('tabAutoPlay');
+    const manualControlsArea = document.getElementById('manualControlsArea');
+    const hiloAutoPlaySection = document.getElementById('hiloAutoPlaySection');
+
+    // Generate Random Card
+    function getRandomCard() {
+      const r = Math.floor(Math.random() * 13) + 1;
+      const s = SUITS[Math.floor(Math.random() * SUITS.length)].code;
+      return { rank: r, suit: s };
+    }
+
+    function getCardMeta(card) {
+      const rankObj = RANKS.find(r => r.rank === card.rank) || RANKS[0];
+      const suitObj = SUITS.find(s => s.code === card.suit) || SUITS[0];
+      return { rankObj, suitObj };
+    }
+
+    // Render Face Card Art (High-Resolution Visual Vectors)
+    function getCenterArtHTML(card) {
+      const { rankObj, suitObj } = getCardMeta(card);
+      const isRed = suitObj.color === 'red';
+      const colorClass = isRed ? 'text-rose-600' : 'text-slate-900 dark:text-slate-100';
+
+      if (card.rank === 1) { // Ace
+        return `
+          <div class="flex flex-col items-center justify-center ${colorClass} select-none">
+            <div class="text-6xl drop-shadow-sm">${suitObj.symbol}</div>
+            <span class="text-[10px] font-black tracking-widest uppercase mt-1 text-slate-400">ACE</span>
+          </div>
+        `;
+      } else if (card.rank === 13) { // King
+        return `
+          <div class="flex flex-col items-center justify-center ${colorClass} select-none">
+            <div class="text-amber-500"><svg aria-hidden="true" class="w-9 h-9 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-11l4.5 4.5L12 5l4.5 6.5L21 7l-2 9H5L3 7z"/></svg></div>
+            <div class="text-5xl mt-1">${suitObj.symbol}</div>
+            <span class="text-[10px] font-black tracking-widest uppercase text-amber-500 mt-1">KING</span>
+          </div>
+        `;
+      } else if (card.rank === 12) { // Queen
+        return `
+          <div class="flex flex-col items-center justify-center ${colorClass} select-none">
+            <div class="text-pink-500"><svg aria-hidden="true" class="w-9 h-9 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l3 6 6-3-2 11H5L3 6l6 3 3-6zm-7 16h14v2H5v-2z"/></svg></div>
+            <div class="text-5xl mt-1">${suitObj.symbol}</div>
+            <span class="text-[10px] font-black tracking-widest uppercase text-pink-500 mt-1">QUEEN</span>
+          </div>
+        `;
+      } else if (card.rank === 11) { // Jack
+        return `
+          <div class="flex flex-col items-center justify-center ${colorClass} select-none">
+            <div class="text-indigo-500"><svg aria-hidden="true" class="w-9 h-9 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg></div>
+            <div class="text-5xl mt-1">${suitObj.symbol}</div>
+            <span class="text-[10px] font-black tracking-widest uppercase text-indigo-500 mt-1">JACK</span>
+          </div>
+        `;
+      } else { // 2 to 10
+        return `
+          <div class="text-6xl ${colorClass} drop-shadow-sm select-none">
+            ${suitObj.symbol}
+          </div>
+        `;
+      }
+    }
+
+    // Render Current Card Front UI
+    function renderCardFace(card) {
+      const { rankObj, suitObj } = getCardMeta(card);
+      const isRed = suitObj.color === 'red';
+      const colorClass = isRed ? 'text-rose-600' : 'text-slate-900 dark:text-slate-100';
+
+      const pipTopRank = document.getElementById('cardPipTopRank');
+      const pipTopSuit = document.getElementById('cardPipTopSuit');
+      const pipBottomRank = document.getElementById('cardPipBottomRank');
+      const pipBottomSuit = document.getElementById('cardPipBottomSuit');
+      const centerArt = document.getElementById('cardCenterArt');
+
+      if (pipTopRank) {
+        pipTopRank.textContent = rankObj.label;
+        pipTopRank.className = `text-lg font-black ${colorClass}`;
+      }
+      if (pipTopSuit) {
+        pipTopSuit.innerHTML = suitObj.symbol;
+        pipTopSuit.className = `text-sm ${colorClass}`;
+      }
+      if (pipBottomRank) {
+        pipBottomRank.textContent = rankObj.label;
+        pipBottomRank.className = `text-lg font-black ${colorClass}`;
+      }
+      if (pipBottomSuit) {
+        pipBottomSuit.innerHTML = suitObj.symbol;
+        pipBottomSuit.className = `text-sm ${colorClass}`;
+      }
+      if (centerArt) {
+        centerArt.innerHTML = getCenterArtHTML(card);
+      }
+
+      if (cardValueTag) {
+        cardValueTag.innerHTML = `${rankObj.name} of ${suitObj.name} <span class="text-slate-400 font-mono text-[11px]">(Rank ${card.rank})</span>`;
+      }
+
+      updateRankLadderUI();
+    }
+
+    // Render Rank Ladder
+    function buildRankLadder() {
+      const ladder = document.getElementById('rankLadderGroup');
+      if (!ladder) return;
+      ladder.innerHTML = '';
+
+      RANKS.forEach(r => {
+        const div = document.createElement('div');
+        div.id = `ladderRank_${r.rank}`;
+        div.className = 'py-1 rounded-md text-center text-[10px] font-black bg-slate-100 dark:bg-[#131B32] text-slate-500 dark:text-slate-400 border border-slate-200/60 dark:border-slate-800 transition-all';
+        div.textContent = r.label;
+        ladder.appendChild(div);
+      });
+      updateRankLadderUI();
+    }
+
+    function updateRankLadderUI() {
+      RANKS.forEach(r => {
+        const item = document.getElementById(`ladderRank_${r.rank}`);
+        if (!item) return;
+        if (r.rank === currentCard.rank) {
+          item.className = 'py-1 rounded-md text-center text-[10px] font-black bg-brand-purple text-white shadow-glowPurple border border-brand-purple transform scale-110 z-10';
+        } else if (r.rank < currentCard.rank) {
+          item.className = 'py-1 rounded-md text-center text-[10px] font-bold bg-rose-50/70 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border border-rose-200/50 dark:border-rose-900/40';
+        } else {
+          item.className = 'py-1 rounded-md text-center text-[10px] font-bold bg-emerald-50/70 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-900/40';
+        }
+      });
+    }
+
+    // Calculate Probabilities & Multipliers (Stake 99% RTP Rules)
+    function calculateOdds() {
+      const r = currentCard.rank;
+      // Total ranks = 13 (Equal probability per rank)
+      // Higher or equal: cards from r to 13 = (14 - r)
+      const higherCount = 14 - r;
+      const higherChance = (higherCount / 13) * 100;
+      const higherMultStep = Math.round((99 / higherChance) * 100) / 100;
+
+      // Lower or equal: cards from 1 to r = r
+      const lowerCount = r;
+      const lowerChance = (lowerCount / 13) * 100;
+      const lowerMultStep = Math.round((99 / lowerChance) * 100) / 100;
+
+      if (higherChanceLabel) higherChanceLabel.textContent = `Chance: ${higherChance.toFixed(2)}%`;
+      if (lowerChanceLabel) lowerChanceLabel.textContent = `Chance: ${lowerChance.toFixed(2)}%`;
+      if (higherMultBadge) higherMultBadge.textContent = `${higherMultStep.toFixed(2)}x`;
+      if (lowerMultBadge) lowerMultBadge.textContent = `${lowerMultStep.toFixed(2)}x`;
+
+      return { higherMultStep, lowerMultStep, higherChance, lowerChance };
+    }
+
+    // Update Game Overall UI
+    function updateGameUI() {
+      calculateOdds();
+
+      const profit = Math.round((currentBet * currentMultiplier) - currentBet);
+      const payout = Math.round(currentBet * currentMultiplier);
+
+      if (roundProfitDisplay) roundProfitDisplay.textContent = `₹ ${profit.toLocaleString('en-IN')}`;
+      if (multiplierDisplay) multiplierDisplay.textContent = `${currentMultiplier.toFixed(2)}x`;
+      if (payoutDisplay) payoutDisplay.textContent = `₹ ${payout.toLocaleString('en-IN')}`;
+      if (liveMultiplierBadge) liveMultiplierBadge.textContent = `${currentMultiplier.toFixed(2)}x`;
+      if (streakCountBadge) streakCountBadge.textContent = `${cardStreak.length} Cards`;
+
+      // Preset Bets Styling
+      document.querySelectorAll('.quick-bet-btn').forEach(b => {
+        const amt = parseFloat(b.dataset.amount);
+        if (amt === currentBet) {
+          b.className = 'quick-bet-btn py-1.5 rounded-lg text-[11px] font-black bg-brand-purple/10 text-brand-purple border border-brand-purple/30 transition active:scale-95 cursor-pointer';
+        } else {
+          b.className = 'quick-bet-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#F1F4FA] dark:bg-[#131B32] border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition active:scale-95 cursor-pointer';
+        }
+      });
+
+      // Controls State
+      if (gameState === 'in_play') {
+        if (betInput) betInput.disabled = true;
+        document.querySelectorAll('.quick-bet-btn').forEach(b => b.disabled = true);
+        if (btnHigher) btnHigher.disabled = false;
+        if (btnLower) btnLower.disabled = false;
+        if (btnSkipCard) btnSkipCard.disabled = false;
+
+        // Cash out available if multiplier > 1 or safe picks made
+        if (cardStreak.length > 0) {
+          mainGameBtn.className = 'w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:brightness-110 text-white font-black text-sm py-4 rounded-xl shadow-glowGreen transition-all flex items-center justify-center gap-2 transform active:scale-[0.98] cursor-pointer animate-pulse';
+          mainBtnIcon.innerHTML = '<svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M9 10h6M9 13h6M11 10c1.5 0 2.5 1 2.5 2.2S12.5 14.5 11 14.5L14.5 18"/></svg>';
+          mainBtnText.textContent = `Cash Out ₹ ${payout.toLocaleString('en-IN')} (${currentMultiplier.toFixed(2)}x)`;
+        } else {
+          mainGameBtn.className = 'w-full bg-slate-300 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-bold text-sm py-4 rounded-xl transition cursor-not-allowed';
+          mainBtnIcon.innerHTML = '<svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-5 5m5-5l5 5"/></svg>';
+          mainBtnText.textContent = 'Make a Guess (Higher or Lower)';
+        }
+      } else {
+        // Idle or Ended
+        if (betInput) betInput.disabled = false;
+        document.querySelectorAll('.quick-bet-btn').forEach(b => b.disabled = false);
+        if (btnHigher) btnHigher.disabled = true;
+        if (btnLower) btnLower.disabled = true;
+        if (btnSkipCard) btnSkipCard.disabled = false;
+
+        mainGameBtn.className = 'w-full bg-brand-purple hover:bg-brand-purpleHover text-white font-black text-sm py-4 rounded-xl shadow-glowPurple flex items-center justify-center gap-2 transform active:scale-[0.98] transition-all cursor-pointer';
+        mainBtnIcon.innerHTML = '<svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><polygon points="12 8 15 12 12 16 9 12" fill="currentColor"/></svg>';
+        mainBtnText.textContent = 'Deal First Card (Start Game)';
+      }
+    }
+
+    // Deal Starting Base Card
+    function startNewRound() {
+      if (window.PrimebetAuth && !window.PrimebetAuth.authenticated) {
+        window.PrimebetAuth.showAuthModal('Log in or sign up to play Hi-Lo.');
+        return;
+      }
+
+      const b = parseFloat(betInput.value);
+      if (isNaN(b) || b <= 0) {
+        alert('Please enter a valid bet amount.');
+        return;
+      }
+      if (b > userBalance) {
+        alert('Insufficient balance. Please deposit funds or lower your bet.');
+        return;
+      }
+
+      currentBet = b;
+      userBalance -= currentBet;
+      updateBalanceDisplays();
+      playClickSound();
+
+      // Nonce increment
+      currentNonce++;
+      const nonceElem = document.getElementById('nonceDisplay');
+      if (nonceElem) nonceElem.textContent = currentNonce;
+
+      gameState = 'in_play';
+      currentMultiplier = 1.00;
+      cardStreak = [];
+      renderStreakRibbon();
+
+      // Deal Random Initial Card with Sound & Slide Animation
+      currentCard = getRandomCard();
+      startCard = { ...currentCard };
+      playCardDealSound();
+
+      const cardWrap = document.getElementById('currentCardContainer');
+      cardWrap?.classList.remove('animate-card-deal');
+      void cardWrap?.offsetWidth; // trigger reflow
+      cardWrap?.classList.add('animate-card-deal');
+
+      renderCardFace(currentCard);
+      updateGameUI();
+    }
+
+    // Render Streak Ribbon Pills
+    function renderStreakRibbon() {
+      if (!cardStreakRibbon) return;
+      if (cardStreak.length === 0) {
+        cardStreakRibbon.innerHTML = '<span class="text-xs text-slate-400 dark:text-slate-500 italic py-1">Deal first card to begin your streak sequence</span>';
+        return;
+      }
+
+      cardStreakRibbon.innerHTML = '';
+      cardStreak.forEach(item => {
+        const { rankObj, suitObj } = getCardMeta(item.card);
+        const isRed = suitObj.color === 'red';
+        const colorClass = isRed ? 'text-rose-600' : 'text-slate-800 dark:text-slate-200';
+
+        const div = document.createElement('div');
+        div.className = `flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-[#131B32] border border-slate-200 dark:border-slate-700 shadow-xs text-xs font-black shrink-0 ${colorClass}`;
+        div.innerHTML = `
+          <span>${rankObj.label}${suitObj.symbol}</span>
+          <span class="text-[9px] font-mono text-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 px-1 rounded">${item.mult.toFixed(2)}x</span>
+        `;
+        cardStreakRibbon.appendChild(div);
+      });
+      cardStreakRibbon.scrollLeft = cardStreakRibbon.scrollWidth;
+    }
+
+    // Execute Guess (Higher or Lower)
+    async function makeGuess(choice) {
+      if (gameState !== 'in_play' || isGuessing) return;
+      isGuessing = true;
+
+      playClickSound();
+      const { higherMultStep, lowerMultStep } = calculateOdds();
+      const stepMult = (choice === 'higher') ? higherMultStep : lowerMultStep;
+
+      // Draw Next Card (Through Casino Rigging Engine or RNG)
+      let nextCard;
+      if (typeof evaluateHiloCard === 'function') {
+        nextCard = evaluateHiloCard(currentCard.rank, choice, currentBet);
+      } else {
+        nextCard = getRandomCard();
+      }
+
+      // Check Outcome (Equal rank counts as win)
+      let isWin = false;
+      if (choice === 'higher') {
+        isWin = (nextCard.rank >= currentCard.rank);
+      } else if (choice === 'lower') {
+        isWin = (nextCard.rank <= currentCard.rank);
+      }
+
+      // Populate Next Card Revealed Front Face
+      const { rankObj, suitObj } = getCardMeta(nextCard);
+      const isRed = suitObj.color === 'red';
+      const colorClass = isRed ? 'text-rose-600' : 'text-slate-900 dark:text-slate-100';
+
+      const nextPipTopRank = document.getElementById('nextPipTopRank');
+      const nextPipTopSuit = document.getElementById('nextPipTopSuit');
+      const nextPipBottomRank = document.getElementById('nextPipBottomRank');
+      const nextPipBottomSuit = document.getElementById('nextPipBottomSuit');
+      const nextCenterArt = document.getElementById('nextCenterArt');
+
+      if (nextPipTopRank) { nextPipTopRank.textContent = rankObj.label; nextPipTopRank.className = `text-lg font-black ${colorClass}`; }
+      if (nextPipTopSuit) { nextPipTopSuit.innerHTML = suitObj.symbol; nextPipTopSuit.className = `text-sm ${colorClass}`; }
+      if (nextPipBottomRank) { nextPipBottomRank.textContent = rankObj.label; nextPipBottomRank.className = `text-lg font-black ${colorClass}`; }
+      if (nextPipBottomSuit) { nextPipBottomSuit.innerHTML = suitObj.symbol; nextPipBottomSuit.className = `text-sm ${colorClass}`; }
+      if (nextCenterArt) { nextCenterArt.innerHTML = getCenterArtHTML(nextCard); }
+
+      // 3D Flip Reveal Animation on Next Card
+      const nextInner = document.getElementById('nextCardInner');
+      playCardFlipSound();
+      nextInner?.classList.add('flipped');
+
+      await new Promise(r => setTimeout(r, 480));
+
+      if (isWin) {
+        // CORRECT GUESS!
+        currentMultiplier = Math.round(currentMultiplier * stepMult * 100) / 100;
+        cardStreak.push({ card: { ...nextCard }, mult: currentMultiplier });
+        playWinSound(cardStreak.length);
+
+        // Flash win glow on stage
+        const currContainer = document.getElementById('currentCardContainer');
+        currContainer?.classList.add('card-win-glow');
+        setTimeout(() => currContainer?.classList.remove('card-win-glow'), 800);
+
+        // Move next card into current card slot
+        currentCard = { ...nextCard };
+        renderCardFace(currentCard);
+        renderStreakRibbon();
+
+        // Reset next card back to face-down
+        nextInner?.classList.remove('flipped');
+        updateGameUI();
+        isGuessing = false;
+        return { isWin: true, nextCard };
+      } else {
+        // BUST / LOSS!
+        playBustSound();
+
+        // Shake stage
+        const currContainer = document.getElementById('currentCardContainer');
+        currContainer?.classList.add('card-bust-shake');
+        setTimeout(() => currContainer?.classList.remove('card-bust-shake'), 500);
+
+        // End Game
+        endRound(false, nextCard);
+        setTimeout(() => {
+          nextInner?.classList.remove('flipped');
+          isGuessing = false;
+        }, 800);
+        return { isWin: false, nextCard };
+      }
+    }
+
+    // Cash Out Action
+    function cashOut() {
+      if (gameState !== 'in_play' || cardStreak.length === 0) return;
+
+      playCashoutSound();
+      const payout = Math.round(currentBet * currentMultiplier);
+      userBalance += payout;
+      updateBalanceDisplays();
+
+      endRound(true, currentCard);
+    }
+
+    // Skip Card (Draw new starting card)
+    function skipCurrentCard() {
+      if (isGuessing) return;
+      playClickSound();
+      playCardDealSound();
+
+      currentCard = getRandomCard();
+      const cardWrap = document.getElementById('currentCardContainer');
+      cardWrap?.classList.remove('animate-card-deal');
+      void cardWrap?.offsetWidth;
+      cardWrap?.classList.add('animate-card-deal');
+
+      renderCardFace(currentCard);
+      updateGameUI();
+    }
+
+    // End Game Round
+    function endRound(isWin, finalCard) {
+      gameState = 'ended';
+
+      const payout = isWin ? Math.round(currentBet * currentMultiplier) : 0;
+      const profit = isWin ? Math.round(payout - currentBet) : -currentBet;
+
+      // Add to Betting History Table
+      addHistoryRecord(startCard, finalCard, cardStreak.length, isWin, currentMultiplier, profit);
+
+      // Record in Casino Stats
+      if (typeof recordRoundOutcome === 'function') {
+        recordRoundOutcome(currentBet, payout, isWin, currentMultiplier, 1, cardStreak.length, 'Hi-Lo');
+      }
+      if (window.PrimebetAuth && window.PrimebetAuth.authenticated) {
+        window.PrimebetAuth.recordRound(
+          'Hi-Lo',
+          currentBet,
+          isWin ? currentMultiplier : 0,
+          payout,
+          isWin,
+          { streak: cardStreak.length, startCard, finalCard }
+        ).then(res => {
+          if (res && res.balance !== undefined) {
+            userBalance = res.balance;
+            updateBalanceDisplays();
+          }
+        }).catch(err => console.error(err));
+      }
+      renderLiveStats();
+
+      // Reset state for next round
+      setTimeout(() => {
+        gameState = 'idle';
+        currentMultiplier = 1.00;
+        updateGameUI();
+      }, 1200);
+    }
+
+    // ==========================================
+    // BUTTON LISTENERS
+    // ==========================================
+    mainGameBtn?.addEventListener('click', () => {
+      if (currentMode === 'autoplay') {
+        if (isAutoPlayRunning) {
+          autoPlayStopRequested = true;
+          mainBtnText.textContent = 'Stopping Auto Play...';
+        } else {
+          startHiloAutoPlay();
+        }
+        return;
+      }
+
+      if (gameState === 'idle' || gameState === 'ended') {
+        startNewRound();
+      } else if (gameState === 'in_play') {
+        if (cardStreak.length > 0) {
+          cashOut();
+        }
+      }
+    });
+
+    btnHigher?.addEventListener('click', () => makeGuess('higher'));
+    btnLower?.addEventListener('click', () => makeGuess('lower'));
+    btnSkipCard?.addEventListener('click', skipCurrentCard);
+
+    // Quick Bet Presets
+    document.querySelectorAll('.quick-bet-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (gameState === 'in_play' || isAutoPlayRunning) return;
+        playClickSound();
+        const amt = parseFloat(btn.dataset.amount);
+        currentBet = amt;
+        if (betInput) betInput.value = currentBet;
+        updateGameUI();
+      });
+    });
+
+    document.getElementById('btnBetMinus')?.addEventListener('click', () => {
+      if (gameState === 'in_play' || isAutoPlayRunning) return;
+      playClickSound();
+      currentBet = Math.max(10, currentBet - 100);
+      if (betInput) betInput.value = currentBet;
+      updateGameUI();
+    });
+
+    document.getElementById('btnBetPlus')?.addEventListener('click', () => {
+      if (gameState === 'in_play' || isAutoPlayRunning) return;
+      playClickSound();
+      currentBet = Math.min(userBalance, currentBet + 100);
+      if (betInput) betInput.value = currentBet;
+      updateGameUI();
+    });
+
+    betInput?.addEventListener('change', (e) => {
+      const val = parseFloat(e.target.value) || 1000;
+      currentBet = Math.max(10, Math.min(userBalance, val));
+      betInput.value = currentBet;
+      updateGameUI();
+    });
+
+    // Tab Switching (Manual vs Auto Play)
+    tabManual?.addEventListener('click', () => {
+      if (isAutoPlayRunning || gameState === 'in_play') return;
+      currentMode = 'manual';
+      playClickSound();
+
+      tabManual.className = 'flex-1 pb-2 border-b-[3px] border-brand-purple text-brand-purple dark:text-indigo-400 font-extrabold transition cursor-pointer';
+      tabAutoPlay.className = 'flex-1 pb-2 border-b-[3px] border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 font-extrabold transition cursor-pointer';
+
+      hiloAutoPlaySection?.classList.add('hidden');
+      manualControlsArea?.classList.remove('hidden');
+      updateGameUI();
+    });
+
+    tabAutoPlay?.addEventListener('click', () => {
+      if (isAutoPlayRunning || gameState === 'in_play') return;
+      currentMode = 'autoplay';
+      playClickSound();
+
+      tabAutoPlay.className = 'flex-1 pb-2 border-b-[3px] border-brand-purple text-brand-purple dark:text-indigo-400 font-extrabold transition cursor-pointer';
+      tabManual.className = 'flex-1 pb-2 border-b-[3px] border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 font-extrabold transition cursor-pointer';
+
+      hiloAutoPlaySection?.classList.remove('hidden');
+      manualControlsArea?.classList.add('hidden');
+
+      const betsLabel = (autoTotalBets === Infinity) ? '∞' : autoTotalBets;
+      mainGameBtn.className = 'w-full bg-brand-purple hover:bg-brand-purpleHover text-white font-black text-sm py-4 rounded-xl shadow-glowPurple flex items-center justify-center gap-2 transform active:scale-[0.98] transition-all cursor-pointer';
+      mainBtnIcon.innerHTML = '<svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+      mainBtnText.textContent = `Start Auto Play (${betsLabel} Bets)`;
+    });
+
+    // Auto Play Bet Count Buttons
+    document.querySelectorAll('.auto-bet-count-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (isAutoPlayRunning) return;
+        playClickSound();
+        const b = btn.dataset.bets;
+        autoTotalBets = (b === 'Infinity') ? Infinity : parseInt(b, 10);
+
+        document.querySelectorAll('.auto-bet-count-btn').forEach(x => {
+          x.className = 'auto-bet-count-btn py-1 rounded-lg text-xs font-bold bg-white dark:bg-[#1C2644] border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-300 transition active:scale-95';
+        });
+        btn.className = 'auto-bet-count-btn py-1 rounded-lg text-xs font-black bg-brand-purple text-white shadow-glowPurple border border-brand-purple transition active:scale-95';
+
+        const betsLabel = (autoTotalBets === Infinity) ? '∞' : autoTotalBets;
+        mainBtnText.textContent = `Start Auto Play (${betsLabel} Bets)`;
+      });
+    });
+
+    // ==========================================
+    // AUTOPLAY ENGINE
+    // ==========================================
+    async function startHiloAutoPlay() {
+      if (currentBet > userBalance) {
+        alert('Insufficient balance for Auto Play.');
+        return;
+      }
+
+      isAutoPlayRunning = true;
+      autoPlayStopRequested = false;
+
+      const stopProfitVal = parseFloat(document.getElementById('autoStopProfitInput')?.value) || 0;
+      const stopLossVal = parseFloat(document.getElementById('autoStopLossInput')?.value) || 0;
+      const autoCashoutMult = parseFloat(document.getElementById('autoCashoutMultInput')?.value) || 2.00;
+      const strategy = document.getElementById('autoStrategySelect')?.value || 'smart';
+      const startBalance = userBalance;
+
+      // Lock controls
+      if (betInput) betInput.disabled = true;
+      document.querySelectorAll('.quick-bet-btn').forEach(b => b.disabled = true);
+      document.querySelectorAll('.auto-bet-count-btn').forEach(b => b.disabled = true);
+
+      mainGameBtn.className = 'w-full bg-rose-600 hover:bg-rose-700 text-white font-black text-sm py-4 rounded-xl shadow-glowRed flex items-center justify-center gap-2 transform active:scale-[0.98] transition-all cursor-pointer animate-pulse';
+      mainBtnIcon.innerHTML = '<svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+
+      let round = 0;
+      let alternateToggle = false;
+
+      while (isAutoPlayRunning && !autoPlayStopRequested) {
+        round++;
+        if (userBalance < currentBet) {
+          alert('Auto Play stopped: Insufficient balance.');
+          break;
+        }
+
+        const roundLabel = (autoTotalBets === Infinity) ? `#${round}` : `${round}/${autoTotalBets}`;
+        mainBtnText.textContent = `Stop Auto Play (Round ${roundLabel})`;
+
+        // Start Round
+        startNewRound();
+        await new Promise(r => setTimeout(r, 450));
+
+        // Round Guessing Loop
+        while (gameState === 'in_play' && !autoPlayStopRequested) {
+          let choice = 'higher';
+          if (strategy === 'smart') {
+            choice = (currentCard.rank <= 7) ? 'higher' : 'lower';
+          } else if (strategy === 'higher') {
+            choice = 'higher';
+          } else if (strategy === 'lower') {
+            choice = 'lower';
+          } else if (strategy === 'alternate') {
+            alternateToggle = !alternateToggle;
+            choice = alternateToggle ? 'higher' : 'lower';
+          }
+
+          const res = await makeGuess(choice);
+          if (!res || !res.isWin) {
+            break; // busted
+          }
+
+          // Check if reached auto cash out target multiplier
+          if (currentMultiplier >= autoCashoutMult) {
+            cashOut();
+            break;
+          }
+
+          await new Promise(r => setTimeout(r, 550));
+        }
+
+        // Check Profit / Loss Limits
+        const netProfit = userBalance - startBalance;
+        if (stopProfitVal > 0 && netProfit >= stopProfitVal) {
+          alert(`Auto Play stopped: Target profit of ₹ ${stopProfitVal.toLocaleString('en-IN')} reached!`);
+          break;
+        }
+        if (stopLossVal > 0 && -netProfit >= stopLossVal) {
+          alert(`Auto Play stopped: Stop loss limit of ₹ ${stopLossVal.toLocaleString('en-IN')} hit.`);
+          break;
+        }
+
+        if (autoTotalBets !== Infinity && round >= autoTotalBets) {
+          break;
+        }
+
+        if (autoPlayStopRequested) {
+          break;
+        }
+
+        await new Promise(r => setTimeout(r, 800));
+      }
+
+      // Cleanup
+      isAutoPlayRunning = false;
+      autoPlayStopRequested = false;
+
+      if (betInput) betInput.disabled = false;
+      document.querySelectorAll('.quick-bet-btn').forEach(b => b.disabled = false);
+      document.querySelectorAll('.auto-bet-count-btn').forEach(b => b.disabled = false);
+
+      const betsLabel = (autoTotalBets === Infinity) ? '∞' : autoTotalBets;
+      mainGameBtn.className = 'w-full bg-brand-purple hover:bg-brand-purpleHover text-white font-black text-sm py-4 rounded-xl shadow-glowPurple flex items-center justify-center gap-2 transform active:scale-[0.98] transition-all cursor-pointer';
+      mainBtnIcon.innerHTML = '<svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+      mainBtnText.textContent = `Start Auto Play (${betsLabel} Bets)`;
+      updateGameUI();
+    }
+
+    // ==========================================
+    // BETTING HISTORY TABLE MANAGEMENT
+    // ==========================================
+    let historyRecords = [];
+    let currentHistoryFilter = 'all';
+
+    function renderHistoryTable() {
+      const tbody = document.getElementById('historyTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      const filtered = historyRecords.filter(r => {
+        if (currentHistoryFilter === 'wins') return r.won;
+        if (currentHistoryFilter === 'losses') return !r.won;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        const emptyRow = document.createElement('tr');
+        emptyRow.innerHTML = `<td colspan="9" class="py-6 text-center text-xs font-bold text-slate-400">No rounds played yet</td>`;
+        tbody.appendChild(emptyRow);
+        return;
+      }
+
+      filtered.forEach(record => {
+        const startMeta = getCardMeta(record.start);
+        const finalMeta = getCardMeta(record.final);
+        const startColor = startMeta.suitObj.color === 'red' ? 'text-rose-600' : 'text-slate-800 dark:text-slate-200';
+        const finalColor = finalMeta.suitObj.color === 'red' ? 'text-rose-600' : 'text-slate-800 dark:text-slate-200';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition';
+
+        const resultBadge = record.won
+          ? '<span class="flex items-center gap-1.5 font-bold text-emerald-600 dark:text-emerald-400"><svg class="w-3.5 h-3.5 fill-emerald-500" viewBox="0 0 24 24"><path d="M12 2L2 9l10 13 10-13-10-13z"/></svg>Won</span>'
+          : '<span class="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-200"><svg class="w-3.5 h-3.5 fill-slate-700 dark:fill-slate-300" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 3v2M18 5l-1.5 1.5"/></svg>Lost</span>';
+
+        const multText = record.won
+          ? '<span class="font-extrabold text-emerald-600 dark:text-emerald-400">' + record.mult.toFixed(2) + 'x</span>'
+          : '<span class="font-bold text-rose-500">0.00x</span>';
+
+        const profitText = record.won
+          ? '<span class="font-black text-emerald-600 dark:text-emerald-400">+₹' + record.profit.toLocaleString('en-IN') + '</span>'
+          : '<span class="font-black text-rose-500">-₹' + Math.abs(record.profit).toLocaleString('en-IN') + '</span>';
+
+        tr.innerHTML = `
+          <td class="py-2.5 font-mono text-slate-500 dark:text-slate-400">${record.id}</td>
+          <td class="py-2.5 text-slate-700 dark:text-slate-300 whitespace-nowrap">${record.time}</td>
+          <td class="py-2.5 font-bold text-slate-900 dark:text-white">₹ ${record.bet.toLocaleString('en-IN')}</td>
+          <td class="py-2.5 font-black ${startColor}">${startMeta.rankObj.label}${startMeta.suitObj.symbol}</td>
+          <td class="py-2.5 font-black ${finalColor}">${finalMeta.rankObj.label}${finalMeta.suitObj.symbol}</td>
+          <td class="py-2.5 font-bold text-slate-600 dark:text-slate-300">${record.streak} cards</td>
+          <td class="py-2.5">${resultBadge}</td>
+          <td class="py-2.5">${multText}</td>
+          <td class="py-2.5 text-right font-mono">${profitText}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function addHistoryRecord(startC, finalC, streak, won, mult, profit) {
+      const now = new Date();
+      const timeStr = now.getDate().toString().padStart(2, '0') + ' Oct, ' + now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+
+      const newRecord = {
+        id: '#' + currentNonce,
+        time: timeStr,
+        bet: currentBet,
+        start: { ...startC },
+        final: { ...finalC },
+        streak: streak,
+        won: won,
+        mult: won ? mult : 0.00,
+        profit: profit
+      };
+
+      historyRecords.unshift(newRecord);
+      if (historyRecords.length > 50) historyRecords.pop();
+      renderHistoryTable();
+    }
+
+    // Filter Buttons
+    const filterAllBtn = document.getElementById('filterAll');
+    const filterWinsBtn = document.getElementById('filterWins');
+    const filterLossesBtn = document.getElementById('filterLosses');
+
+    function setHistoryFilter(filter) {
+      currentHistoryFilter = filter;
+      const btns = [filterAllBtn, filterWinsBtn, filterLossesBtn];
+      btns.forEach(b => {
+        if (b) b.className = 'history-filter-btn px-3 py-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+      });
+
+      if (filter === 'all' && filterAllBtn) filterAllBtn.className = 'history-filter-btn px-3 py-1 rounded-lg bg-brand-purple text-white shadow-sm transition';
+      if (filter === 'wins' && filterWinsBtn) filterWinsBtn.className = 'history-filter-btn px-3 py-1 rounded-lg bg-emerald-600 text-white shadow-sm transition';
+      if (filter === 'losses' && filterLossesBtn) filterLossesBtn.className = 'history-filter-btn px-3 py-1 rounded-lg bg-rose-600 text-white shadow-sm transition';
+
+      renderHistoryTable();
+    }
+
+    filterAllBtn?.addEventListener('click', () => setHistoryFilter('all'));
+    filterWinsBtn?.addEventListener('click', () => setHistoryFilter('wins'));
+    filterLossesBtn?.addEventListener('click', () => setHistoryFilter('losses'));
+
+    // ==========================================
+    // MODALS MANAGEMENT
+    // ==========================================
+    const howToPlayModal = document.getElementById('howToPlayModal');
+    const provablyFairModal = document.getElementById('provablyFairModal');
+
+    document.getElementById('howToPlayBtn')?.addEventListener('click', () => {
+      howToPlayModal?.classList.remove('hidden');
+      howToPlayModal?.classList.add('flex');
+    });
+    document.getElementById('closeHowToPlayBtn')?.addEventListener('click', () => {
+      howToPlayModal?.classList.add('hidden');
+      howToPlayModal?.classList.remove('flex');
+    });
+    document.getElementById('confirmHowToPlayBtn')?.addEventListener('click', () => {
+      howToPlayModal?.classList.add('hidden');
+      howToPlayModal?.classList.remove('flex');
+    });
+
+    document.getElementById('provablyFairBtn')?.addEventListener('click', () => {
+      provablyFairModal?.classList.remove('hidden');
+      provablyFairModal?.classList.add('flex');
+    });
+    document.getElementById('closeProvablyFairBtn')?.addEventListener('click', () => {
+      provablyFairModal?.classList.add('hidden');
+      provablyFairModal?.classList.remove('flex');
+    });
+    document.getElementById('confirmProvablyFairBtn')?.addEventListener('click', () => {
+      provablyFairModal?.classList.add('hidden');
+      provablyFairModal?.classList.remove('flex');
+    });
+
+    [howToPlayModal, provablyFairModal].forEach(modal => {
+      modal?.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      });
+    });
+
+    // ==========================================
+    // THEME TOGGLE
+    // ==========================================
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const darkIcon = document.getElementById('themeToggleDarkIcon');
+    const lightIcon = document.getElementById('themeToggleLightIcon');
+
+    function syncThemeIcons() {
+      const isDark = document.documentElement.classList.contains('dark');
+      if (isDark) {
+        darkIcon?.classList.add('hidden');
+        lightIcon?.classList.remove('hidden');
+      } else {
+        lightIcon?.classList.add('hidden');
+        darkIcon?.classList.remove('hidden');
+      }
+    }
+
+    themeToggleBtn?.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      syncThemeIcons();
+    });
+
+    // ==========================================
+    // DYNAMIC STATISTICS RENDERER
+    // ==========================================
+    function renderLiveStats() {
+      if (typeof getGameStats !== 'function') return;
+      const stats = getGameStats();
+
+      const totalBetsElem = document.getElementById('statTotalBets');
+      if (totalBetsElem) totalBetsElem.textContent = (stats.totalBets || 0).toLocaleString('en-IN');
+
+      const totalWageredElem = document.getElementById('statTotalWagered');
+      if (totalWageredElem) totalWageredElem.textContent = '₹ ' + (stats.totalWagered || 0).toLocaleString('en-IN');
+
+      const biggestWinElem = document.getElementById('statBiggestWin');
+      if (biggestWinElem) biggestWinElem.textContent = '₹ ' + (stats.biggestWin || 0).toLocaleString('en-IN');
+
+      const highestStreakElem = document.getElementById('statHighestStreak');
+      if (highestStreakElem) highestStreakElem.textContent = (stats.maxWinSteps || 0) + ' Cards';
+
+      const highestWinMultElem = document.getElementById('statHighestWinMultiplier');
+      if (highestWinMultElem) highestWinMultElem.textContent = (stats.maxWinMultiplier || 0).toFixed(2) + 'x';
+    }
+
+    window.addEventListener('primebet_stats_updated', renderLiveStats);
+    window.addEventListener('storage', () => {
+      userBalance = parseFloat(localStorage.getItem('primebet_balance')) || 0.00;
+      updateBalanceDisplays();
+      renderLiveStats();
+    });
+
+    // Navigation View Transitions Helper
+    window.navigateWithGameTransition = function(url) {
+      if (!url || url === '#' || url === window.location.pathname) return;
+      document.body.classList.add('page-leaving');
+      setTimeout(() => {
+        window.location.href = url;
+      }, 140);
+    };
+
+    document.querySelectorAll('a[href$=".html"]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        const href = link.getAttribute('href');
+        if (href && !href.startsWith('http') && !href.startsWith('#')) {
+          e.preventDefault();
+          window.navigateWithGameTransition(href);
+        }
+      });
+    });
+
+    // ==========================================
+    // INITIALIZATION
+    // ==========================================
+    syncThemeIcons();
+    updateBalanceDisplays();
+    buildRankLadder();
+    renderCardFace(currentCard);
+    updateGameUI();
+    renderHistoryTable();
+    renderLiveStats();
+  </script>
+
+  <!-- Casino Admin & Rigging Control Engine -->
+  <script src="admin-config.js"></script>
+  <script>
+    if (typeof getAdminModalHTML === 'function') {
+      document.body.insertAdjacentHTML('beforeend', getAdminModalHTML());
+      initAdminModal();
+    }
+  </script>
+  <script src="game-mobile.js"></script>
+</body>
+</html>

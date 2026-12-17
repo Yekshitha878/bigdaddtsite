@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrimeBet99 — Aviator Rig & Flight Control</title>
+  <link rel="icon" type="image/png" href="imgs/lotus999-logo.png">
+  <meta name="theme-color" content="#07080D" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['"Barlow Condensed"', '"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          },
+          colors: {
+            ink: { 950: '#07080D', 900: '#0C0E16', 850: '#111420', 800: '#161A29', 700: '#20263A', 600: '#2D3550' },
+            jet: { red: '#E5163F', redDeep: '#B00D2E', green: '#2BB673', amber: '#F5A524' }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: #07080D;
+      color: #E6E8F2;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .font-display { font-family: 'Barlow Condensed', sans-serif; }
+    .card {
+      background: linear-gradient(180deg, #121522 0%, #0D101A 100%);
+      border: 1px solid #20263A;
+    }
+    .mode-btn[aria-pressed="true"] {
+      background: rgba(229, 22, 63, 0.16);
+      border-color: #E5163F;
+      color: #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(229, 22, 63, 0.35) inset;
+    }
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: #232940;
+      transition: background .2s;
+      flex-shrink: 0;
+    }
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #8D95B0;
+      transition: translate .2s, background .2s;
+    }
+    .switch[aria-checked="true"] { background: #E5163F; }
+    .switch[aria-checked="true"]::after { translate: 18px 0; background: #fff; }
+
+    .scroll-thin::-webkit-scrollbar { width: 5px; height: 5px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #262D45; border-radius: 99px; }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+  </style>
+</head>
+
+<body class="min-h-screen">
+
+  <!-- ===================================================================
+       PIN LOCK GATE
+       =================================================================== -->
+  <div id="pinGate" class="fixed inset-0 z-50 bg-ink-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <form id="pinForm" class="card rounded-3xl p-6 sm:p-7 w-full max-w-[380px] shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <span class="px-2.5 py-1 rounded-full bg-jet-red/15 border border-jet-red/30 text-[11px] font-extrabold text-rose-300 uppercase tracking-wider">Restricted Access</span>
+        <span class="font-mono text-xs text-slate-500">PIN: 9999</span>
+      </div>
+      <h1 class="font-display text-3xl font-extrabold italic tracking-wide text-white leading-none">AVIATOR <span class="text-jet-red">RIG CONSOLE</span></h1>
+      <p class="text-xs text-slate-400 mt-1.5">Enter operator PIN to unlock live crash telemetry and odds controls.</p>
+      <div class="mt-5">
+        <label for="pinInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Operator PIN</label>
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="12" value="9999" placeholder="••••" class="w-full h-12 rounded-xl bg-ink-950 border border-ink-700 focus:border-jet-red px-4 text-center font-mono text-xl tracking-[0.4em] text-white focus:outline-none" required />
+        <p id="pinError" class="hidden text-xs font-bold text-rose-400 mt-2 text-center">Invalid PIN. Default is 9999.</p>
+      </div>
+      <button type="submit" class="mt-4 w-full h-11 rounded-xl bg-jet-red hover:bg-jet-redDeep text-white font-extrabold text-sm transition">Unlock Console</button>
+    </form>
+  </div>
+
+  <!-- ===================================================================
+       TOP BAR
+       =================================================================== -->
+  <header class="sticky top-0 z-30 bg-ink-950/90 backdrop-blur border-b border-ink-700/80">
+    <div class="max-w-[1480px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-jet-red animate-pulse"></span>
+        <span class="font-display text-2xl font-extrabold italic tracking-wide text-white leading-none">AVIATOR <span class="text-jet-red">RIG CONSOLE</span></span>
+        <span id="connBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-bold text-emerald-300 tabular">LIVE · 250ms</span>
+        <span class="hidden sm:inline font-mono text-xs text-slate-400">Round #<span id="hdrRoundId">—</span></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="aviator.html" target="_blank" rel="noopener" class="h-9 px-3.5 rounded-xl bg-jet-red hover:bg-jet-redDeep text-white text-xs font-extrabold flex items-center gap-1.5 transition">
+          <span>Open Aviator Game</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+        <a href="admin.html" class="h-9 px-3 rounded-xl bg-ink-800 hover:bg-ink-700 border border-ink-700 text-slate-300 text-xs font-bold flex items-center transition">All-Games Admin</a>
+        <a href="index.html" class="h-9 px-3 rounded-xl bg-ink-800 hover:bg-ink-700 border border-ink-700 text-slate-300 text-xs font-bold flex items-center transition">Lobby</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================
+       MAIN DASHBOARD
+       =================================================================== -->
+  <main class="max-w-[1480px] mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- 1. LIVE TELEMETRY STRIP -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+      <!-- Card A: Live Flight State + CRASH NOW -->
+      <div class="card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Live Flight State</span>
+          <span id="phaseBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-ink-800 border border-ink-600 text-slate-300">BETTING</span>
+        </div>
+        <div class="my-3 flex items-baseline justify-between gap-3">
+          <div>
+            <div id="liveMultText" class="font-display text-5xl sm:text-6xl font-extrabold text-white tabular leading-none">1.00x</div>
+            <div id="phaseSubText" class="text-xs text-slate-400 mt-1.5 tabular">Waiting for takeoff…</div>
+          </div>
+          <button type="button" id="crashNowBtn" disabled class="h-14 px-5 rounded-2xl bg-gradient-to-b from-[#FF3B5C] to-[#B00D2E] hover:brightness-110 disabled:opacity-35 disabled:cursor-not-allowed text-white font-display text-xl font-extrabold uppercase tracking-wider shadow-lg transition active:scale-95 shrink-0">
+            <span class="inline-flex items-center gap-2"><svg aria-hidden="true" class="w-5 h-5 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"/></svg><span>Crash Now</span></span>
+          </button>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-ink-950 overflow-hidden">
+          <div id="phaseProgressBar" class="h-full bg-jet-red transition-all duration-150" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Card B: Secret Server Crash Point (Pre-reveal) -->
+      <div class="card rounded-2xl p-4 sm:p-5 flex flex-col justify-between relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Secret Crash Target</span>
+          <span id="rigReasonBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">FAIR</span>
+        </div>
+        <div class="my-3">
+          <div id="secretCrashText" class="font-display text-5xl sm:text-6xl font-extrabold text-jet-amber tabular leading-none">—</div>
+          <div id="secretSubText" class="text-xs text-slate-400 mt-1.5">Locked at takeoff (hidden from players)</div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-ink-700/70">
+          <span>Armed next override:</span>
+          <span id="armedNextText" class="font-mono font-bold text-white">None (Mode rules)</span>
+        </div>
+      </div>
+
+      <!-- Card C: Aviator GGR & Session Stats -->
+      <div class="card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Aviator House GGR</span>
+          <span class="font-mono text-[11px] text-slate-400"><span id="statRiggedRounds">0</span>/<span id="statRounds">0</span> rigged</span>
+        </div>
+        <div class="my-3">
+          <div id="statGgr" class="font-display text-4xl sm:text-5xl font-extrabold text-jet-green tabular leading-none">₹0.00</div>
+          <div class="grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-ink-700/70 text-xs">
+            <div>
+              <span class="text-slate-500 block text-[10.5px]">Total Wagered</span>
+              <span id="statWagered" class="font-extrabold text-slate-200 tabular">₹0.00</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block text-[10.5px]">Total Paid Out</span>
+              <span id="statPaid" class="font-extrabold text-slate-200 tabular">₹0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. RIGGING CONTROLS GRID -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Left 7 Cols: Mode + Force Next + Queue -->
+      <div class="lg:col-span-7 space-y-4">
+
+        <!-- Rigging Mode -->
+        <div class="card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-white">1. Rigging Mode (Applies when players bet)</h2>
+              <p class="text-xs text-slate-400">Rounds with zero real bets stay natural so public history looks organic.</p>
+            </div>
+            <span id="activeModePill" class="px-2.5 py-1 rounded-lg bg-ink-800 border border-ink-600 text-xs font-extrabold text-white">fair</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="modeButtons">
+            <button type="button" data-mode="fair" class="mode-btn h-14 rounded-xl bg-ink-950 border border-ink-700 px-2.5 text-left transition" aria-pressed="true">
+              <div class="text-xs font-extrabold text-white">Fair 97%</div>
+              <div class="text-[10.5px] text-slate-400">Natural SHA-256</div>
+            </button>
+            <button type="button" data-mode="high_win" class="mode-btn h-14 rounded-xl bg-ink-950 border border-ink-700 px-2.5 text-left transition" aria-pressed="false">
+              <div class="text-xs font-extrabold text-emerald-300">High Win</div>
+              <div class="text-[10.5px] text-slate-400">~85% player win</div>
+            </button>
+            <button type="button" data-mode="low_win" class="mode-btn h-14 rounded-xl bg-ink-950 border border-ink-700 px-2.5 text-left transition" aria-pressed="false">
+              <div class="text-xs font-extrabold text-amber-300">Low Win</div>
+              <div class="text-[10.5px] text-slate-400">~75% early crash</div>
+            </button>
+            <button type="button" data-mode="scam" class="mode-btn h-14 rounded-xl bg-ink-950 border border-ink-700 px-2.5 text-left transition" aria-pressed="false">
+              <div class="text-xs font-extrabold text-rose-400">Bust 0%</div>
+              <div class="text-[10.5px] text-slate-400">Crash 1.00–1.10x</div>
+            </button>
+            <button type="button" data-mode="custom" class="mode-btn h-14 rounded-xl bg-ink-950 border border-ink-700 px-2.5 text-left transition col-span-2 sm:col-span-1" aria-pressed="false">
+              <div class="text-xs font-extrabold text-purple-300">Custom %</div>
+              <div class="text-[10.5px] text-slate-400">Use slider below</div>
+            </button>
+          </div>
+
+          <div class="mt-4 pt-3.5 border-t border-ink-700/70 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="flex items-center justify-between sm:w-52 shrink-0">
+              <span class="text-xs font-bold text-slate-300">Custom Win Chance:</span>
+              <span id="winRateLabel" class="font-mono text-xs font-extrabold text-jet-red bg-jet-red/10 border border-jet-red/30 px-2 py-0.5 rounded">50%</span>
+            </div>
+            <input id="winRateSlider" type="range" min="0" max="100" value="50" class="flex-1 accent-[#E5163F] cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Force Next Crash + Queue -->
+        <div class="card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <div>
+                <h2 class="text-sm font-extrabold text-white">2. Force Next Round Crash Point (One-Shot)</h2>
+                <p class="text-xs text-slate-400">Overrides the very next takeoff, then automatically resets.</p>
+              </div>
+              <button type="button" id="clearForcedBtn" class="text-xs font-bold text-rose-400 hover:text-rose-300 hidden">Clear override &times;</button>
+            </div>
+
+            <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 mb-2.5">
+              <button type="button" data-force="1.00" class="h-9 rounded-xl bg-ink-950 hover:bg-ink-800 border border-ink-700 text-xs font-extrabold text-rose-400 tabular">1.00x</button>
+              <button type="button" data-force="1.15" class="h-9 rounded-xl bg-ink-950 hover:bg-ink-800 border border-ink-700 text-xs font-bold text-slate-200 tabular">1.15x</button>
+              <button type="button" data-force="1.50" class="h-9 rounded-xl bg-ink-950 hover:bg-ink-800 border border-ink-700 text-xs font-bold text-slate-200 tabular">1.50x</button>
+              <button type="button" data-force="2.00" class="h-9 rounded-xl bg-ink-950 hover:bg-ink-800 border border-ink-700 text-xs font-bold text-slate-200 tabular">2.00x</button>
+              <button type="button" data-force="5.00" class="h-9 rounded-xl bg-ink-950 hover:bg-ink-800 border border-ink-700 text-xs font-bold text-purple-300 tabular">5.00x</button>
+              <button type="button" data-force="10.00" class="h-9 rounded-xl bg-ink-950 hover:bg-ink-800 border border-ink-700 text-xs font-bold text-pink-300 tabular">10.0x</button>
+              <button type="button" data-force="50.00" class="h-9 rounded-xl bg-ink-950 hover:bg-ink-800 border border-ink-700 text-xs font-bold text-pink-300 tabular">50.0x</button>
+              <button type="button" data-force="100.00" class="h-9 rounded-xl bg-ink-950 hover:bg-ink-800 border border-ink-700 text-xs font-bold text-amber-300 tabular">100x</button>
+            </div>
+
+            <div class="flex gap-2">
+              <input id="customForceInput" type="number" step="0.01" min="1.00" max="10000" placeholder="Custom crash e.g. 3.45" class="flex-1 h-10 rounded-xl bg-ink-950 border border-ink-700 px-3 text-xs font-mono text-white focus:outline-none focus:border-jet-red" />
+              <button type="button" id="setForceBtn" class="h-10 px-4 rounded-xl bg-jet-red hover:bg-jet-redDeep text-white text-xs font-extrabold transition">Arm Next Round</button>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-ink-700/70">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <h2 class="text-sm font-extrabold text-white">3. Multi-Round Crash Queue</h2>
+                <p class="text-xs text-slate-400">Popped in order on each new takeoff (e.g. <code class="text-slate-300">1.00, 1.25, 12.40</code>).</p>
+              </div>
+              <button type="button" id="clearQueueBtn" class="text-xs font-bold text-slate-400 hover:text-rose-400">Clear queue</button>
+            </div>
+            <div class="flex gap-2 mb-2.5">
+              <input id="queueInput" type="text" placeholder="Add one or comma-separated: 1.00, 1.30, 8.50" class="flex-1 h-10 rounded-xl bg-ink-950 border border-ink-700 px-3 text-xs font-mono text-white focus:outline-none focus:border-jet-red" />
+              <button type="button" id="addQueueBtn" class="h-10 px-4 rounded-xl bg-ink-800 hover:bg-ink-700 border border-ink-600 text-white text-xs font-extrabold transition">+ Add to Queue</button>
+            </div>
+            <div id="queueList" class="flex flex-wrap gap-1.5 min-h-[32px] items-center"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 5 Cols: Traps, Curve Math & Quick Wallet -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="card rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <h2 class="text-sm font-extrabold text-white">4. Smart Traps & Distribution Controls</h2>
+
+          <!-- High Roller Trap -->
+          <div class="rounded-xl bg-ink-950 border border-ink-700 p-3 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-white">High-Roller Trap</div>
+              <div class="text-[11px] text-slate-400">If round bets ≥ threshold, force crash at 1.00x–1.19x</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="flex items-center rounded-lg bg-ink-800 border border-ink-700 h-8 px-2">
+                <span class="text-xs text-slate-400 mr-1">₹</span>
+                <input id="hrThresholdInput" type="number" step="100" min="100" value="2000" class="w-16 bg-transparent text-right font-mono text-xs font-bold text-white focus:outline-none" aria-label="High roller threshold" />
+              </div>
+              <button type="button" id="hrSwitch" role="switch" aria-checked="true" class="switch" aria-label="High roller trap"></button>
+            </div>
+          </div>
+
+          <!-- Beat Auto Cashout -->
+          <div class="rounded-xl bg-ink-950 border border-ink-700 p-3 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-white">Beat Auto-Cashout Target</div>
+              <div class="text-[11px] text-slate-400">Crash 0.01x–0.15x below the lowest active auto-cashout</div>
+            </div>
+            <button type="button" id="beatAutoSwitch" role="switch" aria-checked="false" class="switch" aria-label="Beat auto cashout"></button>
+          </div>
+
+          <!-- Numeric distribution params -->
+          <div class="grid grid-cols-3 gap-2.5 pt-1">
+            <div class="rounded-xl bg-ink-950 border border-ink-700 p-2.5">
+              <label for="houseEdgeInput" class="block text-[10.5px] font-bold text-slate-400">House Edge %</label>
+              <input id="houseEdgeInput" type="number" step="0.5" min="0" max="50" value="3" class="mt-1 w-full bg-transparent font-mono text-base font-extrabold text-white focus:outline-none tabular" />
+            </div>
+            <div class="rounded-xl bg-ink-950 border border-ink-700 p-2.5">
+              <label for="instantPctInput" class="block text-[10.5px] font-bold text-slate-400">Extra 1.00x %</label>
+              <input id="instantPctInput" type="number" step="1" min="0" max="100" value="0" class="mt-1 w-full bg-transparent font-mono text-base font-extrabold text-white focus:outline-none tabular" />
+            </div>
+            <div class="rounded-xl bg-ink-950 border border-ink-700 p-2.5">
+              <label for="maxMultInput" class="block text-[10.5px] font-bold text-slate-400">Max Cap (x)</label>
+              <input id="maxMultInput" type="number" step="10" min="2" max="100000" value="1000" class="mt-1 w-full bg-transparent font-mono text-base font-extrabold text-white focus:outline-none tabular" />
+            </div>
+          </div>
+
+          <button type="button" id="saveParamsBtn" class="w-full h-10 rounded-xl bg-ink-800 hover:bg-ink-700 border border-ink-600 text-xs font-extrabold text-white transition">Save Trap & Distribution Settings</button>
+        </div>
+
+        <!-- Local Player Wallet Adjuster -->
+        <div class="card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2.5">
+            <div>
+              <h2 class="text-sm font-extrabold text-white">5. Local Player Wallet</h2>
+              <p class="text-xs text-slate-400">Instant balance override for this browser's wallet</p>
+            </div>
+            <span id="localWalletText" class="font-mono text-sm font-extrabold text-jet-green tabular">₹12,450.00</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-bal="1000" class="h-9 rounded-xl bg-ink-950 hover:bg-ink-800 border border-ink-700 text-xs font-bold text-slate-200">₹1,000</button>
+            <button type="button" data-bal="12450" class="h-9 rounded-xl bg-ink-950 hover:bg-ink-800 border border-ink-700 text-xs font-bold text-slate-200">₹12,450</button>
+            <button type="button" data-bal="50000" class="h-9 rounded-xl bg-ink-950 hover:bg-ink-800 border border-ink-700 text-xs font-bold text-slate-200">₹50,000</button>
+            <button type="button" data-bal="100000" class="h-9 rounded-xl bg-ink-950 hover:bg-ink-800 border border-ink-700 text-xs font-bold text-slate-200">₹1 Lakh</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. LIVE REAL BETS & ROUND AUDIT LOG -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Active Round Real Player Bets -->
+      <div class="lg:col-span-5 card rounded-2xl p-4 sm:p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-extrabold text-white">Real Player Bets (Current Round)</h2>
+          <span id="realBetsCount" class="px-2 py-0.5 rounded-md bg-ink-800 text-xs font-mono font-bold text-slate-300">0 bets</span>
+        </div>
+        <div class="grid grid-cols-12 text-[10.5px] font-bold uppercase tracking-wider text-slate-500 pb-2 border-b border-ink-700/70">
+          <span class="col-span-4">Player / Panel</span>
+          <span class="col-span-3 text-right">Stake</span>
+          <span class="col-span-2 text-center">Auto</span>
+          <span class="col-span-3 text-right">Status</span>
+        </div>
+        <div id="realBetsList" class="divide-y divide-ink-700/50 max-h-[320px] overflow-y-auto scroll-thin flex-1"></div>
+      </div>
+
+      <!-- Last 30 Rounds Audit Log -->
+      <div class="lg:col-span-7 card rounded-2xl p-4 sm:p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-extrabold text-white">Last 30 Rounds Audit Log (With Rig Reason & Seed)</h2>
+          <span class="text-xs text-slate-400">Real-time server history</span>
+        </div>
+        <div class="grid grid-cols-12 text-[10.5px] font-bold uppercase tracking-wider text-slate-500 pb-2 border-b border-ink-700/70">
+          <span class="col-span-2">Round</span>
+          <span class="col-span-2">Crash</span>
+          <span class="col-span-3">Outcome Type</span>
+          <span class="col-span-5">Server Seed</span>
+        </div>
+        <div id="auditHistoryList" class="divide-y divide-ink-700/50 max-h-[320px] overflow-y-auto scroll-thin flex-1"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast notification -->
+  <div id="rigToast" class="fixed bottom-5 right-5 z-40 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div id="rigToastInner" class="rounded-xl bg-ink-800 border border-ink-600 px-4 py-2.5 text-xs font-bold text-white shadow-2xl">Saved</div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+    const API = (location.protocol.startsWith('http') && location.port !== '5500') ? location.origin : 'http://localhost:8080';
+    const $ = (id) => document.getElementById(id);
+    const fmtINR = (v) => '₹' + Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    let pin = sessionStorage.getItem('primebet_aviator_rig_pin') || '9999';
+    let unlocked = false;
+    let lastRigJson = '';
+    let localQueue = [];
+    let editingInputs = false;
+
+    function notify(msg, isErr = false) {
+      const box = $('rigToast'), inner = $('rigToastInner');
+      inner.textContent = msg;
+      inner.className = isErr
+        ? 'rounded-xl bg-rose-950 border border-rose-500/50 px-4 py-2.5 text-xs font-bold text-rose-200 shadow-2xl'
+        : 'rounded-xl bg-ink-800 border border-emerald-500/40 px-4 py-2.5 text-xs font-bold text-emerald-200 shadow-2xl';
+      box.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => box.classList.add('opacity-0', 'translate-y-2'), 2200);
+    }
+
+    async function fetchRigState(testPin) {
+      const p = testPin !== undefined ? testPin : pin;
+      const r = await fetch(`${API}/api/aviator/rig/state?pin=${encodeURIComponent(p)}`, { cache: 'no-store' });
+      if (r.status === 403) return { ok: false, forbidden: true };
+      return await r.json();
+    }
+
+    async function postRig(patch, toastMsg) {
+      try {
+        const r = await fetch(`${API}/api/aviator/rig`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin, ...patch })
+        });
+        const d = await r.json();
+        if (!d.ok) return notify(d.error || 'Failed', true);
+        if (toastMsg) notify(toastMsg);
+        poll();
+      } catch (e) {
+        notify('Server unreachable', true);
+      }
+    }
+
+    // PIN Gate
+    $('pinForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const candidate = $('pinInput').value.trim();
+      try {
+        const d = await fetchRigState(candidate);
+        if (d && (d.ok || d.roundId !== undefined)) {
+          pin = candidate;
+          sessionStorage.setItem('primebet_aviator_rig_pin', pin);
+          unlocked = true;
+          $('pinGate').classList.add('hidden');
+          renderState(d);
+        } else {
+          $('pinError').textContent = 'Incorrect PIN. Try default (9999).';
+          $('pinError').classList.remove('hidden');
+        }
+      } catch (err) {
+        $('pinError').textContent = 'Cannot reach Aviator server.';
+        $('pinError').classList.remove('hidden');
+      }
+    });
+
+    // Auto-unlock if default/stored PIN works
+    (async () => {
+      try {
+        const d = await fetchRigState(pin);
+        if (d && (d.ok || d.roundId !== undefined)) {
+          unlocked = true;
+          $('pinGate').classList.add('hidden');
+          renderState(d);
+        }
+      } catch (_) {}
+    })();
+
+    // Mode buttons
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.mode;
+        postRig({ mode, winRatePercent: Number($('winRateSlider').value) }, `Mode set to ${mode}`);
+      });
+    });
+
+    $('winRateSlider').addEventListener('input', (e) => {
+      $('winRateLabel').textContent = e.target.value + '%';
+    });
+    $('winRateSlider').addEventListener('change', (e) => {
+      postRig({ mode: 'custom', winRatePercent: Number(e.target.value) }, `Custom win rate: ${e.target.value}%`);
+    });
+
+    // Force next crash presets & custom
+    document.querySelectorAll('[data-force]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = Number(btn.dataset.force);
+        postRig({ forcedNextCrash: v }, `Armed next crash at ${v.toFixed(2)}x`);
+      });
+    });
+    $('setForceBtn').addEventListener('click', () => {
+      const v = Number($('customForceInput').value);
+      if (!(v >= 1)) return notify('Enter a multiplier ≥ 1.00', true);
+      postRig({ forcedNextCrash: v }, `Armed next crash at ${v.toFixed(2)}x`);
+      $('customForceInput').value = '';
+    });
+    $('clearForcedBtn').addEventListener('click', () => {
+      postRig({ forcedNextCrash: null }, 'Cleared forced crash');
+    });
+
+    // Crash queue
+    $('addQueueBtn').addEventListener('click', () => {
+      const raw = $('queueInput').value.trim();
+      if (!raw) return;
+      const nums = raw.split(/[\s,]+/).map(Number).filter(v => isFinite(v) && v >= 1);
+      if (!nums.length) return notify('Enter valid multipliers ≥ 1.00', true);
+      const next = [...localQueue, ...nums].slice(0, 50);
+      $('queueInput').value = '';
+      postRig({ crashQueue: next }, `Added ${nums.length} to queue`);
+    });
+    $('clearQueueBtn').addEventListener('click', () => {
+      postRig({ crashQueue: [] }, 'Crash queue cleared');
+    });
+
+    // Switches & trap settings
+    $('hrSwitch').addEventListener('click', (e) => {
+      const next = e.currentTarget.getAttribute('aria-checked') !== 'true';
+      e.currentTarget.setAttribute('aria-checked', String(next));
+      postRig({ highRollerTrap: next, highRollerThreshold: Number($('hrThresholdInput').value) || 2000 }, `High-roller trap ${next ? 'ON' : 'OFF'}`);
+    });
+    $('beatAutoSwitch').addEventListener('click', (e) => {
+      const next = e.currentTarget.getAttribute('aria-checked') !== 'true';
+      e.currentTarget.setAttribute('aria-checked', String(next));
+      postRig({ beatAutoCashout: next }, `Beat auto-cashout ${next ? 'ON' : 'OFF'}`);
+    });
+    ['hrThresholdInput', 'houseEdgeInput', 'instantPctInput', 'maxMultInput'].forEach(id => {
+      $(id).addEventListener('focus', () => { editingInputs = true; });
+      $(id).addEventListener('blur', () => { editingInputs = false; });
+    });
+    $('saveParamsBtn').addEventListener('click', () => {
+      postRig({
+        highRollerThreshold: Number($('hrThresholdInput').value) || 2000,
+        houseEdgePercent: Number($('houseEdgeInput').value) || 0,
+        extraInstantPercent: Number($('instantPctInput').value) || 0,
+        maxMultiplier: Number($('maxMultInput').value) || 1000
+      }, 'Saved trap & distribution settings');
+    });
+
+    // CRASH NOW
+    $('crashNowBtn').addEventListener('click', () => {
+      postRig({ action: 'crash_now' }, 'Triggered instant crash!');
+    });
+
+    // Local wallet buttons
+    function renderLocalWallet() {
+      const v = parseFloat(localStorage.getItem('primebet_balance'));
+      $('localWalletText').textContent = fmtINR(isNaN(v) ? 12450 : v);
+    }
+    renderLocalWallet();
+    window.addEventListener('storage', renderLocalWallet);
+    document.querySelectorAll('[data-bal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = Number(btn.dataset.bal);
+        localStorage.setItem('primebet_balance', v.toFixed(2));
+        renderLocalWallet();
+        notify(`Player wallet set to ${fmtINR(v)}`);
+      });
+    });
+
+    function renderState(d) {
+      $('hdrRoundId').textContent = d.roundId;
+      $('phaseBadge').textContent = d.phase;
+      $('phaseBadge').className = d.phase === 'FLYING'
+        ? 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-amber-500/15 border border-amber-500/40 text-amber-300'
+        : d.phase === 'CRASHED'
+        ? 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-rose-500/15 border border-rose-500/40 text-rose-300'
+        : 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-emerald-500/15 border border-emerald-500/40 text-emerald-300';
+
+      $('liveMultText').textContent = Number(d.multiplier || 1).toFixed(2) + 'x';
+      $('liveMultText').className = 'font-display text-5xl sm:text-6xl font-extrabold tabular leading-none ' +
+        (d.phase === 'CRASHED' ? 'text-jet-red' : d.phase === 'FLYING' ? 'text-white' : 'text-slate-400');
+
+      const elapsed = d.serverTime - d.phaseStartMs;
+      if (d.phase === 'BETTING') {
+        const left = Math.max(0, (d.bettingMs - elapsed) / 1000);
+        $('phaseSubText').textContent = `Takeoff in ${left.toFixed(1)}s`;
+        $('phaseProgressBar').style.width = Math.min(100, (elapsed / d.bettingMs) * 100).toFixed(1) + '%';
+      } else if (d.phase === 'FLYING') {
+        $('phaseSubText').textContent = `In flight (${((d.serverTime - d.flightStartMs) / 1000).toFixed(1)}s)`;
+        $('phaseProgressBar').style.width = '100%';
+      } else {
+        $('phaseSubText').textContent = `Crashed at ${Number(d.crashPoint || 1).toFixed(2)}x`;
+        $('phaseProgressBar').style.width = '0%';
+      }
+
+      $('crashNowBtn').disabled = d.phase !== 'FLYING';
+
+      // Secret crash target
+      const rs = d.rigState || {};
+      if (d.secretCrashPoint) {
+        $('secretCrashText').textContent = Number(d.secretCrashPoint).toFixed(2) + 'x';
+        $('secretSubText').textContent = d.phase === 'FLYING' ? 'Live flight will crash at this exact multiplier' : 'Round ended at this multiplier';
+      } else if (rs.forcedNextCrash) {
+        $('secretCrashText').textContent = Number(rs.forcedNextCrash).toFixed(2) + 'x';
+        $('secretSubText').textContent = 'Armed via Forced Next Crash';
+      } else if (rs.crashQueue && rs.crashQueue.length) {
+        $('secretCrashText').textContent = Number(rs.crashQueue[0]).toFixed(2) + 'x';
+        $('secretSubText').textContent = `Next in Crash Queue (${rs.crashQueue.length} queued)`;
+      } else {
+        $('secretCrashText').textContent = 'AUTO';
+        $('secretSubText').textContent = `Will resolve at takeoff (${rs.mode || 'fair'} mode)`;
+      }
+
+      const reason = d.rigReason || 'fair';
+      $('rigReasonBadge').textContent = d.rigged ? `RIGGED · ${reason}` : 'FAIR';
+      $('rigReasonBadge').className = d.rigged
+        ? 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-rose-500/15 border border-rose-500/40 text-rose-300'
+        : 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-emerald-500/10 border border-emerald-500/30 text-emerald-300';
+
+      // Stats
+      if (d.stats) {
+        $('statGgr').textContent = (d.stats.ggr >= 0 ? '+' : '') + fmtINR(d.stats.ggr);
+        $('statGgr').className = 'font-display text-4xl sm:text-5xl font-extrabold tabular leading-none ' + (d.stats.ggr >= 0 ? 'text-jet-green' : 'text-rose-400');
+        $('statWagered').textContent = fmtINR(d.stats.totalWagered);
+        $('statPaid').textContent = fmtINR(d.stats.totalPaid);
+        $('statRounds').textContent = d.stats.rounds || 0;
+        $('statRiggedRounds').textContent = d.stats.riggedRounds || 0;
+      }
+
+      // Sync controls when rigState changes
+      const rigJson = JSON.stringify(rs);
+      if (rigJson !== lastRigJson) {
+        lastRigJson = rigJson;
+        $('activeModePill').textContent = rs.mode;
+        document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === rs.mode)));
+        $('winRateSlider').value = rs.winRatePercent ?? 50;
+        $('winRateLabel').textContent = (rs.winRatePercent ?? 50) + '%';
+
+        if (rs.forcedNextCrash) {
+          $('armedNextText').textContent = `Forced ${Number(rs.forcedNextCrash).toFixed(2)}x`;
+          $('clearForcedBtn').classList.remove('hidden');
+        } else if (rs.crashQueue && rs.crashQueue.length) {
+          $('armedNextText').textContent = `Queue[0] = ${Number(rs.crashQueue[0]).toFixed(2)}x`;
+          $('clearForcedBtn').classList.add('hidden');
+        } else {
+          $('armedNextText').textContent = `None (${rs.mode} mode)`;
+          $('clearForcedBtn').classList.add('hidden');
+        }
+
+        localQueue = Array.isArray(rs.crashQueue) ? rs.crashQueue.slice() : [];
+        $('queueList').innerHTML = localQueue.length
+          ? localQueue.map((v, idx) => `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-ink-950 border border-ink-700 font-mono text-xs font-bold text-amber-300">
+                <span class="text-slate-500">#${idx + 1}</span> ${Number(v).toFixed(2)}x
+                <button type="button" data-qdel="${idx}" class="text-slate-500 hover:text-rose-400 ml-0.5">&times;</button>
+              </span>`).join('')
+          : '<span class="text-xs text-slate-500">Queue is empty.</span>';
+        $('queueList').querySelectorAll('[data-qdel]').forEach(b => b.addEventListener('click', () => {
+          const i = Number(b.dataset.qdel);
+          const next = localQueue.filter((_, idx) => idx !== i);
+          postRig({ crashQueue: next }, 'Removed from queue');
+        }));
+
+        $('hrSwitch').setAttribute('aria-checked', String(!!rs.highRollerTrap));
+        $('beatAutoSwitch').setAttribute('aria-checked', String(!!rs.beatAutoCashout));
+        if (!editingInputs) {
+          $('hrThresholdInput').value = rs.highRollerThreshold ?? 2000;
+          $('houseEdgeInput').value = rs.houseEdgePercent ?? 3;
+          $('instantPctInput').value = rs.extraInstantPercent ?? 0;
+          $('maxMultInput').value = rs.maxMultiplier ?? 1000;
+        }
+      }
+
+      // Real bets list
+      const bets = (d.bets || []).filter(b => b.status !== 'cancelled');
+      $('realBetsCount').textContent = `${bets.length} bet${bets.length === 1 ? '' : 's'}`;
+      $('realBetsList').innerHTML = bets.length ? bets.map(b => `
+        <div class="py-2 grid grid-cols-12 items-center text-xs">
+          <span class="col-span-4 font-mono text-slate-300 truncate">${b.playerId} <span class="text-slate-500">P${b.panel}</span></span>
+          <span class="col-span-3 text-right font-bold text-white tabular">${fmtINR(b.amount)}</span>
+          <span class="col-span-2 text-center font-mono text-amber-300">${b.autoCashout ? b.autoCashout.toFixed(2) + 'x' : '—'}</span>
+          <span class="col-span-3 text-right font-bold tabular ${b.status === 'cashed' ? 'text-jet-green' : b.status === 'lost' ? 'text-rose-400' : 'text-sky-300'}">
+            ${b.status === 'cashed' ? `${b.cashedAt.toFixed(2)}x (${fmtINR(b.payout)})` : b.status.toUpperCase()}
+          </span>
+        </div>`).join('') : '<div class="py-8 text-center text-xs text-slate-500">No real player bets in this round.</div>';
+
+      // Audit history
+      $('auditHistoryList').innerHTML = (d.fullHistory || []).map(h => `
+        <div class="py-2 grid grid-cols-12 items-center text-xs gap-2">
+          <span class="col-span-2 font-mono text-slate-400">#${h.roundId}</span>
+          <span class="col-span-2 font-display text-base font-extrabold tabular ${h.crash >= 10 ? 'text-pink-400' : h.crash >= 2 ? 'text-purple-300' : 'text-sky-300'}">${Number(h.crash).toFixed(2)}x</span>
+          <span class="col-span-3">
+            <span class="px-2 py-0.5 rounded text-[10.5px] font-bold ${h.rigged ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30' : 'bg-ink-800 text-slate-400'}">${h.rigged ? 'RIGGED · ' + h.reason : 'fair'}</span>
+          </span>
+          <span class="col-span-5 font-mono text-[10.5px] text-slate-500 truncate" title="${h.seed}">${h.seed}</span>
+        </div>`).join('');
+    }
+
+    async function poll() {
+      if (!unlocked) return;
+      try {
+        const d = await fetchRigState();
+        if (d && (d.ok || d.roundId !== undefined)) {
+          $('connBadge').textContent = 'LIVE · 250ms';
+          renderState(d);
+        }
+      } catch (e) {
+        $('connBadge').textContent = 'OFFLINE';
+      }
+    }
+    setInterval(poll, 250);
+  })();
+  </script>
+</body>
+</html>

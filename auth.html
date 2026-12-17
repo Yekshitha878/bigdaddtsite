@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRIMEBET99 — Login &amp; Sign Up</title>
+  <link rel="icon" type="image/png" href="imgs/lotus999-logo.png">
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              purple: '#5E2BFF',
+              purpleHover: '#4E1EE6',
+              purpleAccent: '#7C3AED',
+              darkBg: '#090C15',
+              lightBg: '#F6F7FB'
+            }
+          },
+          boxShadow: {
+            cardLight: '0 22px 65px -12px rgba(15, 23, 42, 0.08), 0 4px 18px -4px rgba(15, 23, 42, 0.04)',
+            tabPurple: '0 6px 20px -2px rgba(124, 58, 237, 0.45)',
+            btnPurple: '0 10px 26px -4px rgba(124, 58, 237, 0.48)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-color: #101012;
+      color: #F8FAFC;
+    }
+
+    /* Clean autofill styling */
+    .auth-input:-webkit-autofill,
+    .auth-input:-webkit-autofill:hover,
+    .auth-input:-webkit-autofill:focus {
+      -webkit-text-fill-color: #F8FAFC;
+      -webkit-box-shadow: 0 0 0px 1000px #1B1B1E inset;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    /* Left dark hero atmospheric glow */
+    .left-hero-panel {
+      background-color: #090C15;
+      background-image:
+        radial-gradient(circle at 88% 35%, rgba(109, 40, 217, 0.22) 0%, transparent 48%),
+        radial-gradient(circle at 75% 82%, rgba(91, 33, 182, 0.28) 0%, transparent 52%),
+        radial-gradient(circle at 20% 20%, rgba(30, 27, 75, 0.45) 0%, transparent 55%),
+        linear-gradient(135deg, #080A12 0%, #0D1021 55%, #120E24 100%);
+    }
+
+    /* 1. Sliding Pill Indicator in Segmented Switcher */
+    .tab-pill-slider {
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease;
+      will-change: transform;
+    }
+    .tab-pill-slider[data-mode="signup"] {
+      transform: translateX(100%);
+    }
+
+    /* 2. Smooth Form Panel Entry/Exit (CSS @starting-style + transition-behavior: allow-discrete) */
+    .auth-form-panel {
+      --slide-offset: 20px;
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      filter: blur(0px);
+      transition:
+        opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.28s ease,
+        display 0.32s;
+      transition-behavior: allow-discrete;
+    }
+
+    .auth-form-panel[data-dir="left"] {
+      --slide-offset: -20px;
+    }
+    .auth-form-panel[data-dir="right"] {
+      --slide-offset: 20px;
+    }
+
+    .auth-form-panel[hidden],
+    .auth-form-panel[data-closing] {
+      opacity: 0;
+      transform: translateX(var(--slide-offset)) scale(0.985);
+      filter: blur(3px);
+      pointer-events: none;
+    }
+    .auth-form-panel[hidden] {
+      display: none;
+    }
+
+    @starting-style {
+      .auth-form-panel:not([hidden]) {
+        opacity: 0;
+        transform: translateX(var(--slide-offset)) scale(0.985);
+        filter: blur(3px);
+      }
+    }
+
+    /* 3. Staggered Field Cascade on Form Switch */
+    .auth-form-panel:not([hidden]):not([data-closing]) .field-stagger {
+      animation: fieldSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--stagger, 0) * 42ms);
+    }
+
+    @keyframes fieldSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 4. Heading & Subheading Switch Transition */
+    .heading-animate {
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .heading-animate.is-switching {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    /* 5. Forms Viewport Smooth Height Transition */
+    #formsViewport {
+      transition: height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: visible;
+    }
+
+    /* 6. Left Panel 3D Artwork Subtle Interactive Float on Mode Switch */
+    #hero3dArt {
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #hero3dArt[data-mode="signup"] {
+      transform: translateY(-10px) rotate(-2deg) scale(1.02);
+    }
+
+    /* 7. Modal Overlay Entry/Exit */
+    .modal-backdrop {
+      opacity: 1;
+      transition: opacity 0.22s ease, display 0.22s;
+      transition-behavior: allow-discrete;
+    }
+    .modal-backdrop[hidden],
+    .modal-backdrop[data-closing] {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+    .modal-card {
+      transform: translateY(0) scale(1);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-backdrop[hidden] .modal-card,
+    .modal-backdrop[data-closing] .modal-card {
+      transform: translateY(10px) scale(0.96);
+    }
+    @starting-style {
+      .modal-backdrop:not([hidden]) {
+        opacity: 0;
+      }
+      .modal-backdrop:not([hidden]) .modal-card {
+        transform: translateY(10px) scale(0.96);
+      }
+    }
+
+    /* Accessibility: Respect reduced motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+      .tab-pill-slider,
+      .auth-form-panel,
+      .heading-animate,
+      #formsViewport,
+      #hero3dArt,
+      .modal-backdrop,
+      .modal-card {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+      .auth-form-panel:not([hidden]):not([data-closing]) .field-stagger {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-[100dvh] bg-[#101012] flex flex-col selection:bg-[#E5B95C] selection:text-[#261804]">
+
+  <!-- ==================================================================== -->
+  <!-- MOBILE-ONLY DARK CHARCOAL & GOLD AUTH SHELL                          -->
+  <!-- ==================================================================== -->
+  <section class="w-full max-w-[460px] mx-auto min-h-[100dvh] bg-[#1B1B1E] border-x border-white/[0.05] shadow-[0_0_50px_rgba(0,0,0,0.8)] flex flex-col justify-between px-4 pt-4 pb-10 relative overflow-hidden">
+
+    <!-- Top Header: Back button + Lotus 999 Logo -->
+    <header class="w-full flex items-center justify-between relative z-10 mb-2 min-h-[46px]">
+      <a href="index.html" class="inline-flex items-center select-none active:scale-95 transition" aria-label="Return to Lobby">
+        <div class="w-9 h-9 rounded-xl bg-[#252529] border border-white/10 shadow-xs flex items-center justify-center text-white hover:bg-[#2D2D33] transition">
+          <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </div>
+      </a>
+
+      <a href="index.html" class="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 justify-center active:scale-95 transition" aria-label="Lotus 999 Home">
+        <img src="imgs/lotus999-logo.png" alt="Lotus 999" class="h-9 w-auto object-contain" />
+        <span class="text-sm font-black tracking-wide bg-gradient-to-b from-[#FFF3C4] to-[#D9AF56] bg-clip-text text-transparent">LOTUS 999</span>
+      </a>
+
+      <div class="w-9" aria-hidden="true"></div>
+    </header>
+
+    <!-- Center Form Container (Dark Charcoal & Gold Card) -->
+    <main class="w-full max-w-[420px] mx-auto my-auto py-3 relative z-10">
+      <div class="bg-[#252529] rounded-[24px] p-5 sm:p-6 shadow-[0_14px_38px_rgba(0,0,0,0.45)] border border-[#E5B95C]/25 transition-shadow duration-300">
+
+        <!-- 1. Top Pill Segmented Switcher (Login | Sign Up) -->
+        <div class="relative flex items-center p-1.5 bg-[#1B1B1E] border border-white/10 rounded-full mb-6 select-none">
+          <!-- Animated Sliding Gold Pill -->
+          <div id="tabPillSlider" data-mode="login"
+               class="tab-pill-slider absolute top-1.5 bottom-1.5 left-1.5 w-[calc(50%-6px)] rounded-full bg-gradient-to-b from-[#F8E7A6] via-[#E7C671] to-[#C99C3E] shadow-md pointer-events-none z-0"></div>
+
+          <button id="tabLoginBtn" type="button" onclick="setMode('login')"
+                  class="relative z-10 flex-1 py-2.5 rounded-full text-[13px] font-black transition-colors duration-300 text-[#261804] cursor-pointer">
+            Login
+          </button>
+          <button id="tabSignupBtn" type="button" onclick="setMode('signup')"
+                  class="relative z-10 flex-1 py-2.5 rounded-full text-[13px] font-bold transition-colors duration-300 text-slate-400 hover:text-white cursor-pointer">
+            Sign Up
+          </button>
+        </div>
+
+        <!-- 2. Heading & Subtitle -->
+        <div id="headingGroup" class="mb-5 text-center heading-animate">
+          <h2 id="authHeading" class="text-[22px] font-black text-white tracking-tight leading-tight">Welcome Back</h2>
+          <p id="authSubheading" class="text-[12.5px] text-slate-400 mt-1 font-medium">Login to continue playing and winning</p>
+        </div>
+
+        <!-- 3. Feedback Alert Banner -->
+        <div id="authAlert" class="hidden mb-5 p-3.5 rounded-2xl text-xs font-semibold leading-snug flex items-start gap-2.5 border"></div>
+
+        <!-- Forms Viewport -->
+        <div id="formsViewport" class="relative">
+
+          <!-- LOGIN FORM -->
+          <form id="loginForm" data-dir="left" class="auth-form-panel space-y-3.5" onsubmit="handleLogin(event)">
+            <div style="--stagger: 0" class="field-stagger relative flex items-center bg-[#1B1B1E] border border-white/10 rounded-xl px-4 py-3.5 transition focus-within:border-[#E5B95C] focus-within:ring-2 focus-within:ring-[#E5B95C]/20">
+              <svg class="w-[18px] h-[18px] text-[#E6C36C] shrink-0 mr-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+              <input type="text" id="loginIdentifier" name="identifier" autocomplete="username" enterkeyhint="next" required
+                     placeholder="Email or Phone"
+                     class="auth-input w-full bg-transparent text-[13.5px] text-white placeholder-slate-500 focus:outline-none font-medium" />
+            </div>
+
+            <div style="--stagger: 1" class="field-stagger relative flex items-center bg-[#1B1B1E] border border-white/10 rounded-xl px-4 py-3.5 transition focus-within:border-[#E5B95C] focus-within:ring-2 focus-within:ring-[#E5B95C]/20">
+              <svg class="w-[18px] h-[18px] text-[#E6C36C] shrink-0 mr-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <input type="password" id="current-password" name="password" autocomplete="current-password" enterkeyhint="done" required
+                     placeholder="Password"
+                     class="auth-input w-full bg-transparent text-[13.5px] text-white placeholder-slate-500 focus:outline-none font-medium" />
+              <button type="button" onclick="togglePasswordVisibility('current-password', this)"
+                      class="text-slate-400 hover:text-white transition cursor-pointer ml-2" aria-label="Show password" title="Show password">
+                <svg class="w-[18px] h-[18px] eye-icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+
+            <div style="--stagger: 2" class="field-stagger flex items-center justify-between pt-1">
+              <label class="flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" id="rememberMe" checked
+                       class="w-4 h-4 rounded border-white/20 text-[#E5B95C] focus:ring-[#E5B95C] accent-[#E5B95C] cursor-pointer" />
+                <span class="text-xs text-slate-300 font-semibold">Remember me</span>
+              </label>
+              <button type="button" onclick="showForgotPasswordModal()" class="text-xs font-bold text-[#F3D37E] hover:underline transition cursor-pointer">
+                Forgot password?
+              </button>
+            </div>
+
+            <button style="--stagger: 3" type="submit" id="loginSubmitBtn"
+                    class="field-stagger w-full py-3.5 mt-2 rounded-xl bg-gradient-to-b from-[#F8E7A6] via-[#E7C671] to-[#C99C3E] text-[#261804] font-black text-[14px] shadow-md hover:brightness-105 flex items-center justify-center gap-2 transition transform active:scale-[0.98] cursor-pointer">
+              <span>Login</span>
+              <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+
+            <div style="--stagger: 4" class="field-stagger pt-3 text-center text-xs text-slate-400 font-medium">
+              <span>Don't have an account? </span>
+              <button type="button" onclick="setMode('signup')" class="text-[#F3D37E] hover:underline font-extrabold ml-1 transition cursor-pointer">
+                Sign Up
+              </button>
+            </div>
+          </form>
+
+          <!-- SIGN UP FORM -->
+          <form id="signupForm" data-dir="right" hidden class="auth-form-panel space-y-3" onsubmit="handleSignup(event)">
+            <div style="--stagger: 0" class="field-stagger relative flex items-center bg-[#1B1B1E] border border-white/10 rounded-xl px-4 py-3 transition focus-within:border-[#E5B95C]">
+              <svg class="w-[18px] h-[18px] text-[#E6C36C] shrink-0 mr-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+              <input type="text" id="signupName" name="name" autocomplete="name" enterkeyhint="next" required
+                     placeholder="Full name"
+                     class="auth-input w-full bg-transparent text-[13.5px] text-white placeholder-slate-500 focus:outline-none font-medium" />
+            </div>
+
+            <div style="--stagger: 1" class="field-stagger relative flex items-center bg-[#1B1B1E] border border-white/10 rounded-xl px-4 py-3 transition focus-within:border-[#E5B95C]">
+              <svg class="w-[18px] h-[18px] text-[#E6C36C] shrink-0 mr-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+              <input type="email" id="signupEmail" name="email" autocomplete="username" enterkeyhint="next" required
+                     placeholder="Email address"
+                     class="auth-input w-full bg-transparent text-[13.5px] text-white placeholder-slate-500 focus:outline-none font-medium" />
+            </div>
+
+            <div style="--stagger: 2" class="field-stagger relative flex items-center bg-[#1B1B1E] border border-white/10 rounded-xl px-4 py-3 transition focus-within:border-[#E5B95C]">
+              <svg class="w-[18px] h-[18px] text-[#E6C36C] shrink-0 mr-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+              <input type="tel" id="signupPhone" name="phone" inputmode="tel" autocomplete="tel" enterkeyhint="next" required
+                     placeholder="Phone number (10 digits)"
+                     class="auth-input w-full bg-transparent text-[13.5px] text-white placeholder-slate-500 focus:outline-none font-medium" />
+            </div>
+
+            <div style="--stagger: 3" class="field-stagger grid grid-cols-2 gap-2.5">
+              <div class="relative flex items-center bg-[#1B1B1E] border border-white/10 rounded-xl px-3.5 py-3 transition focus-within:border-[#E5B95C]">
+                <svg class="w-4 h-4 text-[#E6C36C] shrink-0 mr-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <input type="password" id="new-password" name="new-password" autocomplete="new-password" enterkeyhint="next" minlength="6" required
+                       placeholder="Password"
+                       class="auth-input w-full bg-transparent text-[13px] text-white placeholder-slate-500 focus:outline-none font-medium" />
+                <button type="button" onclick="togglePasswordVisibility('new-password', this)"
+                        class="text-slate-400 hover:text-white transition cursor-pointer ml-1" aria-label="Show password">
+                  <svg class="w-4 h-4 eye-icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+
+              <div class="relative flex items-center bg-[#1B1B1E] border border-white/10 rounded-xl px-3.5 py-3 transition focus-within:border-[#E5B95C]">
+                <svg class="w-4 h-4 text-[#E6C36C] shrink-0 mr-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <input type="password" id="signupConfirmPassword" name="confirm-password" autocomplete="new-password" enterkeyhint="next" minlength="6" required
+                       placeholder="Confirm"
+                       class="auth-input w-full bg-transparent text-[13px] text-white placeholder-slate-500 focus:outline-none font-medium" />
+                <button type="button" onclick="togglePasswordVisibility('signupConfirmPassword', this)"
+                        class="text-slate-400 hover:text-white transition cursor-pointer ml-1" aria-label="Show password">
+                  <svg class="w-4 h-4 eye-icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div style="--stagger: 4" class="field-stagger p-3 bg-[#1B1B1E] border border-white/10 rounded-xl">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Security Verification</span>
+                <span class="text-[10px] text-slate-500">Case-insensitive</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <div id="captchaSvgContainer" class="rounded-lg overflow-hidden border border-white/10 shrink-0 bg-[#121214] flex items-center justify-center w-[130px] h-[44px]">
+                  <span class="text-[10px] text-slate-400">Loading...</span>
+                </div>
+                <button type="button" onclick="fetchCaptcha()" title="Reload CAPTCHA"
+                        class="w-10 h-[44px] rounded-lg bg-[#252529] hover:bg-[#2D2D33] text-[#F3D37E] flex items-center justify-center border border-white/10 transition cursor-pointer shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                </button>
+                <input type="text" id="captchaInput" name="captcha" autocomplete="off" enterkeyhint="done" required placeholder="Code" maxlength="6"
+                       class="auth-input flex-1 min-w-[80px] px-3 h-[44px] bg-[#252529] border border-white/10 rounded-lg text-xs font-bold uppercase tracking-widest text-white placeholder-slate-500 focus:outline-none focus:border-[#E5B95C] transition" />
+              </div>
+              <input type="hidden" id="captchaId">
+            </div>
+
+            <button style="--stagger: 5" type="submit" id="signupSubmitBtn"
+                    class="field-stagger w-full py-3.5 mt-1 rounded-xl bg-gradient-to-b from-[#F8E7A6] via-[#E7C671] to-[#C99C3E] text-[#261804] font-black text-[14px] shadow-md hover:brightness-105 flex items-center justify-center gap-2 transition transform active:scale-[0.98] cursor-pointer">
+              <span>Sign Up</span>
+              <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+
+            <div style="--stagger: 6" class="field-stagger pt-2 text-center text-xs text-slate-400 font-medium">
+              <span>Already have an account? </span>
+              <button type="button" onclick="setMode('login')" class="text-[#F3D37E] hover:underline font-extrabold ml-1 transition cursor-pointer">
+                Login
+              </button>
+            </div>
+          </form>
+
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Bottom Subtle Return Link -->
+    <footer class="w-full text-center text-xs text-slate-400 relative z-10 pt-4">
+      <a href="index.html" class="hover:text-[#F3D37E] transition inline-flex items-center gap-1 font-semibold">
+        <span>&larr; Return to PRIMEBET99 Lobby</span>
+      </a>
+    </footer>
+
+  </section>
+
+  <!-- ==================================================================== -->
+  <!-- MODAL: FORGOT PASSWORD SUPPORT DISCLOSURE                             -->
+  <!-- ==================================================================== -->
+  <div id="forgotPwModal" hidden class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs">
+    <div class="modal-card w-full max-w-sm bg-[#222226] rounded-3xl p-6 shadow-2xl border border-[#E5B95C]/30 text-white relative">
+      <button onclick="closeForgotPasswordModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white cursor-pointer p-1" aria-label="Close modal">
+        <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="w-12 h-12 rounded-2xl bg-[#E5B95C]/15 text-[#F3D37E] border border-[#E5B95C]/30 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <h3 class="text-lg font-black mb-2 text-[#FFF4CC]">Password Recovery Assistance</h3>
+      <p class="text-xs text-slate-300 leading-relaxed mb-5">
+        Automated email and SMS password recovery is not currently available. To protect your account, password resets are handled through our <strong>Customer Support</strong> team with administrator verification.
+      </p>
+      <div class="space-y-2">
+        <a href="support.html?category=Password%20Reset"
+           class="w-full flex items-center justify-center py-3 rounded-xl bg-gradient-to-b from-[#F8E7A6] via-[#E7C671] to-[#C99C3E] text-[#261804] font-black text-xs shadow-md transition active:scale-95">
+          Contact Support for Password Reset
+        </a>
+        <button onclick="closeForgotPasswordModal()" class="w-full py-2 text-xs font-semibold text-slate-400 hover:text-white cursor-pointer">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- AUTHENTICATION SCRIPT                                                -->
+  <!-- ==================================================================== -->
+  <script>
+    const API_BASE = (window.location.protocol.startsWith('http') && window.location.port !== '5500')
+      ? ''
+      : 'http://localhost:8080';
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const returnUrl = urlParams.get('returnUrl') || 'index.html';
+    let currentMode = urlParams.get('mode') || 'login';
+    let isInitialized = false;
+
+    const tabLoginBtn = document.getElementById('tabLoginBtn');
+    const tabSignupBtn = document.getElementById('tabSignupBtn');
+    const tabPillSlider = document.getElementById('tabPillSlider');
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+    const formsViewport = document.getElementById('formsViewport');
+    const headingGroup = document.getElementById('headingGroup');
+    const authHeading = document.getElementById('authHeading');
+    const authSubheading = document.getElementById('authSubheading');
+    const alertBox = document.getElementById('authAlert');
+    const hero3dArt = document.getElementById('hero3dArt');
+    const heroDot1 = document.getElementById('heroDot1');
+    const heroDot2 = document.getElementById('heroDot2');
+
+    function canTransitionDisplay() {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'transition: display 1s allow-discrete, opacity 1s; opacity: 1';
+      document.body.append(probe);
+      getComputedStyle(probe).opacity;
+      probe.style.display = 'none';
+      probe.style.opacity = '0';
+      const works = getComputedStyle(probe).display !== 'none';
+      probe.remove();
+      return works;
+    }
+    const supportsDiscreteDisplay = canTransitionDisplay();
+
+    function showAnimatedEl(el) {
+      delete el.dataset.closing;
+      el.hidden = false;
+    }
+
+    function hideAnimatedEl(el) {
+      if (supportsDiscreteDisplay) {
+        el.hidden = true;
+        return;
+      }
+      el.dataset.closing = '';
+      el.addEventListener('transitionend', () => {
+        if ('closing' in el.dataset) {
+          delete el.dataset.closing;
+          el.hidden = true;
+        }
+      }, { once: true });
+    }
+
+    function setMode(mode) {
+      if (isInitialized && mode === currentMode) return;
+      currentMode = mode;
+      alertBox.classList.add('hidden');
+
+      const activeBtnCls = 'relative z-10 flex-1 py-2.5 rounded-full text-[13px] font-black transition-colors duration-300 text-[#261804] cursor-pointer';
+      const inactiveBtnCls = 'relative z-10 flex-1 py-2.5 rounded-full text-[13px] font-bold transition-colors duration-300 text-slate-400 hover:text-white cursor-pointer';
+
+      tabPillSlider.dataset.mode = mode;
+      if (mode === 'signup') {
+        tabSignupBtn.className = activeBtnCls;
+        tabLoginBtn.className = inactiveBtnCls;
+      } else {
+        tabLoginBtn.className = activeBtnCls;
+        tabSignupBtn.className = inactiveBtnCls;
+      }
+
+      if (hero3dArt) hero3dArt.dataset.mode = mode;
+      if (heroDot1 && heroDot2) {
+        if (mode === 'signup') {
+          heroDot1.className = 'w-8 h-1.5 rounded-full bg-white/15 transition-all duration-300 cursor-pointer';
+          heroDot2.className = 'w-10 h-1.5 rounded-full bg-[#6D28D9] transition-all duration-300 cursor-pointer';
+        } else {
+          heroDot1.className = 'w-10 h-1.5 rounded-full bg-[#6D28D9] transition-all duration-300 cursor-pointer';
+          heroDot2.className = 'w-8 h-1.5 rounded-full bg-white/15 transition-all duration-300 cursor-pointer';
+        }
+      }
+
+      const targetHeading = mode === 'signup' ? 'Create Account' : 'Welcome Back';
+      const targetSubheading = mode === 'signup'
+        ? 'Sign up to start playing'
+        : 'Login to continue playing';
+
+      if (isInitialized) {
+        headingGroup.classList.add('is-switching');
+        setTimeout(() => {
+          authHeading.textContent = targetHeading;
+          authSubheading.textContent = targetSubheading;
+          headingGroup.classList.remove('is-switching');
+        }, 140);
+      } else {
+        authHeading.textContent = targetHeading;
+        authSubheading.textContent = targetSubheading;
+      }
+
+      const incomingForm = mode === 'signup' ? signupForm : loginForm;
+      const outgoingForm = mode === 'signup' ? loginForm : signupForm;
+
+      if (!isInitialized) {
+        outgoingForm.hidden = true;
+        incomingForm.hidden = false;
+        if (mode === 'signup') fetchCaptcha();
+        isInitialized = true;
+        return;
+      }
+
+      const startHeight = formsViewport.offsetHeight;
+      formsViewport.style.height = `${startHeight}px`;
+
+      outgoingForm.hidden = true;
+      delete outgoingForm.dataset.closing;
+      showAnimatedEl(incomingForm);
+
+      incomingForm.querySelectorAll('.field-stagger').forEach((el) => {
+        el.style.animation = 'none';
+        el.offsetHeight;
+        el.style.animation = '';
+      });
+
+      const endHeight = incomingForm.offsetHeight;
+      requestAnimationFrame(() => {
+        formsViewport.style.height = `${endHeight}px`;
+      });
+
+      setTimeout(() => {
+        formsViewport.style.height = '';
+      }, 390);
+
+      if (mode === 'signup') {
+        fetchCaptcha();
+      }
+    }
+
+    function showAlert(msg, isError = true) {
+      alertBox.className = isError
+        ? 'mb-5 p-3.5 rounded-2xl text-xs font-medium leading-snug flex items-start gap-2.5 border bg-rose-500/15 lg:bg-red-50 text-rose-300 lg:text-red-600 border-rose-500/30 lg:border-red-200'
+        : 'mb-5 p-3.5 rounded-2xl text-xs font-medium leading-snug flex items-start gap-2.5 border bg-emerald-500/15 lg:bg-emerald-50 text-emerald-300 lg:text-emerald-700 border-emerald-500/30 lg:border-emerald-200';
+
+      alertBox.innerHTML = isError
+        ? `<svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div>${msg}</div>`
+        : `<svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><div>${msg}</div>`;
+    }
+
+    async function fetchCaptcha() {
+      const container = document.getElementById('captchaSvgContainer');
+      try {
+        container.innerHTML = `<span class="text-[10px] text-slate-400">Loading...</span>`;
+        const res = await fetch(`${API_BASE}/api/auth/captcha`, {
+          credentials: 'include'
+        });
+        const data = await res.json();
+        if (data.ok) {
+          document.getElementById('captchaId').value = data.captchaId;
+          container.innerHTML = data.svg;
+          document.getElementById('captchaInput').value = '';
+        } else {
+          container.innerHTML = `<span class="text-[10px] text-rose-400">Retry</span>`;
+        }
+      } catch (err) {
+        console.error('CAPTCHA load error:', err);
+        container.innerHTML = `<button type="button" onclick="fetchCaptcha()" class="text-[10px] text-amber-300 underline cursor-pointer">Tap to retry</button>`;
+      }
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      btn.querySelector('.eye-icon').style.opacity = isPassword ? '0.55' : '1';
+    }
+
+    function showForgotPasswordModal() {
+      showAnimatedEl(document.getElementById('forgotPwModal'));
+    }
+
+    function closeForgotPasswordModal() {
+      hideAnimatedEl(document.getElementById('forgotPwModal'));
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('loginIdentifier').value.trim();
+      const password = document.getElementById('current-password').value;
+      const submitBtn = document.getElementById('loginSubmitBtn');
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span>Logging in...</span>`;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/login`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password })
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          if (data.token) localStorage.setItem('primebet_token', data.token);
+          if (data.user) localStorage.setItem('primebet_user', JSON.stringify(data.user));
+
+          showAlert(`Welcome back, ${data.user.name}! Redirecting...`, false);
+          setTimeout(() => {
+            if (data.user.role === 'admin') {
+              window.location.href = 'admin.html';
+            } else {
+              window.location.href = decodeURIComponent(returnUrl);
+            }
+          }, 500);
+        } else {
+          showAlert(data.error || 'Login failed. Please check credentials.');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<span>Login</span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
+        }
+      } catch (err) {
+        showAlert('Network error. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<span>Login</span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
+      }
+    }
+
+    async function handleSignup(e) {
+      e.preventDefault();
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const phone = document.getElementById('signupPhone').value.trim();
+      const password = document.getElementById('new-password').value;
+      const confirmPassword = document.getElementById('signupConfirmPassword').value;
+      const captchaId = document.getElementById('captchaId').value;
+      const captchaSolution = document.getElementById('captchaInput').value.trim();
+      const submitBtn = document.getElementById('signupSubmitBtn');
+
+      if (password !== confirmPassword) {
+        showAlert('Passwords do not match.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span>Creating account...</span>`;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/signup`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name, email, phone, password, confirmPassword, captchaId, captchaSolution
+          })
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          if (data.token) localStorage.setItem('primebet_token', data.token);
+          if (data.user) localStorage.setItem('primebet_user', JSON.stringify(data.user));
+
+          showAlert(`Account created! Welcome ${data.user.name}. Redirecting...`, false);
+          setTimeout(() => {
+            window.location.href = decodeURIComponent(returnUrl);
+          }, 700);
+        } else {
+          showAlert(data.error || 'Registration failed.');
+          fetchCaptcha();
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<span>Sign Up</span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
+        }
+      } catch (err) {
+        showAlert('Network error during registration.');
+        fetchCaptcha();
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<span>Sign Up</span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`;
+      }
+    }
+
+    setMode(currentMode);
+  </script>
+</body>
+</html>

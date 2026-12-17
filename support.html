@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRIMEBET99 — Customer Support Helpdesk</title>
+  <link rel="icon" type="image/png" href="imgs/lotus999-logo.png">
+
+  <script>
+    document.documentElement.classList.add('dark');
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              purple: '#5932EA',
+              purpleHover: '#4B28D6',
+              purpleLight: '#ECEBFE',
+              accentRed: '#FF3358',
+              cardBg: '#0B1120',
+              inputBg: '#131B32'
+            }
+          },
+          boxShadow: {
+            glowPurple: '0 4px 20px rgba(89, 50, 234, 0.35)',
+            glowRed: '0 0 25px rgba(255, 51, 88, 0.45)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #101012;
+      color: #F8FAFC;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100dvh;
+    }
+    dialog.pb-sheet-dialog::backdrop {
+      background: rgba(5, 5, 8, 0.8);
+      backdrop-filter: blur(5px);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #18181B; }
+    ::-webkit-scrollbar-thumb { background: #3F3F46; border-radius: 9999px; }
+  </style>
+</head>
+<body class="flex flex-col min-h-[100dvh] bg-[#101012]">
+
+  <!-- ====================================================================== -->
+  <!-- MOBILE-ONLY DARK CHARCOAL & GOLD SUPPORT SCREEN                        -->
+  <!-- ====================================================================== -->
+  <div id="mobileSupportScreen" class="min-h-[100dvh] w-full max-w-[460px] mx-auto bg-[#1B1B1E] text-white flex flex-col justify-between relative overflow-hidden select-none border-x border-white/[0.05] shadow-[0_0_50px_rgba(0,0,0,0.8)]">
+
+    <div class="relative z-10 px-4 pt-4 pb-28">
+      <!-- Top Bar: Back Arrow + Centered "Support" + New Ticket Pill -->
+      <div class="flex items-center justify-between mb-5">
+        <button type="button" onclick="goBackOrLobby()" aria-label="Go back" class="w-9 h-9 rounded-xl bg-[#252529] border border-white/10 flex items-center justify-center text-slate-200 hover:bg-[#2F2F35] active:scale-95 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6 6-6-6 6-6"/>
+          </svg>
+        </button>
+        <h1 class="text-[17px] font-bold text-white tracking-tight">Support</h1>
+        <button type="button" onclick="openNewTicketModal()" class="px-3 py-1.5 rounded-xl bg-[#E5B95C]/20 border border-[#E5B95C]/40 text-[#F3D37E] text-xs font-bold active:scale-95 transition cursor-pointer">
+          + New
+        </button>
+      </div>
+
+      <!-- 24/7 Support Hero Card -->
+      <div class="bg-[#252529] border border-[#E5B95C]/25 rounded-[24px] p-5 shadow-[0_14px_34px_rgba(0,0,0,0.45)] mb-5">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-b from-[#F8E7A6] via-[#E7C671] to-[#C99C3E] text-[#261804] flex items-center justify-center shadow-md shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-base font-extrabold text-white leading-tight">24/7 Customer Helpdesk</h2>
+            <p class="text-[11.5px] text-slate-400">Fast help for UPI deposits, withdrawals &amp; account issues</p>
+          </div>
+        </div>
+
+        <!-- Quick Category Starters -->
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <button type="button" onclick="openNewTicketModal('Deposits')" class="py-2 px-3 rounded-xl bg-[#1B1B1E] border border-white/10 text-left text-[11.5px] font-semibold text-slate-200 hover:border-[#E5B95C]/45 active:scale-[0.98] transition cursor-pointer flex items-center gap-1.5">
+            <svg aria-hidden="true" class="w-3.5 h-3.5 text-[#F3D37E] shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>Deposit UTR Issue</span>
+          </button>
+          <button type="button" onclick="openNewTicketModal('Withdrawals')" class="py-2 px-3 rounded-xl bg-[#1B1B1E] border border-white/10 text-left text-[11.5px] font-semibold text-slate-200 hover:border-[#E5B95C]/45 active:scale-[0.98] transition cursor-pointer flex items-center gap-1.5">
+            <svg aria-hidden="true" class="w-3.5 h-3.5 text-[#F3D37E] shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11m16-11v11M8 14v3m4-3v3m4-3v3"/></svg>
+            <span>Withdrawal Delay</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="openNewTicketModal()" class="w-full py-3.5 rounded-2xl bg-gradient-to-b from-[#F8E7A6] via-[#E7C671] to-[#C99C3E] text-[#261804] font-black text-xs shadow-md flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
+          <span>Open New Support Ticket</span>
+          <span>&rarr;</span>
+        </button>
+      </div>
+
+      <!-- Mobile Tickets Section -->
+      <div class="flex items-center justify-between mb-3 px-0.5">
+        <h3 class="text-sm font-extrabold text-white tracking-tight">Your Support Tickets</h3>
+        <button type="button" onclick="loadUserTickets()" class="text-xs font-bold text-[#F3D37E] hover:text-white cursor-pointer">Refresh</button>
+      </div>
+
+      <div id="mobileTicketsList" class="space-y-3">
+        <div class="bg-[#252529] border border-white/[0.07] rounded-2xl p-6 text-center text-xs text-slate-400">
+          Loading your tickets...
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Decorative Glowing Gold Wave -->
+    <div class="pointer-events-none absolute bottom-0 left-0 right-0 z-0 overflow-hidden leading-none" aria-hidden="true">
+      <svg class="w-full h-24" viewBox="0 0 400 100" preserveAspectRatio="none" fill="none">
+        <defs>
+          <linearGradient id="supWaveFill" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3A2D12" stop-opacity="0.25"/>
+            <stop offset="55%" stop-color="#9A6C19" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="#261D0B" stop-opacity="0.6"/>
+          </linearGradient>
+          <linearGradient id="supWaveStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#C99C3E" stop-opacity="0.35"/>
+            <stop offset="55%" stop-color="#F3D37E" stop-opacity="0.75"/>
+            <stop offset="100%" stop-color="#C99C3E" stop-opacity="0.4"/>
+          </linearGradient>
+        </defs>
+        <path d="M0,84 C120,96 220,66 320,34 C358,22 384,22 400,26 L400,100 L0,100 Z" fill="url(#supWaveFill)"/>
+        <path d="M0,84 C120,96 220,66 320,34 C358,22 384,22 400,26" stroke="url(#supWaveStroke)" stroke-width="1.5"/>
+      </svg>
+    </div>
+  </div>
+
+
+  <!-- ====================================================================== -->
+  <!-- SHARED LIGHT-DISMISS DIALOGS (<dialog closedby="any">)                 -->
+  <!-- ====================================================================== -->
+
+  <!-- 1. Create New Ticket Dialog -->
+  <dialog id="newTicketDialog" closedby="any" aria-labelledby="newTicketDialogTitle" class="pb-sheet-dialog w-full max-w-[440px] mt-auto sm:my-auto mb-0 mx-auto p-0 rounded-t-[28px] sm:rounded-3xl bg-[#222226] text-white border border-[#E5B95C]/30 shadow-2xl max-h-[92dvh] overflow-y-auto">
+    <div class="p-5 sm:p-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))]">
+      <div class="w-10 h-1 rounded-full bg-white/15 mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 id="newTicketDialogTitle" class="text-lg font-extrabold text-[#FFF4CC]">Create Support Ticket</h3>
+          <p class="text-xs text-slate-400">Our support team typically responds within 15 minutes.</p>
+        </div>
+        <form method="dialog">
+          <button type="submit" aria-label="Close" class="w-8 h-8 rounded-full bg-white/[0.08] text-slate-300 flex items-center justify-center cursor-pointer">&times;</button>
+        </form>
+      </div>
+
+      <form onsubmit="handleCreateTicket(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">Issue Category</label>
+          <select id="ticketCategory" required
+                  class="w-full px-4 py-3 bg-[#1B1B1E] border border-white/[0.1] rounded-xl text-xs font-bold text-white focus:outline-none focus:border-[#E5B95C]">
+            <option value="Deposits">Deposit Verification (Pending / Failed)</option>
+            <option value="Withdrawals">Withdrawal Assistance</option>
+            <option value="Password Reset">Password Recovery &amp; Account Verification</option>
+            <option value="Login Problems">Login or Session Problem</option>
+            <option value="Wallet Issues">Balance or Game Payout Issue</option>
+            <option value="Other">Other / General Inquiry</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">Subject / Brief Summary</label>
+          <input type="text" id="ticketSubject" required placeholder="e.g. Deposit UTR 42398102948 not credited"
+                 class="w-full px-4 py-3 bg-[#1B1B1E] border border-white/[0.1] rounded-xl text-xs font-medium text-white placeholder-slate-500 focus:outline-none focus:border-[#E5B95C]">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5 flex items-center justify-between">
+            <span>Reference ID (Optional)</span>
+            <span class="text-[10px] text-slate-400">UTR / Deposit / Withdrawal ID</span>
+          </label>
+          <input type="text" id="ticketRefId" placeholder="e.g. UTR 42398102948 or WTH-12"
+                 class="w-full px-4 py-3 bg-[#1B1B1E] border border-white/[0.1] rounded-xl text-xs font-medium text-white placeholder-slate-500 focus:outline-none focus:border-[#E5B95C]">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1.5">Detailed Description</label>
+          <textarea id="ticketDescription" rows="4" required placeholder="Please provide all relevant details..."
+                    class="w-full px-4 py-3 bg-[#1B1B1E] border border-white/[0.1] rounded-xl text-xs font-medium text-white placeholder-slate-500 focus:outline-none focus:border-[#E5B95C]"></textarea>
+        </div>
+
+        <button type="submit" id="createTicketSubmitBtn"
+                class="w-full py-3.5 rounded-2xl bg-gradient-to-b from-[#F8E7A6] via-[#E7C671] to-[#C99C3E] text-[#261804] font-extrabold text-xs shadow-md transition transform active:scale-[0.98] cursor-pointer mt-2">
+          Submit Ticket &rarr;
+        </button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 2. Ticket Conversation Thread Dialog -->
+  <dialog id="ticketThreadDialog" closedby="any" aria-labelledby="threadTicketSubject" class="pb-sheet-dialog w-full max-w-[440px] mt-auto sm:my-auto mb-0 mx-auto p-0 rounded-t-[28px] sm:rounded-3xl bg-[#222226] text-white border border-[#E5B95C]/30 shadow-2xl max-h-[90dvh] overflow-hidden">
+    <div class="p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] flex flex-col max-h-[88dvh]">
+      <div class="w-10 h-1 rounded-full bg-white/15 mx-auto mb-3 shrink-0"></div>
+
+      <!-- Thread Header -->
+      <div class="flex items-center justify-between pb-3.5 border-b border-white/[0.08] shrink-0">
+        <div class="min-w-0 pr-3">
+          <div class="flex items-center gap-2 mb-1">
+            <span id="threadTicketNumber" class="text-xs font-black text-[#F3D37E] font-mono">#TKT-000000</span>
+            <span id="threadTicketStatus" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/[0.08] text-slate-300">Open</span>
+          </div>
+          <h3 id="threadTicketSubject" class="text-sm font-extrabold text-white truncate">Subject</h3>
+        </div>
+        <form method="dialog">
+          <button type="submit" onclick="activeTicketId = null" aria-label="Close" class="w-8 h-8 rounded-full bg-white/[0.08] text-slate-300 flex items-center justify-center cursor-pointer shrink-0">&times;</button>
+        </form>
+      </div>
+
+      <!-- Messages Scroll Area -->
+      <div id="threadMessagesContainer" class="flex-1 overflow-y-auto py-4 space-y-3 pr-1 min-h-[220px]">
+        <div class="text-center text-xs text-slate-400 py-6">Loading messages...</div>
+      </div>
+
+      <!-- Reply Box -->
+      <form id="threadReplyForm" onsubmit="handleSendReply(event)" class="pt-3 border-t border-white/[0.08] shrink-0 flex gap-2">
+        <input type="text" id="threadReplyInput" required placeholder="Type your message to support..."
+               class="flex-1 px-4 py-3 bg-[#1B1B1E] border border-white/[0.1] rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#E5B95C]">
+        <button type="submit" class="px-5 py-3 rounded-xl bg-gradient-to-b from-[#F8E7A6] via-[#E7C671] to-[#C99C3E] text-[#261804] font-bold text-xs shadow-md active:scale-95 transition cursor-pointer">
+          Send
+        </button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="auth.js"></script>
+  <script>
+    let activeTicketId = null;
+
+    function goBackOrLobby() {
+      if (document.referrer && document.referrer.indexOf(window.location.host) !== -1) {
+        window.history.back();
+      } else {
+        window.location.href = 'index.html';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function openDialogById(id) {
+      const dlg = document.getElementById(id);
+      if (!dlg) return;
+      if (window.PrimebetAuth && typeof window.PrimebetAuth.openModalDialog === 'function') {
+        window.PrimebetAuth.openModalDialog(dlg);
+      } else if (typeof dlg.showModal === 'function') {
+        dlg.showModal();
+      }
+    }
+
+    function openNewTicketModal(presetCategory) {
+      if (presetCategory) {
+        const sel = document.getElementById('ticketCategory');
+        if (sel) sel.value = presetCategory;
+      }
+      openDialogById('newTicketDialog');
+    }
+
+    function closeNewTicketModal() {
+      const dlg = document.getElementById('newTicketDialog');
+      if (dlg && dlg.open) dlg.close();
+    }
+
+    function renderStatusBadge(status) {
+      if (status === 'open') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-500/15 text-blue-400 border border-blue-500/30">Open</span>`;
+      if (status === 'in_progress') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">In Progress</span>`;
+      if (status === 'resolved') return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Resolved</span>`;
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-slate-700 text-slate-400 border border-slate-600">Closed</span>`;
+    }
+
+    async function loadUserTickets() {
+      const tbody = document.getElementById('ticketsTableBody');
+      const mobList = document.getElementById('mobileTicketsList');
+      try {
+        const res = await fetch('/api/support/tickets');
+        if (res.status === 401) {
+          window.location.href = 'auth.html?mode=login&returnUrl=support.html';
+          return;
+        }
+        const data = await res.json();
+        if (data.ok) {
+          const tickets = data.tickets || [];
+          if (tickets.length === 0) {
+            if (tbody) {
+              tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">No support tickets found. Click 'Open New Support Ticket' if you need assistance.</td></tr>`;
+            }
+            if (mobList) {
+              mobList.innerHTML = `
+                <div class="bg-[#252529] border border-white/[0.07] rounded-2xl p-6 text-center">
+                  <div class="text-xs font-bold text-slate-300 mb-1">No Support Tickets Yet</div>
+                  <div class="text-[11px] text-slate-500">Tap "Open New Support Ticket" above whenever you need assistance.</div>
+                </div>
+              `;
+            }
+            return;
+          }
+
+          if (tbody) {
+            tbody.innerHTML = tickets.map(t => `
+              <tr class="hover:bg-slate-800/30 transition cursor-pointer" onclick="openThread(${t.id})">
+                <td class="py-3 px-3 font-mono font-bold text-indigo-400">${escapeHtml(t.ticket_number)}</td>
+                <td class="py-3 px-3 text-slate-300 font-bold">${escapeHtml(t.category)}</td>
+                <td class="py-3 px-3 text-white font-semibold truncate max-w-xs">${escapeHtml(t.subject)}</td>
+                <td class="py-3 px-3">${renderStatusBadge(t.status)}</td>
+                <td class="py-3 px-3 text-slate-400">${new Date(t.updated_at).toLocaleString()}</td>
+                <td class="py-3 px-3 text-right">
+                  <button class="px-3 py-1 rounded-lg bg-[#131B32] hover:bg-slate-700 text-indigo-300 font-bold text-[11px] transition">
+                    View Thread →
+                  </button>
+                </td>
+              </tr>
+            `).join('');
+          }
+
+          if (mobList) {
+            mobList.innerHTML = tickets.map(t => `
+              <button type="button" onclick="openThread(${t.id})" class="w-full text-left bg-[#252529] hover:bg-[#2D2D33] border border-white/[0.08] rounded-2xl p-4 active:scale-[0.99] transition cursor-pointer block">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-xs font-extrabold font-mono text-[#F3D37E]">${escapeHtml(t.ticket_number)}</span>
+                  ${renderStatusBadge(t.status)}
+                </div>
+                <div class="text-[13px] font-bold text-white truncate">${escapeHtml(t.subject)}</div>
+                <div class="flex items-center justify-between mt-2 text-[11px] text-slate-400">
+                  <span>${escapeHtml(t.category)} · ${new Date(t.updated_at).toLocaleDateString()}</span>
+                  <span class="text-[#E6C36C] font-bold">Open Chat &rarr;</span>
+                </div>
+              </button>
+            `).join('');
+          }
+        }
+      } catch (err) {
+        if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-red-400">Failed to load tickets.</td></tr>`;
+        if (mobList) mobList.innerHTML = `<div class="bg-[#151625] border border-red-500/25 rounded-2xl p-5 text-center text-xs text-red-400">Failed to load tickets.</div>`;
+      }
+    }
+
+    async function handleCreateTicket(e) {
+      e.preventDefault();
+      const category = document.getElementById('ticketCategory').value;
+      const subject = document.getElementById('ticketSubject').value.trim();
+      const referenceId = document.getElementById('ticketRefId').value.trim();
+      const description = document.getElementById('ticketDescription').value.trim();
+      const submitBtn = document.getElementById('createTicketSubmitBtn');
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+
+      try {
+        const res = await fetch('/api/support/tickets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ category, subject, referenceId, description })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          closeNewTicketModal();
+          document.getElementById('ticketSubject').value = '';
+          document.getElementById('ticketRefId').value = '';
+          document.getElementById('ticketDescription').value = '';
+          await loadUserTickets();
+          openThread(data.ticket.id);
+        } else {
+          alert(data.error || 'Failed to submit ticket');
+        }
+      } catch (err) {
+        alert('Network error submitting ticket');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = 'Submit Ticket &rarr;';
+      }
+    }
+
+    async function openThread(ticketId) {
+      activeTicketId = ticketId;
+      openDialogById('ticketThreadDialog');
+      const container = document.getElementById('threadMessagesContainer');
+      container.innerHTML = `<div class="text-center text-xs text-slate-400 py-6">Loading conversation...</div>`;
+
+      try {
+        const res = await fetch(`/api/support/tickets/${ticketId}`);
+        const data = await res.json();
+        if (data.ok) {
+          const t = data.ticket;
+          document.getElementById('threadTicketNumber').textContent = t.ticket_number;
+          document.getElementById('threadTicketSubject').textContent = t.subject;
+          document.getElementById('threadTicketStatus').textContent = t.status.replace('_', ' ').toUpperCase();
+
+          const messages = data.messages || [];
+          container.innerHTML = messages.map(m => {
+            const isAdmin = m.sender_role === 'admin';
+            return `
+              <div class="flex flex-col ${isAdmin ? 'items-start' : 'items-end'}">
+                <div class="max-w-[82%] rounded-2xl p-3.5 text-xs ${isAdmin ? 'bg-[#362C15] border border-[#E5B95C]/35 text-white rounded-tl-none' : 'bg-[#1B1B1E] border border-white/[0.08] text-slate-100 rounded-tr-none'}">
+                  <div class="flex items-center gap-2 mb-1 text-[10px] text-slate-400">
+                    <span class="font-extrabold inline-flex items-center gap-1 ${isAdmin ? 'text-[#F3D37E]' : 'text-slate-300'}">${isAdmin ? '<svg aria-hidden="true" class="w-3 h-3 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Support Admin</span>' : 'You'}</span>
+                    <span>•</span>
+                    <span>${new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                  </div>
+                  <div class="leading-relaxed whitespace-pre-wrap">${escapeHtml(m.message)}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          container.scrollTop = container.scrollHeight;
+        }
+      } catch (e) {
+        container.innerHTML = `<div class="text-center text-xs text-red-400 py-6">Failed to load message thread.</div>`;
+      }
+    }
+
+    async function handleSendReply(e) {
+      e.preventDefault();
+      if (!activeTicketId) return;
+      const input = document.getElementById('threadReplyInput');
+      const message = input.value.trim();
+      if (!message) return;
+
+      input.value = '';
+      try {
+        const res = await fetch(`/api/support/tickets/${activeTicketId}/reply`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          openThread(activeTicketId);
+        } else {
+          alert(data.error || 'Failed to send reply');
+        }
+      } catch (err) {
+        alert('Network error sending reply');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      ['newTicketDialog', 'ticketThreadDialog'].forEach(id => {
+        const dlg = document.getElementById(id);
+        if (dlg && window.PrimebetAuth && typeof window.PrimebetAuth.bindLightDismissDialog === 'function') {
+          window.PrimebetAuth.bindLightDismissDialog(dlg);
+        }
+      });
+
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('category')) {
+        openNewTicketModal(urlParams.get('category'));
+      }
+
+      loadUserTickets();
+    });
+  </script>
+</body>
+</html>

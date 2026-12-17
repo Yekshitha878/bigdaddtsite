@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0A0A0D">
+  <title>Big Daddy — Admin</title>
+  <link rel="icon" type="image/png" href="imgs/lotus999-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    *, *::before, *::after {
+      border-radius: 0 !important;
+    }
+    html, body {
+      background-color: #0A0A0D;
+      color: #F4F4F6;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100dvh;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #121216; }
+    ::-webkit-scrollbar-thumb { background: #2D2D35; }
+  </style>
+</head>
+<body class="min-h-[100dvh] bg-[#0A0A0D] text-[#F4F4F6]">
+
+  <!-- Mobile-First Minimal Container -->
+  <div class="w-full max-w-[460px] mx-auto min-h-[100dvh] bg-[#121216] border-x border-white/10 flex flex-col">
+
+    <!-- Minimal Sticky Header -->
+    <header class="sticky top-0 z-40 bg-[#121216] border-b border-white/10 px-3.5 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2 py-0.5 bg-[#E5B95C] text-[#141004] text-[10px] font-extrabold tracking-widest uppercase">ADMIN</span>
+        <span class="text-xs font-bold tracking-wider text-white uppercase truncate">Big Daddy</span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <a href="index.html" class="px-2.5 py-1.5 border border-white/15 bg-[#18181D] hover:bg-[#202026] text-[11px] font-semibold text-zinc-300 transition">
+          Site
+        </a>
+        <div id="adminSessionControls" class="hidden flex items-center gap-1.5">
+          <span id="adminUserName" class="px-2.5 py-1.5 border border-[#E5B95C]/40 bg-[#18181D] text-[11px] font-bold text-[#F8E7A6]">Admin</span>
+          <button type="button" onclick="handleAdminLogout()" class="px-2.5 py-1.5 border border-rose-500/40 bg-[#18181D] hover:bg-rose-500/15 text-[11px] font-bold text-rose-400 cursor-pointer transition">
+            Out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- AUTH REQUIRED GATEWAY -->
+    <div id="adminAuthBarrier" class="hidden flex-1 flex items-center justify-center p-4">
+      <div class="w-full max-w-[380px] bg-[#18181D] border border-white/15 p-6">
+        <div class="mb-5 pb-3 border-b border-white/10">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-[#E5B95C]">Authorization</span>
+          <h1 class="text-lg font-extrabold text-white mt-1">Admin Sign In</h1>
+          <p class="text-[11px] text-zinc-400 mt-1">Enter administrator credentials to continue.</p>
+        </div>
+
+        <form onsubmit="handleBarrierLogin(event)" class="space-y-3.5">
+          <div>
+            <label for="barrierUsername" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Username</label>
+            <input type="text" id="barrierUsername" required autocomplete="username" placeholder="Admin"
+                   class="w-full px-3 py-2.5 bg-[#101014] border border-white/15 text-xs font-semibold text-white placeholder-zinc-600 focus:outline-none focus:border-[#E5B95C] transition">
+          </div>
+          <div>
+            <label for="barrierPassword" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Password</label>
+            <input type="password" id="barrierPassword" required autocomplete="current-password" placeholder="Admin"
+                   class="w-full px-3 py-2.5 bg-[#101014] border border-white/15 text-xs font-semibold text-white placeholder-zinc-600 focus:outline-none focus:border-[#E5B95C] transition">
+          </div>
+          <div id="barrierLoginError" class="hidden p-2.5 border border-rose-500/40 bg-rose-500/10 text-[11px] font-semibold text-rose-400"></div>
+          <button type="submit" id="barrierLoginBtn" class="w-full py-2.5 bg-[#E5B95C] hover:bg-[#F8E7A6] text-[#141004] font-extrabold text-xs uppercase tracking-wider cursor-pointer transition">
+            Sign In
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MAIN ADMIN WORKSPACE (Only Users, Deposits, Withdrawals, UPI & Limits) -->
+    <main id="adminApp" class="hidden flex-1 flex flex-col">
+
+      <!-- 4-Tab Navigation Bar -->
+      <nav aria-label="Admin sections" class="grid grid-cols-4 border-b border-white/10 bg-[#151519] sticky top-[49px] z-30">
+        <button type="button" id="navTabUsers" onclick="switchAdminSection('users')"
+                class="py-3 px-1 text-[11px] font-bold border-b-2 border-[#E5B95C] text-[#F8E7A6] bg-[#1C1C22] cursor-pointer transition text-center">
+          Users
+        </button>
+        <button type="button" id="navTabDeposits" onclick="switchAdminSection('deposits')"
+                class="py-3 px-1 text-[11px] font-semibold border-b-2 border-transparent text-zinc-400 hover:text-white cursor-pointer transition text-center flex items-center justify-center gap-1">
+          <span>Deposits</span>
+          <span id="pendingDepBadge" class="hidden px-1 py-0.2 bg-[#E5B95C] text-[#141004] text-[9px] font-extrabold tabular-nums">0</span>
+        </button>
+        <button type="button" id="navTabWithdrawals" onclick="switchAdminSection('withdrawals')"
+                class="py-3 px-1 text-[11px] font-semibold border-b-2 border-transparent text-zinc-400 hover:text-white cursor-pointer transition text-center flex items-center justify-center gap-1">
+          <span>Withdraw</span>
+          <span id="pendingWithBadge" class="hidden px-1 py-0.2 bg-[#E5B95C] text-[#141004] text-[9px] font-extrabold tabular-nums">0</span>
+        </button>
+        <button type="button" id="navTabSettings" onclick="switchAdminSection('settings')"
+                class="py-3 px-1 text-[11px] font-semibold border-b-2 border-transparent text-zinc-400 hover:text-white cursor-pointer transition text-center">
+          UPI &amp; Limits
+        </button>
+      </nav>
+
+      <!-- Feedback Banner -->
+      <div id="adminAlert" class="hidden mx-3 mt-3 p-3 text-xs font-medium border"></div>
+
+      <!-- SECTION 1: USER MANAGEMENT -->
+      <section id="secUsers" class="p-3.5 space-y-3">
+        <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+          <div>
+            <h2 class="text-sm font-bold text-white">User Management</h2>
+            <p class="text-[11px] text-zinc-500">Balances, status &amp; password resets</p>
+          </div>
+          <button type="button" onclick="loadUsersList()" class="px-2.5 py-1.5 border border-white/15 bg-[#18181D] hover:bg-[#222229] text-[11px] font-semibold text-zinc-300 cursor-pointer">
+            Refresh
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2">
+          <input type="text" id="userSearchInput" oninput="debounceUserSearch()" placeholder="Search name, email, or phone..."
+                 class="w-full px-3 py-2 bg-[#18181D] border border-white/15 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#E5B95C]">
+          <div class="flex items-center justify-between gap-2">
+            <select id="userStatusFilter" onchange="loadUsersList()"
+                    class="flex-1 px-3 py-2 bg-[#18181D] border border-white/15 text-xs font-semibold text-white focus:outline-none focus:border-[#E5B95C]">
+              <option value="all">All Statuses</option>
+              <option value="active">Active Only</option>
+              <option value="suspended">Suspended Only</option>
+            </select>
+            <span id="usersCountLabel" class="px-3 py-2 bg-[#18181D] border border-white/10 text-[11px] font-mono text-zinc-400 tabular-nums">0 users</span>
+          </div>
+        </div>
+
+        <div id="usersList" class="space-y-2.5 pb-6">
+          <div class="p-6 border border-white/10 bg-[#18181D] text-center text-xs text-zinc-500">Loading users...</div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: DEPOSIT APPROVALS -->
+      <section id="secDeposits" class="hidden p-3.5 space-y-3">
+        <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+          <div>
+            <h2 class="text-sm font-bold text-white">Deposit Approvals</h2>
+            <p class="text-[11px] text-zinc-500">Verify UTR before crediting balance</p>
+          </div>
+          <button type="button" onclick="loadAdminDeposits()" class="px-2.5 py-1.5 border border-white/15 bg-[#18181D] hover:bg-[#222229] text-[11px] font-semibold text-zinc-300 cursor-pointer">
+            Refresh
+          </button>
+        </div>
+
+        <select id="adminDepFilter" onchange="loadAdminDeposits()"
+                class="w-full px-3 py-2 bg-[#18181D] border border-white/15 text-xs font-semibold text-white focus:outline-none focus:border-[#E5B95C]">
+          <option value="pending">Pending Verification Only</option>
+          <option value="all">All Submissions</option>
+          <option value="approved">Approved Only</option>
+          <option value="rejected">Rejected Only</option>
+        </select>
+
+        <div id="adminDepositsList" class="space-y-2.5 pb-6">
+          <div class="p-6 border border-white/10 bg-[#18181D] text-center text-xs text-zinc-500">Loading deposits...</div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: WITHDRAWAL APPROVALS -->
+      <section id="secWithdrawals" class="hidden p-3.5 space-y-3">
+        <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+          <div>
+            <h2 class="text-sm font-bold text-white">Withdrawal Approvals</h2>
+            <p class="text-[11px] text-zinc-500">Verify UPI payout before approving</p>
+          </div>
+          <button type="button" onclick="loadAdminWithdrawals()" class="px-2.5 py-1.5 border border-white/15 bg-[#18181D] hover:bg-[#222229] text-[11px] font-semibold text-zinc-300 cursor-pointer">
+            Refresh
+          </button>
+        </div>
+
+        <select id="adminWithFilter" onchange="loadAdminWithdrawals()"
+                class="w-full px-3 py-2 bg-[#18181D] border border-white/15 text-xs font-semibold text-white focus:outline-none focus:border-[#E5B95C]">
+          <option value="pending">Pending Payout Only</option>
+          <option value="all">All Requests</option>
+          <option value="approved">Approved Only</option>
+          <option value="rejected">Rejected Only</option>
+        </select>
+
+        <div id="adminWithdrawalsList" class="space-y-2.5 pb-6">
+          <div class="p-6 border border-white/10 bg-[#18181D] text-center text-xs text-zinc-500">Loading withdrawals...</div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: UPI & LIMITS SETTINGS -->
+      <section id="secSettings" class="hidden p-3.5 space-y-3">
+        <div class="border-b border-white/10 pb-2.5">
+          <h2 class="text-sm font-bold text-white">UPI &amp; Limit Settings</h2>
+          <p class="text-[11px] text-zinc-500">Official deposit UPI details and min/max limits</p>
+        </div>
+
+        <form onsubmit="handleSaveSettings(event)" class="bg-[#18181D] border border-white/10 p-4 space-y-3.5">
+          <div>
+            <label for="settingUpiId" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Official Receiver UPI ID</label>
+            <input type="text" id="settingUpiId" required placeholder="bigdaddy@okaxis"
+                   class="w-full px-3 py-2.5 bg-[#101014] border border-white/15 text-xs font-mono font-bold text-white focus:outline-none focus:border-[#E5B95C]">
+          </div>
+
+          <div>
+            <label for="settingUpiName" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Merchant / Payee Name</label>
+            <input type="text" id="settingUpiName" required placeholder="Big Daddy Official"
+                   class="w-full px-3 py-2.5 bg-[#101014] border border-white/15 text-xs font-semibold text-white focus:outline-none focus:border-[#E5B95C]">
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="settingMinDeposit" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Min Deposit (INR)</label>
+              <input type="number" id="settingMinDeposit" required min="10"
+                     class="w-full px-3 py-2.5 bg-[#101014] border border-white/15 text-xs font-mono font-bold text-white focus:outline-none focus:border-[#E5B95C]">
+            </div>
+            <div>
+              <label for="settingMaxDeposit" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Max Deposit (INR)</label>
+              <input type="number" id="settingMaxDeposit" required min="100"
+                     class="w-full px-3 py-2.5 bg-[#101014] border border-white/15 text-xs font-mono font-bold text-white focus:outline-none focus:border-[#E5B95C]">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="settingMinWithdrawal" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Min Withdraw (INR)</label>
+              <input type="number" id="settingMinWithdrawal" required min="10"
+                     class="w-full px-3 py-2.5 bg-[#101014] border border-white/15 text-xs font-mono font-bold text-white focus:outline-none focus:border-[#E5B95C]">
+            </div>
+            <div>
+              <label for="settingMaxWithdrawal" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Max Withdraw (INR)</label>
+              <input type="number" id="settingMaxWithdrawal" required min="100"
+                     class="w-full px-3 py-2.5 bg-[#101014] border border-white/15 text-xs font-mono font-bold text-white focus:outline-none focus:border-[#E5B95C]">
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 bg-[#E5B95C] hover:bg-[#F8E7A6] text-[#141004] font-extrabold text-xs uppercase tracking-wider cursor-pointer transition">
+            Save Settings
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: BALANCE ADJUSTMENT -->
+  <div id="balanceModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/80">
+    <div class="w-full max-w-[420px] bg-[#16161B] border border-white/20 p-5 text-white relative">
+      <div class="flex items-start justify-between gap-2 pb-3 border-b border-white/10 mb-3.5">
+        <div>
+          <h3 class="text-sm font-bold text-white">Adjust Wallet Balance</h3>
+          <p id="balanceModalUserSub" class="text-[11px] text-zinc-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeBalanceModal()" aria-label="Close" class="px-2 py-0.5 border border-white/15 text-xs text-zinc-400 hover:text-white cursor-pointer">&times;</button>
+      </div>
+
+      <form onsubmit="handleBalanceAdjustSubmit(event)" class="space-y-3">
+        <input type="hidden" id="balanceModalUserId">
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 p-2.5 bg-[#101014] border border-white/15 cursor-pointer">
+            <input type="radio" name="adjustAction" value="add" checked class="accent-emerald-400">
+            <span class="text-xs font-bold text-emerald-400">+ Add Funds</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 bg-[#101014] border border-white/15 cursor-pointer">
+            <input type="radio" name="adjustAction" value="deduct" class="accent-rose-400">
+            <span class="text-xs font-bold text-rose-400">- Deduct Funds</span>
+          </label>
+        </div>
+
+        <div>
+          <label for="adjustAmountInput" class="block text-[11px] font-bold uppercase text-zinc-400 mb-1">Amount (INR)</label>
+          <input type="number" id="adjustAmountInput" required min="1" step="0.01" placeholder="1000"
+                 class="w-full px-3 py-2.5 bg-[#101014] border border-white/15 text-xs font-mono font-bold text-white focus:outline-none focus:border-[#E5B95C]">
+        </div>
+
+        <div>
+          <label for="adjustReasonInput" class="block text-[11px] font-bold uppercase text-zinc-400 mb-1">Reason (Required)</label>
+          <textarea id="adjustReasonInput" rows="2" required placeholder="Manual credit / adjustment reason"
+                    class="w-full px-3 py-2 bg-[#101014] border border-white/15 text-xs text-white focus:outline-none focus:border-[#E5B95C]"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 bg-[#E5B95C] hover:bg-[#F8E7A6] text-[#141004] font-extrabold text-xs uppercase tracking-wider cursor-pointer">
+          Confirm Adjustment
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PASSWORD RESET -->
+  <div id="resetPwModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/80">
+    <div class="w-full max-w-[420px] bg-[#16161B] border border-white/20 p-5 text-white relative">
+      <div class="flex items-start justify-between gap-2 pb-3 border-b border-white/10 mb-3.5">
+        <div>
+          <h3 class="text-sm font-bold text-white">Reset User Password</h3>
+          <p id="resetPwModalSub" class="text-[11px] text-zinc-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeResetPwModal()" aria-label="Close" class="px-2 py-0.5 border border-white/15 text-xs text-zinc-400 hover:text-white cursor-pointer">&times;</button>
+      </div>
+
+      <form onsubmit="handleResetPwSubmit(event)" class="space-y-3">
+        <input type="hidden" id="resetPwUserId">
+        <div>
+          <label for="resetPwInput" class="block text-[11px] font-bold uppercase text-zinc-400 mb-1">New Password (min 6 chars)</label>
+          <input type="text" id="resetPwInput" required minlength="6" placeholder="Enter new password"
+                 class="w-full px-3 py-2.5 bg-[#101014] border border-white/15 text-xs font-mono font-bold text-white focus:outline-none focus:border-[#E5B95C]">
+        </div>
+        <button type="submit" class="w-full py-2.5 bg-[#E5B95C] hover:bg-[#F8E7A6] text-[#141004] font-extrabold text-xs uppercase tracking-wider cursor-pointer">
+          Update Password
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DEPOSIT REVIEW -->
+  <div id="depositReviewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/80">
+    <div class="w-full max-w-[420px] bg-[#16161B] border border-white/20 p-5 text-white relative">
+      <div class="flex items-start justify-between gap-2 pb-3 border-b border-white/10 mb-3.5">
+        <h3 class="text-sm font-bold text-white">Review Deposit</h3>
+        <button type="button" onclick="closeDepositReviewModal()" aria-label="Close" class="px-2 py-0.5 border border-white/15 text-xs text-zinc-400 hover:text-white cursor-pointer">&times;</button>
+      </div>
+
+      <div id="depositReviewSummary" class="text-xs text-zinc-300 mb-3.5 p-3 bg-[#101014] border border-white/10 space-y-1"></div>
+
+      <div class="space-y-3">
+        <input type="hidden" id="depReviewId">
+        <div>
+          <label for="depReviewRemarks" class="block text-[11px] font-bold uppercase text-zinc-400 mb-1">Remarks (Mandatory to reject)</label>
+          <textarea id="depReviewRemarks" rows="2" placeholder="UTR verified / Invalid UTR reference"
+                    class="w-full px-3 py-2 bg-[#101014] border border-white/15 text-xs text-white focus:outline-none focus:border-[#E5B95C]"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="submitDepositDecision('approved')" class="py-2.5 bg-emerald-500 hover:bg-emerald-400 text-[#04140B] font-extrabold text-xs uppercase cursor-pointer">
+            Approve
+          </button>
+          <button type="button" onclick="submitDepositDecision('rejected')" class="py-2.5 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-400 font-bold text-xs uppercase cursor-pointer">
+            Reject
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: WITHDRAWAL REVIEW -->
+  <div id="withdrawalReviewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/80">
+    <div class="w-full max-w-[420px] bg-[#16161B] border border-white/20 p-5 text-white relative">
+      <div class="flex items-start justify-between gap-2 pb-3 border-b border-white/10 mb-3.5">
+        <h3 class="text-sm font-bold text-white">Review Withdrawal</h3>
+        <button type="button" onclick="closeWithdrawalReviewModal()" aria-label="Close" class="px-2 py-0.5 border border-white/15 text-xs text-zinc-400 hover:text-white cursor-pointer">&times;</button>
+      </div>
+
+      <div id="withdrawalReviewSummary" class="text-xs text-zinc-300 mb-3.5 p-3 bg-[#101014] border border-white/10 space-y-1"></div>
+
+      <div class="space-y-3">
+        <input type="hidden" id="withReviewId">
+        <div>
+          <label for="withReviewRemarks" class="block text-[11px] font-bold uppercase text-zinc-400 mb-1">Remarks (Mandatory to reject)</label>
+          <textarea id="withReviewRemarks" rows="2" placeholder="Paid Ref / Reason for rejection"
+                    class="w-full px-3 py-2 bg-[#101014] border border-white/15 text-xs text-white focus:outline-none focus:border-[#E5B95C]"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="submitWithdrawalDecision('approved')" class="py-2.5 bg-emerald-500 hover:bg-emerald-400 text-[#04140B] font-extrabold text-xs uppercase cursor-pointer">
+            Mark Paid
+          </button>
+          <button type="button" onclick="submitWithdrawalDecision('rejected')" class="py-2.5 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-400 font-bold text-xs uppercase cursor-pointer">
+            Reject &amp; Refund
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let searchDebounceTimer = null;
+    let cachedUsers = [];
+    let cachedDeposits = [];
+    let cachedWithdrawals = [];
+
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function authHeaders(extra = {}) {
+      const token = localStorage.getItem('primebet_token');
+      const headers = { ...extra };
+      if (token && !headers.Authorization) headers.Authorization = 'Bearer ' + token;
+      return headers;
+    }
+
+    function showAlert(msg, isError = true) {
+      const box = document.getElementById('adminAlert');
+      box.className = isError
+        ? 'mx-3 mt-3 p-3 text-xs font-medium border bg-rose-500/10 text-rose-300 border-rose-500/40'
+        : 'mx-3 mt-3 p-3 text-xs font-medium border bg-emerald-500/10 text-emerald-300 border-emerald-500/40';
+      box.textContent = (isError ? 'Error: ' : 'Success: ') + msg;
+      box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function hideAlert() {
+      document.getElementById('adminAlert')?.classList.add('hidden');
+    }
+
+    function switchAdminSection(sec) {
+      hideAlert();
+      const map = {
+        users: ['navTabUsers', 'secUsers'],
+        deposits: ['navTabDeposits', 'secDeposits'],
+        withdrawals: ['navTabWithdrawals', 'secWithdrawals'],
+        settings: ['navTabSettings', 'secSettings']
+      };
+      Object.entries(map).forEach(([key, [tabId, secId]]) => {
+        const btn = document.getElementById(tabId);
+        const panel = document.getElementById(secId);
+        const active = key === sec;
+        if (btn) {
+          btn.className = active
+            ? 'py-3 px-1 text-[11px] font-bold border-b-2 border-[#E5B95C] text-[#F8E7A6] bg-[#1C1C22] cursor-pointer transition text-center flex items-center justify-center gap-1'
+            : 'py-3 px-1 text-[11px] font-semibold border-b-2 border-transparent text-zinc-400 hover:text-white cursor-pointer transition text-center flex items-center justify-center gap-1';
+        }
+        if (panel) panel.classList.toggle('hidden', !active);
+      });
+
+      if (sec === 'users') loadUsersList();
+      if (sec === 'deposits') loadAdminDeposits();
+      if (sec === 'withdrawals') loadAdminWithdrawals();
+      if (sec === 'settings') loadSettings();
+    }
+
+    async function checkAdminAuth() {
+      const barrier = document.getElementById('adminAuthBarrier');
+      const app = document.getElementById('adminApp');
+      const sess = document.getElementById('adminSessionControls');
+      try {
+        const res = await fetch('/api/auth/me', { headers: authHeaders(), cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.ok && data.authenticated && data.user && data.user.role === 'admin') {
+          document.getElementById('adminUserName').textContent = data.user.name || 'Admin';
+          barrier.classList.add('hidden');
+          app.classList.remove('hidden');
+          sess.classList.remove('hidden');
+          loadUsersList();
+          refreshPendingBadges();
+          return true;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      barrier.classList.remove('hidden');
+      app.classList.add('hidden');
+      sess.classList.add('hidden');
+      return false;
+    }
+
+    async function handleBarrierLogin(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('barrierUsername').value.trim();
+      const password = document.getElementById('barrierPassword').value;
+      const errBox = document.getElementById('barrierLoginError');
+      const btn = document.getElementById('barrierLoginBtn');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password })
+        });
+        const data = await res.json();
+        if (data.ok && data.user && data.user.role === 'admin') {
+          if (data.token) localStorage.setItem('primebet_token', data.token);
+          if (data.user) localStorage.setItem('primebet_user', JSON.stringify(data.user));
+          await checkAdminAuth();
+        } else {
+          errBox.textContent = (data && data.error) ? data.error : 'Invalid administrator credentials.';
+          errBox.classList.remove('hidden');
+        }
+      } catch (err) {
+        errBox.textContent = 'Network error during sign in.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleAdminLogout() {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST', headers: authHeaders() });
+      } catch (_) {}
+      localStorage.removeItem('primebet_token');
+      localStorage.removeItem('primebet_user');
+      checkAdminAuth();
+    }
+
+    async function refreshPendingBadges() {
+      try {
+        const [depRes, withRes] = await Promise.all([
+          fetch('/api/admin/deposits?status=pending', { headers: authHeaders(), cache: 'no-store' }),
+          fetch('/api/admin/withdrawals?status=pending', { headers: authHeaders(), cache: 'no-store' })
+        ]);
+        const depData = await depRes.json();
+        const withData = await withRes.json();
+
+        const depCount = Array.isArray(depData?.deposits) ? depData.deposits.length : 0;
+        const withCount = Array.isArray(withData?.withdrawals) ? withData.withdrawals.length : 0;
+
+        const depBadge = document.getElementById('pendingDepBadge');
+        depBadge.textContent = depCount;
+        depBadge.classList.toggle('hidden', depCount <= 0);
+
+        const withBadge = document.getElementById('pendingWithBadge');
+        withBadge.textContent = withCount;
+        withBadge.classList.toggle('hidden', withCount <= 0);
+      } catch (_) {}
+    }
+
+    function debounceUserSearch() {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(loadUsersList, 250);
+    }
+
+    async function loadUsersList() {
+      const search = document.getElementById('userSearchInput').value.trim();
+      const status = document.getElementById('userStatusFilter').value;
+      const host = document.getElementById('usersList');
+      const countLabel = document.getElementById('usersCountLabel');
+
+      try {
+        const res = await fetch(`/api/admin/users?search=${encodeURIComponent(search)}&status=${encodeURIComponent(status)}`, {
+          headers: authHeaders(),
+          cache: 'no-store'
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          host.innerHTML = `<div class="p-6 border border-rose-500/30 bg-[#18181D] text-center text-xs text-rose-400">Failed to load users.</div>`;
+          return;
+        }
+        cachedUsers = data.users || [];
+        countLabel.textContent = `${cachedUsers.length} user${cachedUsers.length === 1 ? '' : 's'}`;
+
+        if (cachedUsers.length === 0) {
+          host.innerHTML = `<div class="p-6 border border-white/10 bg-[#18181D] text-center text-xs text-zinc-500">No users match filters.</div>`;
+          return;
+        }
+
+        host.innerHTML = cachedUsers.map((u, idx) => {
+          const isSuspended = u.status === 'suspended';
+          const statusTag = isSuspended
+            ? `<span class="px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase bg-rose-500/15 text-rose-400 border border-rose-500/30">Suspended</span>`
+            : `<span class="px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Active</span>`;
+
+          return `
+            <article class="bg-[#18181D] border border-white/10 p-3 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-mono text-zinc-500">#${u.id}</span>
+                    <span class="text-xs font-bold text-white truncate">${esc(u.name)}</span>
+                  </div>
+                  <div class="text-[11px] text-zinc-400 truncate mt-0.5">${esc(u.email)}</div>
+                  <div class="text-[10.5px] font-mono text-zinc-500">${esc(u.phone)}</div>
+                </div>
+                <div class="text-right shrink-0 space-y-1">
+                  ${statusTag}
+                  <div class="text-sm font-mono font-bold text-[#F8E7A6] tabular-nums">₹${Number(u.balance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-white/10">
+                <button type="button" onclick="openBalanceModalByIndex(${idx})" class="py-2 bg-[#101014] hover:bg-white/5 border border-white/15 text-[11px] font-bold text-[#F8E7A6] cursor-pointer">
+                  ± Balance
+                </button>
+                <button type="button" onclick="toggleUserStatus(${u.id}, '${isSuspended ? 'active' : 'suspended'}')" class="py-2 bg-[#101014] border ${isSuspended ? 'border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10' : 'border-rose-500/40 text-rose-400 hover:bg-rose-500/10'} text-[11px] font-bold cursor-pointer">
+                  ${isSuspended ? 'Activate' : 'Suspend'}
+                </button>
+                <button type="button" onclick="openResetPwModalByIndex(${idx})" class="py-2 bg-[#101014] hover:bg-white/5 border border-white/15 text-[11px] font-bold text-zinc-200 cursor-pointer">
+                  Reset Pw
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      } catch (err) {
+        host.innerHTML = `<div class="p-6 border border-rose-500/30 bg-[#18181D] text-center text-xs text-rose-400">Error loading users.</div>`;
+      }
+    }
+
+    async function toggleUserStatus(userId, newStatus) {
+      if (!confirm(`Set user #${userId} status to ${newStatus.toUpperCase()}?`)) return;
+      try {
+        const res = await fetch(`/api/admin/users/${userId}/status`, {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ status: newStatus })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showAlert(`User #${userId} updated to ${newStatus}.`, false);
+          loadUsersList();
+        } else {
+          showAlert(data.error || 'Failed to update status');
+        }
+      } catch (_) {
+        showAlert('Network error');
+      }
+    }
+
+    function openBalanceModalByIndex(idx) {
+      const u = cachedUsers[idx];
+      if (!u) return;
+      document.getElementById('balanceModalUserId').value = u.id;
+      document.getElementById('balanceModalUserSub').textContent = `${u.name} (Current: ₹${Number(u.balance || 0).toLocaleString('en-IN')})`;
+      document.getElementById('adjustAmountInput').value = '';
+      document.getElementById('adjustReasonInput').value = '';
+      document.getElementById('balanceModal').classList.remove('hidden');
+    }
+
+    function closeBalanceModal() {
+      document.getElementById('balanceModal').classList.add('hidden');
+    }
+
+    async function handleBalanceAdjustSubmit(e) {
+      e.preventDefault();
+      const userId = document.getElementById('balanceModalUserId').value;
+      const amount = Number(document.getElementById('adjustAmountInput').value);
+      const action = document.querySelector('input[name="adjustAction"]:checked').value;
+      const reason = document.getElementById('adjustReasonInput').value.trim();
+
+      try {
+        const res = await fetch(`/api/admin/users/${userId}/balance`, {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ amount, action, reason })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          closeBalanceModal();
+          showAlert(`Balance updated: ₹${Number(data.oldBalance).toLocaleString('en-IN')} -> ₹${Number(data.newBalance).toLocaleString('en-IN')}`, false);
+          loadUsersList();
+        } else {
+          showAlert(data.error || 'Balance adjustment failed');
+        }
+      } catch (_) {
+        showAlert('Network error');
+      }
+    }
+
+    function openResetPwModalByIndex(idx) {
+      const u = cachedUsers[idx];
+      if (!u) return;
+      document.getElementById('resetPwUserId').value = u.id;
+      document.getElementById('resetPwModalSub').textContent = `Set new password for ${u.name}`;
+      document.getElementById('resetPwInput').value = '';
+      document.getElementById('resetPwModal').classList.remove('hidden');
+    }
+
+    function closeResetPwModal() {
+      document.getElementById('resetPwModal').classList.add('hidden');
+    }
+
+    async function handleResetPwSubmit(e) {
+      e.preventDefault();
+      const userId = document.getElementById('resetPwUserId').value;
+      const newPassword = document.getElementById('resetPwInput').value;
+
+      try {
+        const res = await fetch(`/api/admin/users/${userId}/reset-password`, {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ newPassword })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          closeResetPwModal();
+          showAlert(`Password reset for user #${userId}.`, false);
+        } else {
+          showAlert(data.error || 'Password reset failed');
+        }
+      } catch (_) {
+        showAlert('Network error');
+      }
+    }
+
+    async function loadAdminDeposits() {
+      const status = document.getElementById('adminDepFilter').value;
+      const host = document.getElementById('adminDepositsList');
+      try {
+        const res = await fetch(`/api/admin/deposits?status=${encodeURIComponent(status)}`, {
+          headers: authHeaders(),
+          cache: 'no-store'
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          host.innerHTML = `<div class="p-6 border border-rose-500/30 bg-[#18181D] text-center text-xs text-rose-400">Failed to load deposits.</div>`;
+          return;
+        }
+        cachedDeposits = data.deposits || [];
+        if (cachedDeposits.length === 0) {
+          host.innerHTML = `<div class="p-6 border border-white/10 bg-[#18181D] text-center text-xs text-zinc-500">No deposits in this filter.</div>`;
+          return;
+        }
+
+        host.innerHTML = cachedDeposits.map((d, idx) => {
+          const badge = d.status === 'approved'
+            ? `<span class="px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Approved</span>`
+            : d.status === 'rejected'
+              ? `<span class="px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase bg-rose-500/15 text-rose-400 border border-rose-500/30">Rejected</span>`
+              : `<span class="px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase bg-[#E5B95C]/15 text-[#F8E7A6] border border-[#E5B95C]/30">Pending</span>`;
+
+          return `
+            <article class="bg-[#18181D] border border-white/10 p-3 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-mono text-zinc-500">#DEP-${d.id}</span>
+                    <span class="text-xs font-bold text-white truncate">${esc(d.user_name)}</span>
+                  </div>
+                  <div class="text-[10.5px] font-mono text-zinc-500">${esc(d.user_phone)}</div>
+                </div>
+                <div class="text-right shrink-0 space-y-1">
+                  ${badge}
+                  <div class="text-sm font-mono font-bold text-emerald-400 tabular-nums">₹${Number(d.amount || 0).toLocaleString('en-IN')}</div>
+                </div>
+              </div>
+
+              <div class="p-2 bg-[#101014] border border-white/10 flex items-center justify-between gap-2">
+                <div class="text-[11px] font-mono text-zinc-200 truncate">UTR: ${esc(d.utr)}</div>
+                <button type="button" onclick="copyText('${esc(d.utr)}', this)" class="px-2 py-0.5 border border-white/15 text-[10px] font-bold text-zinc-300 hover:text-white cursor-pointer shrink-0">Copy</button>
+              </div>
+
+              <div class="flex items-center justify-between text-[10.5px] text-zinc-500">
+                <span>${new Date(d.created_at).toLocaleString()}</span>
+                <span class="truncate max-w-[160px]">${esc(d.admin_remarks || d.admin_name || '')}</span>
+              </div>
+
+              ${d.status === 'pending' ? `
+                <button type="button" onclick="openDepositReviewByIndex(${idx})" class="w-full py-2 bg-[#E5B95C] hover:bg-[#F8E7A6] text-[#141004] font-extrabold text-[11px] uppercase tracking-wider cursor-pointer">
+                  Review Deposit
+                </button>
+              ` : ''}
+            </article>
+          `;
+        }).join('');
+      } catch (_) {
+        host.innerHTML = `<div class="p-6 border border-rose-500/30 bg-[#18181D] text-center text-xs text-rose-400">Error loading deposits.</div>`;
+      }
+    }
+
+    function openDepositReviewByIndex(idx) {
+      const d = cachedDeposits[idx];
+      if (!d) return;
+      document.getElementById('depReviewId').value = d.id;
+      document.getElementById('depositReviewSummary').innerHTML = `
+        <div><strong>Player:</strong> ${esc(d.user_name)}</div>
+        <div><strong>Amount:</strong> ₹${Number(d.amount || 0).toLocaleString('en-IN')}</div>
+        <div><strong>UTR:</strong> <span class="font-mono text-[#F8E7A6]">${esc(d.utr)}</span></div>
+      `;
+      document.getElementById('depReviewRemarks').value = '';
+      document.getElementById('depositReviewModal').classList.remove('hidden');
+    }
+
+    function closeDepositReviewModal() {
+      document.getElementById('depositReviewModal').classList.add('hidden');
+    }
+
+    async function submitDepositDecision(action) {
+      const id = document.getElementById('depReviewId').value;
+      const remarks = document.getElementById('depReviewRemarks').value.trim();
+
+      if (action === 'rejected' && !remarks) {
+        alert('Please enter a rejection reason.');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/admin/deposits/${id}/review`, {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ action, remarks })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          closeDepositReviewModal();
+          showAlert(`Deposit #${id} ${action.toUpperCase()}.`, false);
+          loadAdminDeposits();
+          refreshPendingBadges();
+        } else {
+          showAlert(data.error || 'Failed to review deposit');
+        }
+      } catch (_) {
+        showAlert('Network error');
+      }
+    }
+
+    async function loadAdminWithdrawals() {
+      const status = document.getElementById('adminWithFilter').value;
+      const host = document.getElementById('adminWithdrawalsList');
+      try {
+        const res = await fetch(`/api/admin/withdrawals?status=${encodeURIComponent(status)}`, {
+          headers: authHeaders(),
+          cache: 'no-store'
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          host.innerHTML = `<div class="p-6 border border-rose-500/30 bg-[#18181D] text-center text-xs text-rose-400">Failed to load withdrawals.</div>`;
+          return;
+        }
+        cachedWithdrawals = data.withdrawals || [];
+        if (cachedWithdrawals.length === 0) {
+          host.innerHTML = `<div class="p-6 border border-white/10 bg-[#18181D] text-center text-xs text-zinc-500">No withdrawals in this filter.</div>`;
+          return;
+        }
+
+        host.innerHTML = cachedWithdrawals.map((w, idx) => {
+          const badge = w.status === 'approved'
+            ? `<span class="px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Approved</span>`
+            : w.status === 'rejected'
+              ? `<span class="px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase bg-rose-500/15 text-rose-400 border border-rose-500/30">Rejected</span>`
+              : `<span class="px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase bg-[#E5B95C]/15 text-[#F8E7A6] border border-[#E5B95C]/30">Pending</span>`;
+
+          return `
+            <article class="bg-[#18181D] border border-white/10 p-3 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-mono text-zinc-500">#WTH-${w.id}</span>
+                    <span class="text-xs font-bold text-white truncate">${esc(w.user_name)}</span>
+                  </div>
+                  <div class="text-[10.5px] font-mono text-zinc-500">${esc(w.user_phone)}</div>
+                </div>
+                <div class="text-right shrink-0 space-y-1">
+                  ${badge}
+                  <div class="text-sm font-mono font-bold text-rose-400 tabular-nums">₹${Number(w.amount || 0).toLocaleString('en-IN')}</div>
+                </div>
+              </div>
+
+              <div class="p-2 bg-[#101014] border border-white/10 flex items-center justify-between gap-2">
+                <div class="text-[11px] font-mono text-zinc-200 truncate">UPI: ${esc(w.upi_id)}</div>
+                <button type="button" onclick="copyText('${esc(w.upi_id)}', this)" class="px-2 py-0.5 border border-white/15 text-[10px] font-bold text-zinc-300 hover:text-white cursor-pointer shrink-0">Copy</button>
+              </div>
+
+              <div class="flex items-center justify-between text-[10.5px] text-zinc-500">
+                <span>${new Date(w.created_at).toLocaleString()}</span>
+                <span class="truncate max-w-[160px]">${esc(w.admin_remarks || w.admin_name || '')}</span>
+              </div>
+
+              ${w.status === 'pending' ? `
+                <button type="button" onclick="openWithdrawalReviewByIndex(${idx})" class="w-full py-2 bg-[#E5B95C] hover:bg-[#F8E7A6] text-[#141004] font-extrabold text-[11px] uppercase tracking-wider cursor-pointer">
+                  Review Withdrawal
+                </button>
+              ` : ''}
+            </article>
+          `;
+        }).join('');
+      } catch (_) {
+        host.innerHTML = `<div class="p-6 border border-rose-500/30 bg-[#18181D] text-center text-xs text-rose-400">Error loading withdrawals.</div>`;
+      }
+    }
+
+    function openWithdrawalReviewByIndex(idx) {
+      const w = cachedWithdrawals[idx];
+      if (!w) return;
+      document.getElementById('withReviewId').value = w.id;
+      document.getElementById('withdrawalReviewSummary').innerHTML = `
+        <div><strong>Player:</strong> ${esc(w.user_name)}</div>
+        <div><strong>Payout:</strong> ₹${Number(w.amount || 0).toLocaleString('en-IN')}</div>
+        <div><strong>UPI ID:</strong> <span class="font-mono text-[#F8E7A6]">${esc(w.upi_id)}</span></div>
+      `;
+      document.getElementById('withReviewRemarks').value = '';
+      document.getElementById('withdrawalReviewModal').classList.remove('hidden');
+    }
+
+    function closeWithdrawalReviewModal() {
+      document.getElementById('withdrawalReviewModal').classList.add('hidden');
+    }
+
+    async function submitWithdrawalDecision(action) {
+      const id = document.getElementById('withReviewId').value;
+      const remarks = document.getElementById('withReviewRemarks').value.trim();
+
+      if (action === 'rejected' && !remarks) {
+        alert('Please enter a rejection reason (funds will be refunded).');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/admin/withdrawals/${id}/review`, {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ action, remarks })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          closeWithdrawalReviewModal();
+          showAlert(`Withdrawal #${id} ${action.toUpperCase()}.`, false);
+          loadAdminWithdrawals();
+          refreshPendingBadges();
+        } else {
+          showAlert(data.error || 'Failed to review withdrawal');
+        }
+      } catch (_) {
+        showAlert('Network error');
+      }
+    }
+
+    async function loadSettings() {
+      try {
+        const res = await fetch('/api/admin/settings', { headers: authHeaders(), cache: 'no-store' });
+        const data = await res.json();
+        if (data.ok && data.settings) {
+          const s = data.settings;
+          document.getElementById('settingUpiId').value = s.upi_id || 'primebet99@okaxis';
+          document.getElementById('settingUpiName').value = s.upi_name || 'PRIMEBET99 Official';
+          document.getElementById('settingMinDeposit').value = s.min_deposit || 100;
+          document.getElementById('settingMaxDeposit').value = s.max_deposit || 100000;
+          document.getElementById('settingMinWithdrawal').value = s.min_withdrawal || 200;
+          document.getElementById('settingMaxWithdrawal').value = s.max_withdrawal || 50000;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function handleSaveSettings(e) {
+      e.preventDefault();
+      const settings = {
+        upi_id: document.getElementById('settingUpiId').value.trim(),
+        upi_name: document.getElementById('settingUpiName').value.trim(),
+        min_deposit: document.getElementById('settingMinDeposit').value,
+        max_deposit: document.getElementById('settingMaxDeposit').value,
+        min_withdrawal: document.getElementById('settingMinWithdrawal').value,
+        max_withdrawal: document.getElementById('settingMaxWithdrawal').value,
+      };
+
+      try {
+        const res = await fetch('/api/admin/settings', {
+          method: 'POST',
+          headers: authHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ settings })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          showAlert('UPI and limit settings saved.', false);
+        } else {
+          showAlert(data.error || 'Failed to save settings');
+        }
+      } catch (_) {
+        showAlert('Network error saving settings');
+      }
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard?.writeText(text).then(() => {
+        if (btn) {
+          const prev = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => { btn.textContent = prev; }, 1200);
+        }
+      }).catch(() => {});
+    }
+
+    checkAdminAuth();
+  </script>
+</body>
+</html>

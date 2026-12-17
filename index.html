@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#1B1B1E">
+  <title>Big Daddy - Official Mobile Betting App</title>
+  <link rel="icon" type="image/png" href="imgs/lotus999-logo.png">
+
+  <script>
+    document.documentElement.classList.add('dark');
+    localStorage.setItem('theme', 'dark');
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#101012',
+              900: '#1B1B1E',
+              850: '#222226',
+              800: '#28282D',
+              700: '#34343B',
+            },
+            champagne: {
+              100: '#FFF4CC',
+              200: '#F7E5A3',
+              300: '#F3D37E',
+              400: '#E5B95C',
+              500: '#C89B3C',
+              600: '#9A6C19',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --pb-bg-outer: #101012;
+      --pb-bg-shell: #1B1B1E;
+      --pb-surface: #252529;
+      --pb-surface-2: #2D2D33;
+      --pb-gold-1: #F8E7A6;
+      --pb-gold-2: #E6C36C;
+      --pb-gold-3: #C89B3C;
+      --pb-border: rgba(255, 255, 255, 0.08);
+    }
+
+    html, body {
+      background-color: var(--pb-bg-outer);
+      color: #F8FAFC;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scrollbar-color: #44444D #18181B;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Marquee ticker respecting prefers-reduced-motion */
+    .pb-marquee-track {
+      display: flex;
+      width: max-content;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .pb-marquee-track.is-animating {
+        animation: pbMarqueeScroll 22s linear infinite;
+      }
+      .pb-marquee-wrap:hover .pb-marquee-track.is-animating,
+      .pb-marquee-wrap:focus-within .pb-marquee-track.is-animating {
+        animation-play-state: paused;
+      }
+    }
+    @keyframes pbMarqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Cross-document view transitions */
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition {
+        navigation: auto;
+      }
+    }
+
+    /* Gold metallic surfaces */
+    .pb-gold-btn {
+      background: linear-gradient(180deg, #F8E7A6 0%, #E7C671 52%, #C99C3E 100%);
+      color: #261804;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 250, 224, 0.75);
+    }
+    .pb-gold-card {
+      background: linear-gradient(180deg, #F9E9AC 0%, #EAD07D 52%, #D3A84B 100%);
+      border: 1px solid rgba(255, 245, 200, 0.45);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 252, 232, 0.65);
+    }
+    .pb-game-footer {
+      background: linear-gradient(180deg, #BA872D 0%, #966414 100%);
+    }
+    .pb-podium-block {
+      background: linear-gradient(180deg, #FFF4CB 0%, #F1D37B 55%, #D9AD47 100%);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .pb-brand-display {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    #spaView-home.inactive #mobileFloatingDownloadWrap {
+      display: none !important;
+    }
+
+    dialog.pb-mobile-sheet::backdrop {
+      background-color: rgba(5, 5, 8, 0.78);
+      backdrop-filter: blur(5px);
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] bg-[#101012] text-[#F8FAFC] flex flex-col antialiased select-none">
+
+  <!-- ====================================================================== -->
+  <!-- MOBILE-ONLY DARK CHARCOAL & CHAMPAGNE GOLD APP SHELL                   -->
+  <!-- ====================================================================== -->
+  <div id="mobileDashboard" class="min-h-[100dvh] w-full max-w-[460px] mx-auto bg-[#1B1B1E] text-[#F8FAFC] flex flex-col shadow-[0_0_50px_rgba(0,0,0,0.8)] border-x border-white/[0.05] relative">
+
+    <!-- 1. TOP HEADER BAR -->
+    <header class="sticky top-0 z-40 bg-[#252529]/95 backdrop-blur-md border-b border-white/[0.07] px-3.5 py-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Left Spacer (keeps Big Daddy mathematically centered) -->
+        <div class="w-9 h-9 shrink-0" aria-hidden="true"></div>
+
+        <!-- Center: Big Daddy Display Brand + Welcome Row -->
+        <div class="min-w-0 flex-1 flex flex-col items-center text-center">
+          <a href="index.html" class="inline-flex items-baseline justify-center active:scale-95 transition" aria-label="Big Daddy Home">
+            <span class="pb-brand-display text-[23px] font-black tracking-[0.06em] uppercase leading-none bg-gradient-to-b from-[#FFF7D6] via-[#F2D17A] to-[#C6922C] bg-clip-text text-transparent drop-shadow-[0_2px_8px_rgba(229,185,92,0.3)] select-none">
+              Big Daddy
+            </span>
+          </a>
+
+          <!-- Flag + Welcome Subtitle -->
+          <div class="flex items-center justify-center gap-1.5 mt-1">
+            <span class="w-4 h-4 rounded-full overflow-hidden border border-white/25 shrink-0 inline-flex flex-col" aria-hidden="true">
+              <span class="h-1/3 w-full bg-[#FF9933]"></span>
+              <span class="h-1/3 w-full bg-white flex items-center justify-center">
+                <span class="w-1 h-1 rounded-full bg-[#000080]"></span>
+              </span>
+              <span class="h-1/3 w-full bg-[#138808]"></span>
+            </span>
+            <span class="text-[11.5px] font-semibold text-[#DEC074] truncate">Welcome to Big Daddy</span>
+          </div>
+        </div>
+
+        <!-- Right: Notification Bell Only -->
+        <div class="flex items-center justify-end shrink-0">
+          <button type="button" id="mobileNotifBtn" aria-label="Notifications" class="relative w-9 h-9 rounded-xl bg-[#1B1B1E] border border-white/[0.08] flex items-center justify-center text-[#E6C36C] hover:bg-white/[0.06] active:scale-95 transition cursor-pointer shrink-0">
+            <svg aria-hidden="true" class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span id="mobileNotifDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#EF4444] ring-2 ring-[#252529]"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- UNIFIED ZERO-RELOAD SPA VIEWPORT -->
+    <div id="mobileSpaViewport" class="relative flex-1">
+      <section id="spaView-home" class="spa-view px-3 pt-3 pb-24 space-y-3.5" tabindex="-1">
+
+        <!-- 2. MAIN BALANCE STRIP (Hidden when logged out, shown cleanly when authenticated) -->
+        <section id="mobileMainBalanceCard" hidden data-nav-auth="user" aria-label="Wallet balance summary" class="hidden rounded-2xl bg-gradient-to-r from-[#26262A] via-[#2A251A] to-[#362C15] border border-[#E5B95C]/35 shadow-[0_8px_20px_rgba(0,0,0,0.35)] px-3.5 py-3 items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-[#D6C59A]">Main Balance</span>
+              <button type="button" id="mobileToggleBalanceBtn" aria-label="Toggle balance visibility" class="text-[#E6C36C] hover:text-[#FFF4CC] p-0.5 transition cursor-pointer">
+                <svg aria-hidden="true" data-balance-eye-open class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg aria-hidden="true" data-balance-eye-closed class="w-3.5 h-3.5 hidden pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                  <line x1="1" y1="1" x2="23" y2="23"/>
+                </svg>
+              </button>
+            </div>
+            <div class="text-[20px] font-black text-[#FFF4CC] tracking-tight tabular-nums leading-tight mt-0.5 truncate">
+              ₹<span id="mobileHeaderBalance" class="primebet-balance">0.00</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a href="wallet.html?tab=deposit" class="pb-gold-btn px-3 py-2 rounded-xl font-extrabold text-[11.5px] flex items-center gap-1 active:scale-95 transition whitespace-nowrap">
+              <svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+              <span>Deposit</span>
+            </a>
+            <a href="wallet.html?tab=withdraw" class="px-2.5 py-2 rounded-xl bg-[#1D1D21] hover:bg-[#28282D] border border-white/15 text-slate-100 font-bold text-[11.5px] flex items-center gap-1 active:scale-95 transition whitespace-nowrap">
+              <span>Withdraw</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- 3. HERO PROMO BANNER (Full Bleed Gold-Framed Banner) -->
+        <section aria-label="Featured promotions">
+          <a href="index.html?view=rewards" id="mobileClaimBonusBtn"
+             onclick="if(window.PrimebetRouter){window.PrimebetRouter.navigate('rewards');return false;}"
+             class="block rounded-2xl overflow-hidden border border-[#E5B95C]/40 shadow-[0_10px_28px_rgba(0,0,0,0.45)] active:scale-[0.985] transition cursor-pointer bg-[#121214]"
+             aria-label="Claim Invitation Bonus">
+            <img src="imgs/top-banner-invitation-bonus.jpg" alt="Invitation Bonus — Bonus up to 3,655,555" class="w-full h-auto block" loading="eager">
+          </a>
+        </section>
+
+        <!-- 4. ANNOUNCEMENT / NOTICE MARQUEE BAR (Matches Reference Speaker + Scrolling Text + Detail Pill) -->
+        <div class="flex items-center gap-2.5 px-1 py-0.5">
+          <span class="text-[#E6C36C] shrink-0" aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M11 4.7 6.5 8.5H3a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h3.5L11 19.3a.8.8 0 0 0 1.3-.6V5.3a.8.8 0 0 0-1.3-.6Zm4.2 3.1a.9.9 0 0 0 0 1.3 4.2 4.2 0 0 1 0 5.8.9.9 0 1 0 1.3 1.3 6 6 0 0 0 0-8.4.9.9 0 0 0-1.3 0Zm2.7-2.6a.9.9 0 0 0 0 1.3 7.8 7.8 0 0 1 0 11 .9.9 0 1 0 1.3 1.3 9.6 9.6 0 0 0 0-13.6.9.9 0 0 0-1.3 0Z"/>
+            </svg>
+          </span>
+
+          <div class="pb-marquee-wrap flex-1 min-w-0 overflow-hidden">
+            <div class="pb-marquee-track is-animating text-[11.5px] font-semibold text-slate-100 whitespace-nowrap">
+              <span class="pr-8">Please remember the UPI ID of your payment and fill in the correct UTR number for instant deposit approval.</span>
+              <span class="pr-8" aria-hidden="true">Please remember the UPI ID of your payment and fill in the correct UTR number for instant deposit approval.</span>
+            </div>
+          </div>
+
+          <button type="button" id="mobileAnnouncementDetailBtn" class="pb-gold-btn px-3 py-1 rounded-full text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0 active:scale-95 transition cursor-pointer">
+            <svg aria-hidden="true" class="w-3 h-3 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M13.5 2c.3 3.2-1.4 5.2-3 6.8-1.7 1.7-2.5 3.4-2.5 5.3 0 3.2 2.5 5.9 5.9 5.9 3.6 0 6.1-2.8 6.1-6.5 0-3.4-1.8-6.4-4.2-8.4-.4 1.6-1.4 2.5-2.5 2.9.6-2 .8-4 .2-6z"/>
+            </svg>
+            <span>Detail</span>
+          </button>
+        </div>
+
+        <!-- 5. CHAMPAGNE GOLD CATEGORY SHOWCASE GRID (Full-Bleed Image Boxes, Labels Removed) -->
+        <section aria-label="Game categories" class="space-y-2.5">
+          <!-- Row 1: 3 Cards (Lottery | Original | Slots) -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <!-- Slot 1: Lottery -->
+            <button type="button" data-home-cat-jump="lottery" aria-label="Lottery" class="pb-gold-card rounded-2xl aspect-square w-full p-0 overflow-hidden block relative active:scale-95 transition cursor-pointer group">
+              <img src="imgs/cat-lottery.jpg" alt="Lottery" class="w-full h-full object-cover block group-hover:scale-105 transition-transform" />
+            </button>
+
+            <!-- Slot 2: Original -->
+            <button type="button" onclick="window.PrimebetRouter && window.PrimebetRouter.navigate('aviator-detail')" aria-label="Original" class="pb-gold-card rounded-2xl aspect-square w-full p-0 overflow-hidden block relative active:scale-95 transition cursor-pointer group">
+              <img src="imgs/cat-original.jpg" alt="Original" class="w-full h-full object-cover block group-hover:scale-105 transition-transform" />
+            </button>
+
+            <!-- Slot 3: Slots -->
+            <button type="button" data-home-cat-jump="casino" aria-label="Slots" class="pb-gold-card rounded-2xl aspect-square w-full p-0 overflow-hidden block relative active:scale-95 transition cursor-pointer group">
+              <img src="imgs/cat-slots.jpg" alt="Slots" class="w-full h-full object-cover block group-hover:scale-105 transition-transform" />
+            </button>
+          </div>
+
+          <!-- Row 2: Wide 3-in-1 Horizontal Showcase (Sports | Popular | Casino) -->
+          <div class="pb-gold-card rounded-2xl overflow-hidden p-0 grid grid-cols-3 gap-0 divide-x divide-[#261804]/25">
+            <button type="button" onclick="window.PrimebetRouter && window.PrimebetRouter.navigate('tournaments')" aria-label="Sports" class="w-full aspect-square p-0 overflow-hidden block relative active:scale-95 transition cursor-pointer group">
+              <img src="imgs/cat-sports.jpg" alt="Sports" class="w-full h-full object-cover block group-hover:scale-105 transition-transform" />
+            </button>
+
+            <button type="button" onclick="window.PrimebetRouter && window.PrimebetRouter.navigate('games')" aria-label="Popular" class="w-full aspect-square p-0 overflow-hidden block relative active:scale-95 transition cursor-pointer group">
+              <img src="imgs/cat-popular.jpg" alt="Popular" class="w-full h-full object-cover block group-hover:scale-105 transition-transform" />
+            </button>
+
+            <button type="button" onclick="window.PrimebetRouter && window.PrimebetRouter.navigate('games')" aria-label="Casino" class="w-full aspect-square p-0 overflow-hidden block relative active:scale-95 transition cursor-pointer group">
+              <img src="imgs/cat-casino.jpg" alt="Casino" class="w-full h-full object-cover block group-hover:scale-105 transition-transform" />
+            </button>
+          </div>
+        </section>
+
+        <!-- 6. POPULAR GAMES / LOTTERY 3-COLUMN SHOWCASE (Matches Reference Screenshot 2) -->
+        <section id="homeGamesShowcase" aria-labelledby="mobPopularGamesHeading" class="pt-1 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 id="mobPopularGamesHeading" class="text-[16px] font-extrabold text-white tracking-tight flex items-center gap-2">
+              <span class="w-1 h-4 rounded-full bg-[#E6C36C]" aria-hidden="true"></span>
+              <span>Games Lobby</span>
+            </h2>
+            <a href="games.html" class="text-[11.5px] font-bold text-[#E6C36C] hover:text-[#FFF4CC] flex items-center gap-1 active:scale-95 transition">
+              <span>View All</span>
+              <svg aria-hidden="true" class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-5-5 5 5-5 5"/></svg>
+            </a>
+          </div>
+
+          <!-- Horizontal Filter Strip + Track Indicator (Matches Screenshot 2) -->
+          <div class="rounded-xl bg-[#252529] border border-white/[0.06] overflow-hidden">
+            <div class="flex items-center justify-between gap-1 px-1.5 py-2 overflow-x-auto no-scrollbar" role="tablist" aria-label="Homepage game filter">
+              <button type="button" role="tab" aria-selected="true" data-home-filter="all" class="home-filter-tab px-3 py-1 rounded-lg text-[12px] font-extrabold text-[#F3D37E] bg-white/[0.07] whitespace-nowrap cursor-pointer transition">All</button>
+              <button type="button" role="tab" aria-selected="false" data-home-filter="original" class="home-filter-tab px-3 py-1 rounded-lg text-[12px] font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer transition">Original</button>
+              <button type="button" role="tab" aria-selected="false" data-home-filter="lottery" class="home-filter-tab px-3 py-1 rounded-lg text-[12px] font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer transition">Lottery</button>
+              <button type="button" role="tab" aria-selected="false" data-home-filter="casino" class="home-filter-tab px-3 py-1 rounded-lg text-[12px] font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer transition">Casino</button>
+              <button type="button" role="tab" aria-selected="false" data-home-filter="esports" class="home-filter-tab px-3 py-1 rounded-lg text-[12px] font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer transition">E-Sports</button>
+            </div>
+            <div class="h-1 bg-[#1B1B1E] px-2 flex items-center">
+              <div id="homeFilterTrackBar" class="h-[3px] w-1/4 rounded-full bg-gradient-to-r from-[#E6C36C] to-[#9A6C19] transition-all duration-300"></div>
+            </div>
+          </div>
+
+          <!-- 3-Column Portrait Game Cards -->
+          <div id="homeGamesGrid3Col" class="grid grid-cols-3 gap-2.5">
+            <!-- 1. Aviator -->
+            <a href="games.html?game=aviator" data-home-cat="original" class="home-game-tile group rounded-xl overflow-hidden bg-[#2B1212] border border-[#D9AF56]/30 shadow-[0_6px_16px_rgba(0,0,0,0.4)] flex flex-col aspect-[3/4] active:scale-95 transition">
+              <div class="flex-1 relative overflow-hidden">
+                <img src="imgs/Red%20Aviator%20Plane%20in%20Stormy%20Skies.png" alt="Aviator" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 block" loading="eager">
+                <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/60 border border-[#F3D37E]/40 text-[8.5px] font-black text-[#F3D37E] uppercase">Hot</span>
+              </div>
+              <div class="pb-game-footer py-1.5 px-1 text-center">
+                <span class="text-[11px] font-extrabold text-white tracking-tight block truncate">Aviator</span>
+              </div>
+            </a>
+
+            <!-- 2. Colour Trading -->
+            <a href="colour-trading.html" data-home-cat="lottery" class="home-game-tile group rounded-xl overflow-hidden bg-[#2B1212] border border-[#D9AF56]/30 shadow-[0_6px_16px_rgba(0,0,0,0.4)] flex flex-col aspect-[3/4] active:scale-95 transition">
+              <div class="flex-1 relative overflow-hidden">
+                <img src="imgs/Neon%20Colour%20Trading%20Game%20Tile.png" alt="Colour Trading" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 block" loading="eager">
+                <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-emerald-950/85 border border-emerald-400/40 text-[8.5px] font-black text-emerald-300 uppercase">30s</span>
+              </div>
+              <div class="pb-game-footer py-1.5 px-1 text-center">
+                <span class="text-[11px] font-extrabold text-white tracking-tight block truncate">Colour Win</span>
+              </div>
+            </a>
+
+            <!-- 3. Mines -->
+            <a href="mines.html" data-home-cat="original,casino" class="home-game-tile group rounded-xl overflow-hidden bg-[#2B1212] border border-[#D9AF56]/30 shadow-[0_6px_16px_rgba(0,0,0,0.4)] flex flex-col aspect-[3/4] active:scale-95 transition">
+              <div class="flex-1 relative overflow-hidden">
+                <img src="imgs/Mines_%20Glowing%20Skull%20Bomb.png" alt="Mines" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 block" loading="lazy">
+              </div>
+              <div class="pb-game-footer py-1.5 px-1 text-center">
+                <span class="text-[11px] font-extrabold text-white tracking-tight block truncate">Mines</span>
+              </div>
+            </a>
+
+            <!-- 4. Dice -->
+            <a href="dice.html" data-home-cat="casino" class="home-game-tile group rounded-xl overflow-hidden bg-[#2B1212] border border-[#D9AF56]/30 shadow-[0_6px_16px_rgba(0,0,0,0.4)] flex flex-col aspect-[3/4] active:scale-95 transition">
+              <div class="flex-1 relative overflow-hidden">
+                <img src="imgs/Glossy%20Red%20Dice%20Casino%20Poster.png" alt="Dice" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 block" loading="lazy">
+              </div>
+              <div class="pb-game-footer py-1.5 px-1 text-center">
+                <span class="text-[11px] font-extrabold text-white tracking-tight block truncate">Dice</span>
+              </div>
+            </a>
+
+            <!-- 5. Plinko -->
+            <a href="plinko.html" data-home-cat="original,casino" class="home-game-tile group rounded-xl overflow-hidden bg-[#2B1212] border border-[#D9AF56]/30 shadow-[0_6px_16px_rgba(0,0,0,0.4)] flex flex-col aspect-[3/4] active:scale-95 transition">
+              <div class="flex-1 relative overflow-hidden">
+                <img src="imgs/Glowing%20Golden%20Plinko%20Board.png" alt="Plinko" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 block" loading="lazy">
+              </div>
+              <div class="pb-game-footer py-1.5 px-1 text-center">
+                <span class="text-[11px] font-extrabold text-white tracking-tight block truncate">Plinko</span>
+              </div>
+            </a>
+
+            <!-- 6. Hi-Lo -->
+            <a href="hilo.html" data-home-cat="casino" class="home-game-tile group rounded-xl overflow-hidden bg-[#2B1212] border border-[#D9AF56]/30 shadow-[0_6px_16px_rgba(0,0,0,0.4)] flex flex-col aspect-[3/4] active:scale-95 transition">
+              <div class="flex-1 relative overflow-hidden">
+                <img src="imgs/Glowing%20Hi-Lo%20Casino%20Cards.png" alt="Hi-Lo" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 block" loading="lazy">
+              </div>
+              <div class="pb-game-footer py-1.5 px-1 text-center">
+                <span class="text-[11px] font-extrabold text-white tracking-tight block truncate">Hi-Lo</span>
+              </div>
+            </a>
+
+            <!-- 7. Thimbles -->
+            <a href="thimbles.html" data-home-cat="casino" class="home-game-tile group rounded-xl overflow-hidden bg-[#2B1212] border border-[#D9AF56]/30 shadow-[0_6px_16px_rgba(0,0,0,0.4)] flex flex-col aspect-[3/4] active:scale-95 transition">
+              <div class="flex-1 relative overflow-hidden">
+                <img src="imgs/Golden%20Thimbles%20Casino%20Icon.png" alt="Thimbles" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 block" loading="lazy">
+              </div>
+              <div class="pb-game-footer py-1.5 px-1 text-center">
+                <span class="text-[11px] font-extrabold text-white tracking-tight block truncate">Thimbles</span>
+              </div>
+            </a>
+
+            <!-- 8. PUBG Mobile Arena -->
+            <a href="tournaments.html?game=pubg" data-home-cat="esports" class="home-game-tile group rounded-xl overflow-hidden bg-[#2B1212] border border-[#D9AF56]/30 shadow-[0_6px_16px_rgba(0,0,0,0.4)] flex flex-col aspect-[3/4] active:scale-95 transition">
+              <div class="flex-1 relative overflow-hidden">
+                <img src="imgs/PUBG%20TOURNAMENT.png" alt="PUBG Mobile Arena" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 block" loading="lazy">
+                <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-amber-500 text-[#111827] text-[8px] font-black uppercase">Live</span>
+              </div>
+              <div class="pb-game-footer py-1.5 px-1 text-center">
+                <span class="text-[11px] font-extrabold text-white tracking-tight block truncate">PUBG Arena</span>
+              </div>
+            </a>
+
+            <!-- 9. Free Fire MAX -->
+            <a href="tournaments.html?game=freefire" data-home-cat="esports" class="home-game-tile group rounded-xl overflow-hidden bg-[#2B1212] border border-[#D9AF56]/30 shadow-[0_6px_16px_rgba(0,0,0,0.4)] flex flex-col aspect-[3/4] active:scale-95 transition">
+              <div class="flex-1 relative overflow-hidden">
+                <img src="imgs/FREE%20FIRE%20TORUNAMEnT.png" alt="Free Fire MAX" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 block" loading="lazy">
+                <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-rose-500 text-white text-[8px] font-black uppercase">Today</span>
+              </div>
+              <div class="pb-game-footer py-1.5 px-1 text-center">
+                <span class="text-[11px] font-extrabold text-white tracking-tight block truncate">Free Fire</span>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <!-- 7. TODAY'S EARNINGS CHART (Matches Reference Screenshot 3: Top 3 Gold Podium + Dark Runners List) -->
+        <section aria-labelledby="mobLeaderboardHeading" class="pt-2 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="mobLeaderboardHeading" class="text-[16px] font-extrabold text-[#F3D37E] tracking-tight flex items-center gap-2">
+              <span class="w-1 h-4 rounded-full bg-[#E6C36C]" aria-hidden="true"></span>
+              <span>Today's earnings chart</span>
+            </h2>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[9.5px] font-bold text-emerald-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>Live</span>
+            </span>
+          </div>
+
+          <!-- Top 3 Gold Podium -->
+          <div id="homeEarningsPodium" class="grid grid-cols-3 gap-1 items-end pt-7">
+            <!-- Populated dynamically by script below -->
+          </div>
+
+          <!-- Runners Up List (#4 to #8) -->
+          <div id="homeEarningsList" class="space-y-2">
+            <!-- Populated dynamically by script below -->
+          </div>
+        </section>
+
+        <!-- 8. COMPACT DARK FOOTER / RESPONSIBLE GAMING -->
+        <footer class="rounded-2xl bg-[#222226] border border-white/[0.06] p-3.5 text-center space-y-2">
+          <div class="flex items-center justify-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-rose-500/15 border border-rose-500/60 text-rose-400 font-black text-[10px] flex items-center justify-center shrink-0">18+</span>
+            <span class="text-[11.5px] font-extrabold text-slate-200">Responsible Gaming &amp; Certified RNG</span>
+          </div>
+          <p class="text-[10.5px] text-slate-400 leading-relaxed">
+            Play responsibly. Instant UPI deposits &amp; 24/7 withdrawals protected with 256-bit SSL encryption.
+          </p>
+          <div class="text-[10px] text-slate-500 font-semibold">
+            &copy; 2026 BIG DADDY Official
+          </div>
+        </footer>
+
+        <!-- Floating Bottom-Center Download APP Pill (above bottom nav) -->
+        <div id="mobileFloatingDownloadWrap" class="fixed left-1/2 -translate-x-1/2 z-[9975] pointer-events-none" style="bottom: calc(76px + env(safe-area-inset-bottom, 0px));">
+          <button type="button" id="mobileDownloadAppBtn" class="pointer-events-auto pb-gold-btn px-5 py-2.5 rounded-full flex items-center gap-2 border border-[#FFF4CC]/75 shadow-[0_10px_26px_rgba(0,0,0,0.65)] active:scale-95 transition cursor-pointer whitespace-nowrap">
+            <span class="w-5 h-5 rounded-full border border-[#261804]/60 flex items-center justify-center shrink-0">
+              <svg aria-hidden="true" class="w-3 h-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14"/>
+              </svg>
+            </span>
+            <span class="text-[12.5px] font-black tracking-tight">Download APP</span>
+          </button>
+        </div>
+
+      </section>
+    </div>
+  </div>
+
+  <!-- Download APP Native Modal Dialog -->
+  <dialog id="mobileAppDownloadDialog" closedby="any" aria-labelledby="appDlgTitle" class="pb-mobile-sheet m-auto p-0 bg-transparent border-0 outline-none max-w-[92vw] w-[360px]">
+    <div class="rounded-3xl bg-[#222226] border border-[#E5B95C]/35 p-5 text-white shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-b from-[#F8E7A6] to-[#C99C3E] text-[#261804] pb-brand-display font-black text-sm flex items-center justify-center shrink-0 shadow">BD</span>
+          <div>
+            <h2 id="appDlgTitle" class="text-sm font-black text-[#F3D37E]">Big Daddy Official App</h2>
+            <p class="text-[11px] text-slate-400">Fast, secure &amp; instant notifications</p>
+          </div>
+        </div>
+        <form method="dialog">
+          <button type="submit" aria-label="Close" class="w-8 h-8 rounded-full bg-white/10 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">&times;</button>
+        </form>
+      </div>
+      <div class="rounded-2xl bg-[#18181B] border border-white/[0.06] p-3.5 text-xs text-slate-300 space-y-1.5 leading-relaxed">
+        <p><strong class="text-[#F3D37E]">Android / iOS Web App:</strong> Tap your browser menu and select <em>"Install App"</em> or <em>"Add to Home Screen"</em> for full-screen mobile gameplay.</p>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="pb-gold-btn w-full py-3 rounded-xl font-black text-xs cursor-pointer">Got It</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Central Auth & Mobile SPA Engine -->
+  <script src="auth.js"></script>
+  <script src="mobile-spa.js"></script>
+  <script src="admin-config.js"></script>
+
+  <script>
+    (function initDarkGoldHomepage() {
+      // 1. Balance Hide/Show & Auth Bar Sync
+      let isHidden = localStorage.getItem('primebet_hide_balance') === '1';
+
+      function refreshHomeBalance() {
+        const isAuth = !!(window.PrimebetAuth && window.PrimebetAuth.authenticated);
+        const card = document.getElementById('mobileMainBalanceCard');
+        if (card) {
+          if (isAuth) {
+            card.removeAttribute('hidden');
+            card.classList.remove('hidden');
+            card.classList.add('flex');
+          } else {
+            card.setAttribute('hidden', '');
+            card.classList.add('hidden');
+            card.classList.remove('flex');
+          }
+        }
+        window.PrimebetAuth?.syncBalanceReadouts?.();
+      }
+
+      const balBtn = document.getElementById('mobileToggleBalanceBtn');
+      if (balBtn) {
+        balBtn.onclick = () => {
+          if (window.PrimebetAuth) {
+            isHidden = window.PrimebetAuth.toggleBalanceHidden();
+            refreshHomeBalance();
+          }
+        };
+      }
+
+      // 2. Download App & Announcement Detail Triggers
+      document.getElementById('mobileDownloadAppBtn')?.addEventListener('click', () => {
+        if (window.PrimebetAuth?.openModalDialog) {
+          window.PrimebetAuth.openModalDialog('mobileAppDownloadDialog');
+        } else {
+          document.getElementById('mobileAppDownloadDialog')?.showModal();
+        }
+      });
+
+      document.getElementById('mobileAnnouncementDetailBtn')?.addEventListener('click', () => {
+        window.PrimebetAuth?.showSecurityNoticeModal?.();
+      });
+
+      // 3. Homepage 3-Col Games Category Filter Tabs
+      const filterTabs = Array.from(document.querySelectorAll('.home-filter-tab'));
+      const filterTrack = document.getElementById('homeFilterTrackBar');
+      const gameTiles = Array.from(document.querySelectorAll('.home-game-tile'));
+
+      function setHomeFilter(cat) {
+        const idx = Math.max(0, filterTabs.findIndex(t => t.dataset.homeFilter === cat));
+        filterTabs.forEach((tab) => {
+          const active = tab.dataset.homeFilter === cat;
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+          tab.className = active
+            ? 'home-filter-tab px-3 py-1 rounded-lg text-[12px] font-extrabold text-[#F3D37E] bg-white/[0.07] whitespace-nowrap cursor-pointer transition'
+            : 'home-filter-tab px-3 py-1 rounded-lg text-[12px] font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap cursor-pointer transition';
+        });
+
+        if (filterTrack && filterTabs.length > 0) {
+          const pct = (idx / Math.max(1, filterTabs.length - 1)) * 75;
+          filterTrack.style.marginLeft = pct + '%';
+        }
+
+        gameTiles.forEach((tile) => {
+          const cats = (tile.dataset.homeCat || '').split(',');
+          const show = cat === 'all' || cats.includes(cat);
+          tile.classList.toggle('hidden', !show);
+        });
+      }
+
+      filterTabs.forEach((tab) => {
+        tab.addEventListener('click', () => setHomeFilter(tab.dataset.homeFilter));
+      });
+
+      document.querySelectorAll('[data-home-cat-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetCat = btn.dataset.homeCatJump;
+          setHomeFilter(targetCat);
+          document.getElementById('homeGamesShowcase')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // 4. Today's Earnings Chart (Top 3 Podium + Runners List)
+      const SEED_LEADERS = [
+        { maskedName: 'Aarav***', totalWon: 184500, initial: 'A', hue: 'from-amber-400 to-orange-500' },
+        { maskedName: 'Rohit***', totalWon: 96200, initial: 'R', hue: 'from-sky-400 to-indigo-500' },
+        { maskedName: 'Vikram***', totalWon: 52000, initial: 'V', hue: 'from-emerald-400 to-teal-600' },
+        { maskedName: 'Priya***', totalWon: 34500, initial: 'P', hue: 'from-rose-400 to-pink-600' },
+        { maskedName: 'Kabir***', totalWon: 28900, initial: 'K', hue: 'from-violet-400 to-purple-600' },
+        { maskedName: 'Dev***', totalWon: 22100, initial: 'D', hue: 'from-amber-500 to-yellow-600' },
+        { maskedName: 'Neha***', totalWon: 17450, initial: 'N', hue: 'from-cyan-400 to-blue-600' },
+        { maskedName: 'Sagar***', totalWon: 12800, initial: 'S', hue: 'from-fuchsia-400 to-rose-600' }
+      ];
+
+      function escHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function formatChartMoney(v) {
+        return '₹' + Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function renderEarningsChart() {
+        const podiumHost = document.getElementById('homeEarningsPodium');
+        const listHost = document.getElementById('homeEarningsList');
+        if (!podiumHost || !listHost) return;
+
+        const stats = (typeof getGameStats === 'function') ? getGameStats() : {};
+        const live = Array.isArray(stats.topPlayers) ? stats.topPlayers : [];
+        const merged = [];
+        live.forEach((p, idx) => {
+          merged.push({
+            maskedName: p.maskedName || 'Mem***' + (10 + idx),
+            totalWon: Number(p.totalWon || 0),
+            initial: (p.initial || (p.maskedName || 'P')[0] || 'P').toUpperCase(),
+            hue: SEED_LEADERS[idx % SEED_LEADERS.length].hue
+          });
+        });
+        for (let i = 0; merged.length < 8 && i < SEED_LEADERS.length; i++) {
+          const seed = SEED_LEADERS[i];
+          if (!merged.some(m => m.maskedName === seed.maskedName)) merged.push(seed);
+        }
+        merged.sort((a, b) => b.totalWon - a.totalWon);
+
+        const p1 = merged[0];
+        const p2 = merged[1];
+        const p3 = merged[2];
+
+        const podiumCard = (player, rank, heightCls, ribbonBg, ribbonText, isFirst) => `
+          <div class="relative flex flex-col items-center">
+            <div class="relative z-10 -mb-6 flex flex-col items-center">
+              ${isFirst ? `
+                <svg aria-hidden="true" class="w-7 h-7 text-[#FACC15] -mb-2 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+                </svg>` : ''}
+              <div class="w-14 h-14 rounded-full bg-gradient-to-br ${player.hue} border-2 ${isFirst ? 'border-[#FFF4CC]' : 'border-white/80'} shadow-lg flex items-center justify-center text-white font-black text-lg">
+                ${escHtml(player.initial)}
+              </div>
+              <span class="-mt-2 px-2.5 py-0.5 rounded-sm ${ribbonBg} ${ribbonText} text-[9.5px] font-black tracking-wider shadow">NO${rank}</span>
+            </div>
+            <div class="pb-podium-block w-full ${heightCls} rounded-t-xl pt-8 pb-2.5 px-1.5 flex flex-col items-center justify-between text-center">
+              <div class="text-[11px] font-extrabold text-[#3B2504] truncate w-full">${escHtml(player.maskedName)}</div>
+              <div class="w-full py-1 px-1.5 rounded-full bg-gradient-to-b from-[#DFB858] to-[#B78529] text-[#241603] text-[9.5px] font-black tabular-nums truncate shadow-inner">
+                ${formatChartMoney(player.totalWon)}
+              </div>
+            </div>
+          </div>
+        `;
+
+        podiumHost.innerHTML =
+          podiumCard(p2, 2, 'h-[104px]', 'bg-[#CBD5E1]', 'text-[#1E293B]', false) +
+          podiumCard(p1, 1, 'h-[124px]', 'bg-[#FACC15]', 'text-[#422006]', true) +
+          podiumCard(p3, 3, 'h-[98px]', 'bg-[#E5A97C]', 'text-[#431407]', false);
+
+        listHost.innerHTML = merged.slice(3, 8).map((p, idx) => `
+          <div class="rounded-xl bg-[#252529] border border-white/[0.06] px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-4 text-center text-[13px] font-extrabold text-slate-400 tabular-nums shrink-0">${idx + 4}</span>
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br ${p.hue} border border-white/20 flex items-center justify-center text-white font-black text-xs shrink-0">
+                ${escHtml(p.initial)}
+              </div>
+              <span class="text-[12.5px] font-bold text-slate-200 truncate">${escHtml(p.maskedName)}</span>
+            </div>
+            <span class="pb-gold-btn px-3 py-1 rounded-full text-[11px] font-black tabular-nums shrink-0">
+              ${formatChartMoney(p.totalWon)}
+            </span>
+          </div>
+        `).join('');
+      }
+
+      if (typeof getAdminModalHTML === 'function') {
+        document.body.insertAdjacentHTML('beforeend', getAdminModalHTML());
+        initAdminModal();
+      }
+
+      if (window.PrimebetAuth) {
+        window.PrimebetAuth.onChange(() => {
+          refreshHomeBalance();
+          window.fetchLivePlatformStats?.();
+          renderEarningsChart();
+        });
+      }
+
+      window.addEventListener('primebet_stats_updated', renderEarningsChart);
+      window.addEventListener('storage', () => {
+        refreshHomeBalance();
+        renderEarningsChart();
+      });
+
+      refreshHomeBalance();
+      renderEarningsChart();
+    })();
+  </script>
+</body>
+</html>

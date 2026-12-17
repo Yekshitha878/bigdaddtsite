@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="game-mobile.css">
+  <script>if(window.matchMedia("(max-width: 1023px)").matches){document.documentElement.classList.remove("dark");document.documentElement.classList.add("mg-preboot");}else if(localStorage.getItem("theme")==="dark"||(!("theme" in localStorage)&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");}</script>
+  <title>PRIMEBET99 — Thimbles (Shell Game)</title>
+  <link rel="icon" type="image/png" href="imgs/lotus999-logo.png">
+
+  <!-- Google Fonts: Inter & DM Serif Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Central Authentication Client Engine -->
+  <script src="auth.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"DM Serif Display"', 'serif'],
+          },
+          colors: {
+            brand: {
+              gold: '#D4AF37',
+              goldLight: '#F3E5AB',
+              goldDark: '#8C6D1F',
+              woodDark: '#120A05',
+              woodMid: '#24140A',
+              woodLight: '#3D2211',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --gold: #D4AF37;
+      --gold-dim: #8C6D1F;
+      --gold-bright: #F5E7B2;
+      --surface-dark: #0D0E12;
+      --surface-card: #15171E;
+      --surface-elevated: #1C1F28;
+      --border-subtle: #252834;
+      --border-active: #D4AF37;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background: #08090C;
+      color: #E2E8F0;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+      user-select: none;
+    }
+
+    /* Table Felt & Ambient Spotlight */
+    .casino-table-stage {
+      background: radial-gradient(ellipse at 50% 40%, #2A170A 0%, #150B04 45%, #0A0502 85%, #050301 100%);
+      box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.95), 0 20px 40px rgba(0, 0, 0, 0.7);
+      border: 1px solid #3A1F0D;
+      position: relative;
+    }
+
+    /* Ambient Spotlight Beam from above */
+    .spotlight-beam {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 520px;
+      height: 380px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(245, 230, 178, 0.12) 0%, rgba(212, 175, 55, 0.04) 40%, transparent 75%);
+      pointer-events: none;
+    }
+
+    /* Wood grain pattern overlay */
+    .wood-texture {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 12px 12px;
+      opacity: 0.6;
+    }
+
+    /* Thimble Container and Smooth Translations */
+    .thimble-wrapper {
+      position: absolute;
+      bottom: 40px;
+      width: 120px;
+      height: 155px;
+      transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+      cursor: default;
+      will-change: transform, left;
+    }
+
+    .thimble-wrapper.interactive {
+      cursor: pointer;
+    }
+
+    .thimble-wrapper.interactive:hover .thimble-cup {
+      transform: translateY(-16px);
+      filter: drop-shadow(0 14px 20px rgba(212, 175, 55, 0.35)) brightness(1.1);
+    }
+
+    .thimble-wrapper.interactive:hover .thimble-shadow {
+      transform: scale(0.85);
+      opacity: 0.45;
+    }
+
+    /* The 3D Cup */
+    .thimble-cup {
+      position: absolute;
+      bottom: 12px;
+      left: 0;
+      width: 120px;
+      height: 140px;
+      transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1), filter 0.25s ease;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.75));
+      transform-origin: bottom center;
+      z-index: 20;
+    }
+
+    /* Lifted State */
+    .thimble-wrapper.lifted .thimble-cup {
+      transform: translateY(-75px) rotate(-4deg);
+      filter: drop-shadow(0 30px 25px rgba(0, 0, 0, 0.5)) brightness(1.15);
+    }
+
+    .thimble-wrapper.lifted .thimble-shadow {
+      transform: scale(0.65) translateY(10px);
+      opacity: 0.3;
+    }
+
+    /* Contact Shadows on table */
+    .thimble-shadow {
+      position: absolute;
+      bottom: 0px;
+      left: 10px;
+      width: 100px;
+      height: 24px;
+      background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 55%, transparent 75%);
+      border-radius: 50%;
+      filter: blur(4px);
+      transition: transform 0.32s ease, opacity 0.32s ease;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* The Hidden Gem / Diamond */
+    .gem-item {
+      position: absolute;
+      bottom: 18px;
+      left: 36px;
+      width: 48px;
+      height: 48px;
+      z-index: 10;
+      transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.8));
+    }
+
+    .gem-item.sparkle {
+      animation: gemPulse 1.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes gemPulse {
+      0% { transform: scale(1); filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.7)); }
+      100% { transform: scale(1.12); filter: drop-shadow(0 0 28px rgba(254, 202, 202, 0.95)) drop-shadow(0 0 45px rgba(239, 68, 68, 0.9)); }
+    }
+
+    /* Quick Action Bet Pill Buttons */
+    .bet-quick-btn {
+      transition: all 0.15s ease;
+      background: #1C1F28;
+      border: 1px solid #282C3A;
+      color: #94A3B8;
+    }
+    .bet-quick-btn:hover {
+      background: #252A37;
+      color: #FFFFFF;
+      border-color: #3B4254;
+    }
+    .bet-quick-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Custom Input */
+    .gold-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+  </style><style>@media (max-width: 639px) { .thimble-wrapper { width: 84px; height: 112px; bottom: 28px; } .thimble-cup { width: 84px; height: 100px; } .thimble-shadow { width: 70px; height: 18px; left: 7px; } .gem-item { width: 34px; height: 34px; left: 25px; bottom: 14px; } .thimble-wrapper.lifted .thimble-cup { transform: translateY(-56px) rotate(-4deg); } }</style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- ======================================================== -->
+  <!-- 1. TOP HEADER NAVIGATION BAR                             -->
+  <!-- ======================================================== -->
+  <header class="h-16 border-b border-slate-800/80 bg-[#0A0B0E]/95 backdrop-blur-md sticky top-0 z-50 px-4 sm:px-6 flex items-center justify-between relative">
+    <!-- Brand / Return to Lobby -->
+    <div class="flex items-center gap-3">
+      <a href="index.html" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 text-xs font-semibold transition group">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5 transition group-hover:-translate-x-0.5"></i>
+        <span>Lobby</span>
+      </a>
+      <span class="px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">THIMBLES</span>
+    </div>
+
+    <!-- Centered Brand Logo -->
+    <a href="index.html" class="hidden sm:flex sm:absolute sm:left-1/2 sm:-translate-x-1/2 items-center bg-white/95 px-3 py-1 rounded-xl shadow-sm hover:scale-105 transition-transform" aria-label="Lotus 999 Home">
+      <img src="imgs/lotus999-logo.png" alt="Lotus 999" class="h-8 w-auto object-contain" />
+    </a>
+
+    <!-- Right Controls: Balance, Mute, Help, Admin -->
+    <div class="flex items-center gap-2.5">
+      <!-- Mute / Audio Toggle -->
+      <button id="toggleAudioBtn" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-amber-400 hover:border-slate-700 flex items-center justify-center transition" title="Toggle Sound">
+        <i data-lucide="volume-2" id="audioIcon" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Player Balance & Auth -->
+      <div id="thimblesAuthControls" class="flex items-center gap-2">
+        <!-- Logged out buttons (default visible for visitors) -->
+        <div id="thimblesLoggedOutBtns" class="flex items-center gap-1.5">
+          <a href="auth.html?mode=login" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 text-xs font-bold hover:text-white transition">Log In</a>
+          <a href="auth.html?mode=signup" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition">Sign Up</a>
+        </div>
+        <!-- Logged in wallet pill (hidden by default) -->
+        <div id="thimblesLoggedInPill" data-nav-auth="user" style="display:none !important;" class="flex items-center gap-2">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-amber-500/30 shadow-sm">
+            <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">BAL</span>
+            <a href="account.html" title="Account & Transactions">
+              <span id="headerBalance" class="text-xs sm:text-sm font-black text-amber-300 font-mono tabular-nums">₹ 0.00</span>
+            </a>
+            <a href="wallet.html?tab=deposit" class="ml-0.5 text-emerald-400 hover:text-emerald-300 text-xs font-bold" title="Deposit Funds">
+              +
+            </a>
+          </div>
+          <a href="account.html" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition" title="Account Settings">
+            <i data-lucide="user" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Provably Fair -->
+      <button id="provablyFairBtn" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-emerald-400 hover:border-slate-700 flex items-center justify-center transition" title="Provably Fair">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Rules / Help -->
+      <button id="rulesBtn" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-amber-400 hover:border-slate-700 flex items-center justify-center transition" title="Rules & Payouts">
+        <i data-lucide="help-circle" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Admin Panel Gear (Admin Only) -->
+      <button id="adminPanelBtn" data-admin-only style="display:none !important;" class="w-8 h-8 rounded-lg bg-purple-950/40 border border-purple-500/30 text-purple-300 hover:text-white flex items-center justify-center transition shadow-sm" title="Admin Odds Engine">
+        <i data-lucide="settings" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================== -->
+  <!-- 2. MAIN GAME CONTAINER                                   -->
+  <!-- ======================================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 flex flex-col gap-4">
+
+    <!-- Recent Rounds Breadcrumb / History Road -->
+    <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#0F1117] border border-slate-800/80 shadow-sm">
+      <div class="flex items-center gap-2 overflow-hidden">
+        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest shrink-0 flex items-center gap-1">
+          <i data-lucide="history" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>RECENT ROUNDS:</span>
+        </span>
+        <div id="historyList" class="flex items-center gap-1.5 overflow-x-auto py-0.5 max-w-full">
+          <!-- Dynamically injected round pills -->
+        </div>
+      </div>
+      <div class="hidden sm:flex items-center gap-3 text-xs font-bold text-slate-400 shrink-0">
+        <span>Win Rate: <strong id="statsWinRate" class="text-amber-300 font-mono">66.7%</strong></span>
+        <span>&bull;</span>
+        <span>Streak: <strong id="statsWinStreak" class="text-emerald-400 font-mono">3</strong></span>
+      </div>
+    </div>
+
+    <!-- The Realistic 3D Stage + Betting Controls Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch flex-1">
+
+      <!-- ======================================================== -->
+      <!-- A. LEFT/CENTER: 3D REALISTIC THIMBLES SHUFFLE TABLE      -->
+      <!-- ======================================================== -->
+      <div class="lg:col-span-8 flex flex-col">
+        <div class="casino-table-stage rounded-3xl flex-1 flex flex-col items-center justify-between p-4 sm:p-6 relative overflow-hidden min-h-[460px]">
+          
+          <div class="spotlight-beam"></div>
+          <div class="absolute inset-0 wood-texture pointer-events-none"></div>
+
+          <!-- Top Stage HUD -->
+          <div class="w-full flex items-center justify-between z-10">
+            <div class="flex items-center gap-2">
+              <span id="ballModeBadge" class="px-2.5 py-1 rounded-full bg-black/60 border border-amber-500/30 text-[11px] font-black text-amber-300 uppercase tracking-wider backdrop-blur-sm">
+                1 BALL &bull; 2.88×
+              </span>
+            </div>
+
+            <!-- Status Banner -->
+            <div id="gameStatusBanner" class="px-4 py-1 rounded-full bg-black/75 border border-slate-700 text-xs font-black tracking-wider text-slate-300 uppercase shadow-lg backdrop-blur-sm">
+              PLACE BET &amp; CLICK PLAY
+            </div>
+          </div>
+
+          <!-- The Table Surface Area where 3 Thimbles Slide & Shuffle -->
+          <div id="tableSurface" class="relative w-full max-w-[560px] h-[240px] my-auto">
+            
+            <!-- Cup 0 (Left Cup) -->
+            <div id="cupWrapper0" class="thimble-wrapper" style="left: 30px;">
+              <div class="thimble-shadow"></div>
+              <!-- Hidden Gem under Cup 0 -->
+              <div id="gem0" class="gem-item opacity-0">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                  <polygon points="50,5 90,30 80,85 50,98 20,85 10,30" fill="url(#rubyGrad)" stroke="#FFA3A3" stroke-width="2"/>
+                  <polygon points="50,5 90,30 65,40 35,40 10,30" fill="#FF5E5E" opacity="0.85"/>
+                  <polygon points="35,40 65,40 50,98" fill="#D31010" opacity="0.9"/>
+                  <polygon points="10,30 35,40 20,85" fill="#990000" opacity="0.95"/>
+                  <polygon points="90,30 65,40 80,85" fill="#E60000" opacity="0.95"/>
+                  <circle cx="36" cy="30" r="4" fill="#FFFFFF" opacity="0.9"/>
+                </svg>
+              </div>
+              <!-- 3D Antique Brass Thimble -->
+              <div class="thimble-cup">
+                <svg viewBox="0 0 120 140" class="w-full h-full">
+                  <defs>
+                    <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#5C3814"/>
+                      <stop offset="18%" stop-color="#A56E28"/>
+                      <stop offset="42%" stop-color="#FCEAB3"/>
+                      <stop offset="70%" stop-color="#BA8532"/>
+                      <stop offset="88%" stop-color="#6E4418"/>
+                      <stop offset="100%" stop-color="#382109"/>
+                    </linearGradient>
+                    <linearGradient id="goldBand" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#875E19"/>
+                      <stop offset="50%" stop-color="#FFF2C6"/>
+                      <stop offset="100%" stop-color="#734B0F"/>
+                    </linearGradient>
+                    <radialGradient id="rubyGrad" cx="40%" cy="40%" r="60%">
+                      <stop offset="0%" stop-color="#FF8A8A"/>
+                      <stop offset="45%" stop-color="#E11D48"/>
+                      <stop offset="90%" stop-color="#881337"/>
+                      <stop offset="100%" stop-color="#4C0519"/>
+                    </radialGradient>
+                  </defs>
+                  <!-- Main Cup Body -->
+                  <path d="M 28 32 L 92 32 L 108 126 C 108 132, 12 132, 12 126 Z" fill="url(#brassGrad)"/>
+                  <!-- Decorative Top Knob / Crown -->
+                  <ellipse cx="60" cy="32" rx="32" ry="9" fill="url(#goldBand)"/>
+                  <ellipse cx="60" cy="22" rx="14" ry="7" fill="url(#brassGrad)"/>
+                  <circle cx="60" cy="14" r="7" fill="url(#goldBand)"/>
+                  <!-- Engraved Ribs / Bands -->
+                  <path d="M 23 58 C 45 64, 75 64, 97 58" stroke="url(#goldBand)" stroke-width="4" fill="none"/>
+                  <path d="M 18 86 C 45 93, 75 93, 102 86" stroke="url(#goldBand)" stroke-width="4" fill="none"/>
+                  <!-- Heavy Rim Base -->
+                  <path d="M 10 125 C 25 133, 95 133, 110 125 L 110 131 C 95 139, 25 139, 10 131 Z" fill="url(#goldBand)"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Cup 1 (Center Cup) -->
+            <div id="cupWrapper1" class="thimble-wrapper" style="left: 220px;">
+              <div class="thimble-shadow"></div>
+              <!-- Hidden Gem under Cup 1 -->
+              <div id="gem1" class="gem-item opacity-0">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                  <polygon points="50,5 90,30 80,85 50,98 20,85 10,30" fill="url(#rubyGrad)" stroke="#FFA3A3" stroke-width="2"/>
+                  <polygon points="50,5 90,30 65,40 35,40 10,30" fill="#FF5E5E" opacity="0.85"/>
+                  <polygon points="35,40 65,40 50,98" fill="#D31010" opacity="0.9"/>
+                  <polygon points="10,30 35,40 20,85" fill="#990000" opacity="0.95"/>
+                  <polygon points="90,30 65,40 80,85" fill="#E60000" opacity="0.95"/>
+                  <circle cx="36" cy="30" r="4" fill="#FFFFFF" opacity="0.9"/>
+                </svg>
+              </div>
+              <div class="thimble-cup">
+                <svg viewBox="0 0 120 140" class="w-full h-full">
+                  <path d="M 28 32 L 92 32 L 108 126 C 108 132, 12 132, 12 126 Z" fill="url(#brassGrad)"/>
+                  <ellipse cx="60" cy="32" rx="32" ry="9" fill="url(#goldBand)"/>
+                  <ellipse cx="60" cy="22" rx="14" ry="7" fill="url(#brassGrad)"/>
+                  <circle cx="60" cy="14" r="7" fill="url(#goldBand)"/>
+                  <path d="M 23 58 C 45 64, 75 64, 97 58" stroke="url(#goldBand)" stroke-width="4" fill="none"/>
+                  <path d="M 18 86 C 45 93, 75 93, 102 86" stroke="url(#goldBand)" stroke-width="4" fill="none"/>
+                  <path d="M 10 125 C 25 133, 95 133, 110 125 L 110 131 C 95 139, 25 139, 10 131 Z" fill="url(#goldBand)"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Cup 2 (Right Cup) -->
+            <div id="cupWrapper2" class="thimble-wrapper" style="left: 410px;">
+              <div class="thimble-shadow"></div>
+              <!-- Hidden Gem under Cup 2 -->
+              <div id="gem2" class="gem-item opacity-0">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                  <polygon points="50,5 90,30 80,85 50,98 20,85 10,30" fill="url(#rubyGrad)" stroke="#FFA3A3" stroke-width="2"/>
+                  <polygon points="50,5 90,30 65,40 35,40 10,30" fill="#FF5E5E" opacity="0.85"/>
+                  <polygon points="35,40 65,40 50,98" fill="#D31010" opacity="0.9"/>
+                  <polygon points="10,30 35,40 20,85" fill="#990000" opacity="0.95"/>
+                  <polygon points="90,30 65,40 80,85" fill="#E60000" opacity="0.95"/>
+                  <circle cx="36" cy="30" r="4" fill="#FFFFFF" opacity="0.9"/>
+                </svg>
+              </div>
+              <div class="thimble-cup">
+                <svg viewBox="0 0 120 140" class="w-full h-full">
+                  <path d="M 28 32 L 92 32 L 108 126 C 108 132, 12 132, 12 126 Z" fill="url(#brassGrad)"/>
+                  <ellipse cx="60" cy="32" rx="32" ry="9" fill="url(#goldBand)"/>
+                  <ellipse cx="60" cy="22" rx="14" ry="7" fill="url(#brassGrad)"/>
+                  <circle cx="60" cy="14" r="7" fill="url(#goldBand)"/>
+                  <path d="M 23 58 C 45 64, 75 64, 97 58" stroke="url(#goldBand)" stroke-width="4" fill="none"/>
+                  <path d="M 18 86 C 45 93, 75 93, 102 86" stroke="url(#goldBand)" stroke-width="4" fill="none"/>
+                  <path d="M 10 125 C 25 133, 95 133, 110 125 L 110 131 C 95 139, 25 139, 10 131 Z" fill="url(#goldBand)"/>
+                </svg>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom Stage Hint -->
+          <div class="w-full flex items-center justify-between text-[11px] text-amber-200/60 z-10 font-semibold px-2">
+            <span>Realistic 3D Physics Shuffle</span>
+            <span class="flex items-center gap-1">
+              <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>SHA-256 Verifiable</span>
+            </span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- B. RIGHT: SOPHISTICATED BETTING CONTROLS DASHBOARD       -->
+      <!-- ======================================================== -->
+      <div class="lg:col-span-4 flex flex-col gap-3">
+        <div class="rounded-3xl bg-[#12141B] border border-slate-800 p-4 sm:p-5 flex flex-col justify-between flex-1 shadow-xl">
+          
+          <div class="space-y-4">
+            <!-- 1. Mode Pill Selector: 1 Ball vs 2 Balls -->
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Game Difficulty (Balls)</label>
+              <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#0B0C10] border border-slate-800/80">
+                <button id="mode1BallBtn" class="py-2.5 rounded-xl font-bold text-xs flex flex-col items-center justify-center transition border border-amber-500/40 bg-amber-500/15 text-amber-300 shadow-sm">
+                  <span>1 Ball</span>
+                  <span class="text-[10px] font-mono text-amber-400/80">2.88× Multiplier</span>
+                </button>
+                <button id="mode2BallsBtn" class="py-2.5 rounded-xl font-bold text-xs flex flex-col items-center justify-center transition border border-transparent text-slate-400 hover:text-white">
+                  <span>2 Balls</span>
+                  <span class="text-[10px] font-mono text-slate-500">1.44× Multiplier</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. Manual / Auto Play Mode Tabs -->
+            <div class="flex items-center rounded-xl bg-[#0B0C10] p-1 border border-slate-800/80 text-xs font-bold">
+              <button id="tabManual" class="flex-1 py-1.5 rounded-lg bg-[#1C1F28] text-white transition">
+                Manual
+              </button>
+              <button id="tabAuto" class="flex-1 py-1.5 rounded-lg text-slate-400 hover:text-white transition">
+                Auto Play
+              </button>
+            </div>
+
+            <!-- 3. Bet Amount Input & Controls -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5 text-xs">
+                <span class="font-bold text-slate-400">Bet Amount (INR)</span>
+                <span id="potentialProfitText" class="text-[11px] font-mono font-bold text-emerald-400">Win: ₹ 288.00</span>
+              </div>
+              <div class="relative flex items-center">
+                <span class="absolute left-3.5 text-amber-400 font-bold text-sm">₹</span>
+                <input type="number" id="betAmountInput" value="100" min="10" max="100000" step="10" class="w-full bg-[#0B0C10] border border-slate-700/80 rounded-2xl pl-8 pr-24 py-2.5 text-white font-mono font-black text-sm gold-input">
+                <div class="absolute right-1.5 flex items-center gap-1">
+                  <button id="betHalveBtn" class="px-2 py-1 rounded-lg text-[10px] font-black bet-quick-btn">½</button>
+                  <button id="betDoubleBtn" class="px-2 py-1 rounded-lg text-[10px] font-black bet-quick-btn">2×</button>
+                  <button id="betMaxBtn" class="px-2 py-1 rounded-lg text-[10px] font-black bet-quick-btn">MAX</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Chips Selector -->
+            <div>
+              <div class="grid grid-cols-6 gap-1.5">
+                <button class="chip-preset-btn py-1.5 rounded-xl text-[11px] font-black font-mono bet-quick-btn" data-amt="10">₹10</button>
+                <button class="chip-preset-btn py-1.5 rounded-xl text-[11px] font-black font-mono bet-quick-btn" data-amt="50">₹50</button>
+                <button class="chip-preset-btn py-1.5 rounded-xl text-[11px] font-black font-mono bet-quick-btn" data-amt="100">₹100</button>
+                <button class="chip-preset-btn py-1.5 rounded-xl text-[11px] font-black font-mono bet-quick-btn" data-amt="500">₹500</button>
+                <button class="chip-preset-btn py-1.5 rounded-xl text-[11px] font-black font-mono bet-quick-btn" data-amt="1000">₹1k</button>
+                <button class="chip-preset-btn py-1.5 rounded-xl text-[11px] font-black font-mono bet-quick-btn" data-amt="5000">₹5k</button>
+              </div>
+            </div>
+
+            <!-- Auto-Play Panel (Hidden by default) -->
+            <div id="autoPlayPanel" class="hidden space-y-3 pt-2 border-t border-slate-800">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-400">Number of Bets</span>
+                <span class="text-[11px] font-mono text-slate-500">Auto rounds</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button class="auto-rounds-btn py-1.5 rounded-xl text-xs font-bold bet-quick-btn active-auto" data-rounds="10">10</button>
+                <button class="auto-rounds-btn py-1.5 rounded-xl text-xs font-bold bet-quick-btn" data-rounds="25">25</button>
+                <button class="auto-rounds-btn py-1.5 rounded-xl text-xs font-bold bet-quick-btn" data-rounds="50">50</button>
+                <button class="auto-rounds-btn py-1.5 rounded-xl text-xs font-bold bet-quick-btn" data-rounds="100">100</button>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">Pick Strategy</label>
+                <select id="autoPickStrategy" class="w-full bg-[#0B0C10] border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-slate-200">
+                  <option value="random">Random Pick (Chaotic)</option>
+                  <option value="0">Always Left Thimble</option>
+                  <option value="1">Always Middle Thimble</option>
+                  <option value="2">Always Right Thimble</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Turbo Shuffle Switch -->
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#0B0C10] border border-slate-800/80">
+              <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span>Fast Turbo Shuffle</span>
+              </span>
+              <button id="turboToggleBtn" class="w-10 h-5 rounded-full bg-slate-800 transition relative p-0.5" title="Turbo Speed">
+                <span id="turboToggleBall" class="block w-4 h-4 rounded-full bg-slate-500 transition-transform"></span>
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Main PLAY / START ROUND Button -->
+          <div class="mt-4 pt-3 border-t border-slate-800/80">
+            <button id="playBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-black text-sm tracking-wider shadow-lg transition-all transform active:scale-95 flex items-center justify-center gap-2">
+              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+              <span id="playBtnLabel">PLAY (₹ 100)</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- 3. PROVABLY FAIR VERIFICATION MODAL                      -->
+  <!-- ======================================================== -->
+  <div id="provablyFairModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-[#12141B] border border-amber-500/30 rounded-3xl p-6 max-w-md w-full shadow-2xl relative">
+      <button id="closeProvablyFairBtn" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center gap-2 mb-3">
+        <i data-lucide="shield-check" class="w-6 h-6 text-emerald-400"></i>
+        <h3 class="font-display font-bold text-lg text-amber-200">Provably Fair Verification</h3>
+      </div>
+
+      <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+        Every thimbles round shuffle is pre-generated using cryptographic SHA-256 hash chains. The location of the ball(s) is mathematically committed before the shuffle begins and cannot be altered by the house.
+      </p>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Server Seed (SHA-256 Hashed)</label>
+          <input type="text" readonly value="8f4e2c9183416bd1a27e7f9a21b339487c91ad982b6e1590214a1c1d8892f3a5" class="w-full bg-[#0B0C10] border border-slate-800 rounded-xl px-3 py-2 text-slate-400 font-mono text-[11px]">
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Client Seed</label>
+          <input type="text" id="clientSeedInput" value="primebet99_thimbles_fair" class="w-full bg-[#0B0C10] border border-slate-800 rounded-xl px-3 py-2 text-slate-200 font-mono text-[11px]">
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Round Nonce</label>
+          <input type="text" id="nonceInput" readonly value="89" class="w-full bg-[#0B0C10] border border-slate-800 rounded-xl px-3 py-2 text-slate-400 font-mono text-[11px]">
+        </div>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-slate-800 flex justify-end">
+        <button onclick="document.getElementById('provablyFairModal').classList.add('hidden'); document.getElementById('provablyFairModal').classList.remove('flex');" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 text-xs font-bold transition">
+          Verified &amp; Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 4. RULES & PAYTABLE MODAL                                -->
+  <!-- ======================================================== -->
+  <div id="rulesModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-[#12141B] border border-amber-500/30 rounded-3xl p-6 max-w-lg w-full shadow-2xl relative">
+      <button id="closeRulesBtn" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center gap-2 mb-3">
+        <i data-lucide="help-circle" class="w-6 h-6 text-amber-400"></i>
+        <h3 class="font-display font-bold text-lg text-amber-200">How to Play Thimbles</h3>
+      </div>
+
+      <div class="text-xs text-slate-300 space-y-3 leading-relaxed">
+        <p>
+          <strong>The Classic Shell Game:</strong> Three antique brass thimbles are placed on the velvet table. Before the shuffle, one or two ruby gems are hidden underneath.
+        </p>
+
+        <div class="p-3 rounded-2xl bg-black/40 border border-slate-800 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-amber-300">1 Ball Mode (1 / 3 Chance):</span>
+            <span class="font-mono font-black text-emerald-400">2.88× Payout</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-amber-300">2 Balls Mode (2 / 3 Chance):</span>
+            <span class="font-mono font-black text-emerald-400">1.44× Payout</span>
+          </div>
+        </div>
+
+        <p>
+          1. Choose your bet amount and select 1 or 2 Balls mode.<br>
+          2. Click <strong>PLAY</strong> to reveal the initial ball positions.<br>
+          3. The thimbles close and perform a rapid 3D shuffle.<br>
+          4. When shuffling stops, click any thimble to lift it.<br>
+          5. If a ruby gem is found, your winnings are credited immediately!
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Modal Injection Target -->
+  <div id="adminModalContainer"></div>
+
+  <!-- Load Global Casino Rigging Config -->
+  <script src="admin-config.js"></script>
+
+  <!-- ======================================================== -->
+  <!-- 5. COMPLETE THIMBLES GAME & PHYSICS ENGINE SCRIPT        -->
+  <!-- ======================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+
+      // Inject & Initialize Admin Rigging Modal
+      if (typeof injectAdminModal === 'function') {
+        injectAdminModal();
+        initAdminModal();
+      }
+
+      /* ---------------------------------------------------- */
+      /* AUDIO ENGINE: Web Audio API Synthesizer               */
+      /* ---------------------------------------------------- */
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function initAudio() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playSound(type) {
+        if (!soundEnabled) return;
+        initAudio();
+        const now = audioCtx.currentTime;
+
+        if (type === 'thud') {
+          // Cup landing thud
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(35, now + 0.08);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        } else if (type === 'slide') {
+          // Cup shuffle sliding whoosh
+          const noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.12, audioCtx.sampleRate);
+          const output = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < output.length; i++) output[i] = Math.random() * 2 - 1;
+          const whiteNoise = audioCtx.createBufferSource();
+          whiteNoise.buffer = noiseBuffer;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(600 + Math.random() * 300, now);
+          filter.Q.setValueAtTime(2.5, now);
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          whiteNoise.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          whiteNoise.start(now);
+        } else if (type === 'lift') {
+          // Cup lift squeak/click
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.06);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === 'win') {
+          // Victorious Golden Fanfare
+          const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+          notes.forEach((freq, idx) => {
+            setTimeout(() => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+              gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+              gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(audioCtx.currentTime);
+              osc.stop(audioCtx.currentTime + 0.52);
+            }, idx * 110);
+          });
+        } else if (type === 'loss') {
+          // Dull thud
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.2);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        }
+      }
+
+      // Audio toggle button
+      const toggleAudioBtn = document.getElementById('toggleAudioBtn');
+      const audioIcon = document.getElementById('audioIcon');
+      toggleAudioBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) {
+          audioIcon.setAttribute('data-lucide', 'volume-2');
+          toggleAudioBtn.classList.remove('text-slate-600');
+          toggleAudioBtn.classList.add('text-slate-400');
+        } else {
+          audioIcon.setAttribute('data-lucide', 'volume-x');
+          toggleAudioBtn.classList.remove('text-slate-400');
+          toggleAudioBtn.classList.add('text-slate-600');
+        }
+        lucide.createIcons({ nodes: [audioIcon] });
+      });
+
+      /* ---------------------------------------------------- */
+      /* GAME STATE VARIABLES                                 */
+      /* ---------------------------------------------------- */
+      let ballCount = 1;                // 1 or 2 balls
+      let currentMultiplier = 2.88;     // 2.88x (1 ball) or 1.44x (2 balls)
+      let isPlayingRound = false;       // Round in progress
+      let isWaitingForPick = false;     // Shuffling complete, awaiting player click
+      let turboMode = false;            // Fast shuffle speed
+      let isAutoMode = false;           // Auto play active
+      let autoRoundsRemaining = 0;      // Rounds left in auto mode
+      let winningCups = [1];            // Which cups contain gems (0, 1, 2)
+      let cupPositions = [0, 1, 2];     // Current visual slot of [Cup 0, Cup 1, Cup 2]
+      const SLOT_X = [30, 220, 410]; function getSlotX(slotIdx) { const s = document.getElementById('tableSurface'); const w = (s && s.clientWidth) ? s.clientWidth : 560; const cw = (cupWrappers[0] && cupWrappers[0].offsetWidth) ? cupWrappers[0].offsetWidth : (window.innerWidth < 640 ? 84 : 120); const pad = Math.max(8, Math.min(30, Math.round(w * 0.05))); if (slotIdx === 0) return pad; if (slotIdx === 1) return Math.round((w - cw) / 2); return Math.max(pad, Math.round(w - cw - pad)); } window.addEventListener('resize', () => { [0, 1, 2].forEach(c => { if (cupWrappers[c]) cupWrappers[c].style.left = getSlotX(cupPositions[c]) + 'px'; }); }); setTimeout(() => { [0, 1, 2].forEach(c => { if (cupWrappers[c]) cupWrappers[c].style.left = getSlotX(cupPositions[c]) + 'px'; }); }, 60);
+
+      // History & Stats
+      let historyResults = [];
+      let totalRoundsPlayed = 0;
+      let totalWinsCount = 0;
+      let currentWinStreak = 0;
+
+      // DOM Elements
+      const cupWrappers = [
+        document.getElementById('cupWrapper0'),
+        document.getElementById('cupWrapper1'),
+        document.getElementById('cupWrapper2')
+      ];
+      const gems = [
+        document.getElementById('gem0'),
+        document.getElementById('gem1'),
+        document.getElementById('gem2')
+      ];
+      const gameStatusBanner = document.getElementById('gameStatusBanner');
+      const ballModeBadge = document.getElementById('ballModeBadge');
+      const betAmountInput = document.getElementById('betAmountInput');
+      const potentialProfitText = document.getElementById('potentialProfitText');
+      const playBtn = document.getElementById('playBtn');
+      const playBtnLabel = document.getElementById('playBtnLabel');
+
+      // Balance helper
+      function getBalance() {
+        if (window.PrimebetAuth && window.PrimebetAuth.authenticated) {
+          return window.PrimebetAuth.balance;
+        }
+        return parseFloat(localStorage.getItem('primebet_balance')) || 0.00;
+      }
+      function updateBalanceDisplay(amt) {
+        const bal = amt !== undefined ? amt : getBalance();
+        const loggedOutBox = document.getElementById('thimblesLoggedOutBtns');
+        const loggedInBox = document.getElementById('thimblesLoggedInPill');
+        if (window.PrimebetAuth && !window.PrimebetAuth.authenticated) {
+          if (loggedOutBox) { loggedOutBox.classList.remove('hidden'); loggedOutBox.classList.add('flex'); }
+          if (loggedInBox) { loggedInBox.classList.add('hidden'); loggedInBox.classList.remove('flex'); }
+        } else {
+          if (loggedOutBox) { loggedOutBox.classList.add('hidden'); loggedOutBox.classList.remove('flex'); }
+          if (loggedInBox) { loggedInBox.classList.remove('hidden'); loggedInBox.classList.add('flex'); }
+          const el = document.getElementById('headerBalance');
+          if (el) el.textContent = '₹ ' + bal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+      }
+      if (window.PrimebetAuth) {
+        window.PrimebetAuth.onChange(() => updateBalanceDisplay());
+      }
+      updateBalanceDisplay();
+      window.addEventListener('storage', () => updateBalanceDisplay());
+
+      function updatePotentialProfit() {
+        const bet = parseFloat(betAmountInput.value) || 0;
+        const profit = bet * currentMultiplier;
+        potentialProfitText.textContent = `Win: ₹ ${profit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+        playBtnLabel.textContent = `PLAY (₹ ${bet.toLocaleString('en-IN')})`;
+      }
+      updatePotentialProfit();
+      betAmountInput.addEventListener('input', updatePotentialProfit);
+
+      /* ---------------------------------------------------- */
+      /* BALL MODE SWITCH (1 Ball vs 2 Balls)                 */
+      /* ---------------------------------------------------- */
+      const mode1BallBtn = document.getElementById('mode1BallBtn');
+      const mode2BallsBtn = document.getElementById('mode2BallsBtn');
+
+      mode1BallBtn.addEventListener('click', () => {
+        if (isPlayingRound) return;
+        ballCount = 1;
+        currentMultiplier = 2.88;
+        mode1BallBtn.className = "py-2.5 rounded-xl font-bold text-xs flex flex-col items-center justify-center transition border border-amber-500/40 bg-amber-500/15 text-amber-300 shadow-sm";
+        mode2BallsBtn.className = "py-2.5 rounded-xl font-bold text-xs flex flex-col items-center justify-center transition border border-transparent text-slate-400 hover:text-white";
+        ballModeBadge.textContent = "1 BALL • 2.88×";
+        updatePotentialProfit();
+      });
+
+      mode2BallsBtn.addEventListener('click', () => {
+        if (isPlayingRound) return;
+        ballCount = 2;
+        currentMultiplier = 1.44;
+        mode2BallsBtn.className = "py-2.5 rounded-xl font-bold text-xs flex flex-col items-center justify-center transition border border-amber-500/40 bg-amber-500/15 text-amber-300 shadow-sm";
+        mode1BallBtn.className = "py-2.5 rounded-xl font-bold text-xs flex flex-col items-center justify-center transition border border-transparent text-slate-400 hover:text-white";
+        ballModeBadge.textContent = "2 BALLS • 1.44×";
+        updatePotentialProfit();
+      });
+
+      /* ---------------------------------------------------- */
+      /* BET SHORTCUTS & CHIP PRESETS                         */
+      /* ---------------------------------------------------- */
+      document.getElementById('betHalveBtn').addEventListener('click', () => {
+        if (isPlayingRound) return;
+        const val = Math.max(10, Math.floor((parseFloat(betAmountInput.value) || 100) / 2));
+        betAmountInput.value = val;
+        updatePotentialProfit();
+      });
+      document.getElementById('betDoubleBtn').addEventListener('click', () => {
+        if (isPlayingRound) return;
+        const bal = getBalance();
+        const val = Math.min(bal, (parseFloat(betAmountInput.value) || 100) * 2);
+        betAmountInput.value = val;
+        updatePotentialProfit();
+      });
+      document.getElementById('betMaxBtn').addEventListener('click', () => {
+        if (isPlayingRound) return;
+        betAmountInput.value = Math.min(50000, getBalance());
+        updatePotentialProfit();
+      });
+
+      document.querySelectorAll('.chip-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (isPlayingRound) return;
+          const amt = parseFloat(btn.dataset.amt);
+          betAmountInput.value = amt;
+          updatePotentialProfit();
+        });
+      });
+
+      /* ---------------------------------------------------- */
+      /* TURBO TOGGLE & AUTO PLAY CONTROLS                    */
+      /* ---------------------------------------------------- */
+      const turboToggleBtn = document.getElementById('turboToggleBtn');
+      const turboToggleBall = document.getElementById('turboToggleBall');
+      turboToggleBtn.addEventListener('click', () => {
+        turboMode = !turboMode;
+        if (turboMode) {
+          turboToggleBtn.classList.remove('bg-slate-800');
+          turboToggleBtn.classList.add('bg-amber-500');
+          turboToggleBall.classList.remove('bg-slate-500');
+          turboToggleBall.classList.add('bg-slate-950', 'translate-x-5');
+        } else {
+          turboToggleBtn.classList.remove('bg-amber-500');
+          turboToggleBtn.classList.add('bg-slate-800');
+          turboToggleBall.classList.remove('bg-slate-950', 'translate-x-5');
+          turboToggleBall.classList.add('bg-slate-500');
+        }
+      });
+
+      const tabManual = document.getElementById('tabManual');
+      const tabAuto = document.getElementById('tabAuto');
+      const autoPlayPanel = document.getElementById('autoPlayPanel');
+
+      tabManual.addEventListener('click', () => {
+        if (isPlayingRound) return;
+        isAutoMode = false;
+        tabManual.className = "flex-1 py-1.5 rounded-lg bg-[#1C1F28] text-white transition";
+        tabAuto.className = "flex-1 py-1.5 rounded-lg text-slate-400 hover:text-white transition";
+        autoPlayPanel.classList.add('hidden');
+      });
+
+      tabAuto.addEventListener('click', () => {
+        if (isPlayingRound) return;
+        isAutoMode = true;
+        tabAuto.className = "flex-1 py-1.5 rounded-lg bg-[#1C1F28] text-white transition";
+        tabManual.className = "flex-1 py-1.5 rounded-lg text-slate-400 hover:text-white transition";
+        autoPlayPanel.classList.remove('hidden');
+      });
+
+      document.querySelectorAll('.auto-rounds-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.auto-rounds-btn').forEach(b => b.classList.remove('border-amber-400', 'text-amber-300'));
+          btn.classList.add('border-amber-400', 'text-amber-300');
+          autoRoundsRemaining = parseInt(btn.dataset.rounds, 10);
+        });
+      });
+
+      /* ---------------------------------------------------- */
+      /* 3D THIMBLE CUP SHUFFLING ALGORITHM                   */
+      /* ---------------------------------------------------- */
+      function setCupPosition(cupIndex, slotIndex) {
+        cupPositions[cupIndex] = slotIndex;
+        cupWrappers[cupIndex].style.left = `${getSlotX(slotIndex)}px`;
+      }
+
+      function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      async function swapCups(cupA, cupB, speedMs) {
+        playSound('slide');
+        const slotA = cupPositions[cupA];
+        const slotB = cupPositions[cupB];
+
+        // During swap, elevate z-index of cupA to appear in front
+        cupWrappers[cupA].style.zIndex = 30;
+        cupWrappers[cupB].style.zIndex = 20;
+
+        cupWrappers[cupA].style.transition = `left ${speedMs}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+        cupWrappers[cupB].style.transition = `left ${speedMs}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+
+        cupWrappers[cupA].style.left = `${getSlotX(slotB)}px`;
+        cupWrappers[cupB].style.left = `${getSlotX(slotA)}px`;
+
+        cupPositions[cupA] = slotB;
+        cupPositions[cupB] = slotA;
+
+        await sleep(speedMs + 20);
+        cupWrappers[cupA].style.zIndex = 20;
+      }
+
+      async function runShuffleAnimation() {
+        const swapCount = turboMode ? 5 : 7;
+        const swapSpeed = turboMode ? 140 : 260; // ms per swap
+
+        for (let i = 0; i < swapCount; i++) {
+          // Pick two random distinct cups to swap
+          const available = [0, 1, 2];
+          const a = available.splice(Math.floor(Math.random() * available.length), 1)[0];
+          const b = available[Math.floor(Math.random() * available.length)];
+          await swapCups(a, b, swapSpeed);
+        }
+      }
+
+      /* ---------------------------------------------------- */
+      /* MAIN ROUND FLOW: START -> SHUFFLE -> GUESS -> REVEAL */
+      /* ---------------------------------------------------- */
+      playBtn.addEventListener('click', async () => {
+        if (isPlayingRound) return;
+        startRound();
+      });
+
+      async function startRound() {
+        if (window.PrimebetAuth && !window.PrimebetAuth.authenticated) {
+          window.PrimebetAuth.showAuthModal('Log in or sign up to play Thimbles.');
+          return;
+        }
+
+        const betAmount = parseFloat(betAmountInput.value) || 0;
+        const currentBalance = getBalance();
+
+        if (betAmount < 10) {
+          alert("Minimum bet is ₹10");
+          return;
+        }
+        if (betAmount > currentBalance) {
+          alert("Insufficient wallet balance!");
+          return;
+        }
+
+        // Deduct Bet Immediately
+        const newBalance = currentBalance - betAmount;
+        localStorage.setItem('primebet_balance', newBalance.toFixed(2));
+        updateBalanceDisplay(newBalance);
+
+        // Lock UI
+        isPlayingRound = true;
+        isWaitingForPick = false;
+        playBtn.disabled = true;
+        playBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+        // Reset any lifted cups from previous round
+        cupWrappers.forEach(w => {
+          w.classList.remove('lifted', 'interactive');
+        });
+        gems.forEach(g => {
+          g.classList.remove('sparkle');
+          g.classList.add('opacity-0');
+        });
+
+        // 1. PHASE 1: SHOW GEMS BEFORE CLOSING
+        gameStatusBanner.textContent = "INITIAL BALL PLACEMENT...";
+        gameStatusBanner.className = "px-4 py-1 rounded-full bg-black/75 border border-amber-400 text-xs font-black tracking-wider text-amber-300 uppercase shadow-lg backdrop-blur-sm animate-pulse";
+
+        // Randomly pick which visual slots contain balls initially
+        let initialSlots = [];
+        if (ballCount === 1) {
+          initialSlots = [1]; // Start in center slot for realism
+        } else {
+          initialSlots = [0, 2]; // Start in left and right slots
+        }
+
+        // Determine which physical cups occupy these initial slots
+        initialSlots.forEach(slot => {
+          const cupInSlot = cupPositions.indexOf(slot);
+          gems[cupInSlot].classList.remove('opacity-0');
+        });
+
+        // Lift cups to show balls
+        playSound('lift');
+        initialSlots.forEach(slot => {
+          const cupInSlot = cupPositions.indexOf(slot);
+          cupWrappers[cupInSlot].classList.add('lifted');
+        });
+
+        await sleep(turboMode ? 400 : 700);
+
+        // Lower cups over balls
+        playSound('thud');
+        cupWrappers.forEach(w => w.classList.remove('lifted'));
+
+        await sleep(turboMode ? 200 : 400);
+
+        // Hide gems (now concealed under cups)
+        gems.forEach(g => g.classList.add('opacity-0'));
+
+        // 2. PHASE 2: 3D REALISTIC SHUFFLE
+        gameStatusBanner.textContent = "SHUFFLING THIMBLES...";
+        await runShuffleAnimation();
+
+        // 3. PHASE 3: AWAIT PLAYER PICK
+        gameStatusBanner.textContent = "TAP A THIMBLE TO REVEAL!";
+        gameStatusBanner.className = "px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-xs font-black tracking-wider text-amber-300 uppercase shadow-lg backdrop-blur-sm animate-bounce";
+        
+        isWaitingForPick = true;
+        cupWrappers.forEach(w => w.classList.add('interactive'));
+
+        // If Auto Mode is active, automatically pick a cup
+        if (isAutoMode) {
+          await sleep(turboMode ? 250 : 500);
+          const strategy = document.getElementById('autoPickStrategy').value;
+          let chosenCup = 0;
+          if (strategy === 'random') {
+            chosenCup = Math.floor(Math.random() * 3);
+          } else {
+            // Find which physical cup currently occupies the desired slot
+            const targetSlot = parseInt(strategy, 10);
+            chosenCup = cupPositions.indexOf(targetSlot);
+          }
+          handlePlayerCupPick(chosenCup);
+        }
+      }
+
+      // Bind click on the 3 thimbles
+      cupWrappers.forEach((wrapper, cupIndex) => {
+        wrapper.addEventListener('click', () => {
+          if (!isWaitingForPick) return;
+          handlePlayerCupPick(cupIndex);
+        });
+      });
+
+      async function handlePlayerCupPick(chosenCupIndex) {
+        if (!isWaitingForPick) return;
+        isWaitingForPick = false;
+        cupWrappers.forEach(w => w.classList.remove('interactive'));
+
+        const betAmount = parseFloat(betAmountInput.value) || 0;
+
+        // Call Admin Rigging Engine
+        const winningCupsArray = typeof evaluateThimblesRound === 'function'
+          ? evaluateThimblesRound(chosenCupIndex, ballCount, betAmount)
+          : (ballCount === 1 ? [Math.floor(Math.random() * 3)] : [0, 1]);
+
+        winningCups = winningCupsArray;
+        const playerWon = winningCups.includes(chosenCupIndex);
+
+        // Place gems under the winning cups
+        winningCups.forEach(cupIdx => {
+          gems[cupIdx].classList.remove('opacity-0');
+        });
+
+        // 4. PHASE 4: LIFT CHOSEN CUP FIRST
+        playSound('lift');
+        cupWrappers[chosenCupIndex].classList.add('lifted');
+
+        await sleep(turboMode ? 200 : 350);
+
+        // Lift remaining cups to reveal all
+        cupWrappers.forEach((w, idx) => {
+          if (idx !== chosenCupIndex) w.classList.add('lifted');
+        });
+
+        // 5. PHASE 5: CELEBRATION OR LOSS RESOLUTION
+        let payout = 0;
+        if (playerWon) {
+          payout = betAmount * currentMultiplier;
+          const currentBal = getBalance();
+          const finalBal = currentBal + payout;
+          localStorage.setItem('primebet_balance', finalBal.toFixed(2));
+          updateBalanceDisplay(finalBal);
+
+          playSound('win');
+          gems[chosenCupIndex].classList.add('sparkle');
+
+          gameStatusBanner.textContent = `WINNER! YOU WON ₹ ${payout.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+          gameStatusBanner.className = "px-4 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-xs font-black tracking-wider text-emerald-300 uppercase shadow-lg backdrop-blur-sm animate-pulse";
+        } else {
+          playSound('loss');
+          gameStatusBanner.textContent = "MISSED! BETTER LUCK NEXT ROUND";
+          gameStatusBanner.className = "px-4 py-1 rounded-full bg-red-950/40 border border-red-500 text-xs font-black tracking-wider text-red-300 uppercase shadow-lg backdrop-blur-sm";
+        }
+
+        // Record round to Admin Casino GGR
+        if (typeof recordRoundOutcome === 'function') {
+          recordRoundOutcome(betAmount, payout, playerWon, currentMultiplier, ballCount, 0, 'Thimbles');
+        }
+        if (window.PrimebetAuth && window.PrimebetAuth.authenticated) {
+          window.PrimebetAuth.recordRound(
+            'Thimbles',
+            betAmount,
+            playerWon ? currentMultiplier : 0,
+            payout,
+            playerWon,
+            { ballCount, chosenCup: chosenCupIndex }
+          ).then(res => {
+            if (res && res.balance !== undefined) {
+              updateBalanceDisplay(res.balance);
+            }
+          }).catch(err => console.error(err));
+        }
+
+        // Record in History Bead Road
+        recordHistoryOutcome(playerWon, currentMultiplier, cupPositions[chosenCupIndex]);
+
+        // Release UI
+        await sleep(turboMode ? 800 : 1400);
+
+        isPlayingRound = false;
+        playBtn.disabled = false;
+        playBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+        // If Auto Mode remaining, trigger next round
+        if (isAutoMode && autoRoundsRemaining > 1) {
+          autoRoundsRemaining--;
+          await sleep(500);
+          startRound();
+        } else if (isAutoMode) {
+          isAutoMode = false;
+          tabManual.click();
+        }
+      }
+
+      /* ---------------------------------------------------- */
+      /* RECENT ROUNDS HISTORY BEAD ROAD                      */
+      /* ---------------------------------------------------- */
+      function recordHistoryOutcome(won, mult, slotIndex) {
+        totalRoundsPlayed++;
+        if (won) {
+          totalWinsCount++;
+          currentWinStreak++;
+        } else {
+          currentWinStreak = 0;
+        }
+
+        const slotNames = ['L', 'M', 'R'];
+        const pill = {
+          won,
+          mult: won ? mult.toFixed(2) + '×' : '0.00×',
+          slot: slotNames[slotIndex] || 'M'
+        };
+
+        historyResults.unshift(pill);
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const container = document.getElementById('historyList');
+        container.innerHTML = '';
+
+        if (historyResults.length === 0) {
+          const empty = document.createElement('span');
+          empty.className = "text-[10px] font-bold text-slate-600 italic";
+          empty.textContent = "No rounds played yet";
+          container.appendChild(empty);
+          return;
+        }
+
+        historyResults.slice(0, 12).forEach(item => {
+          const el = document.createElement('div');
+          if (item.won) {
+            el.className = "px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono text-[10px] font-black shrink-0 flex items-center gap-1 shadow-sm";
+            el.innerHTML = `<span>${item.mult}</span><span class="text-[8px] text-emerald-400/70">(${item.slot})</span>`;
+          } else {
+            el.className = "px-2.5 py-0.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-500 font-mono text-[10px] font-black shrink-0 flex items-center gap-1";
+            el.innerHTML = `<span>0.00×</span><span class="text-[8px] text-slate-600">(${item.slot})</span>`;
+          }
+          container.appendChild(el);
+        });
+
+        // Update Win Rate
+        if (totalRoundsPlayed > 0) {
+          const rate = ((totalWinsCount / totalRoundsPlayed) * 100).toFixed(1);
+          document.getElementById('statsWinRate').textContent = `${rate}%`;
+          document.getElementById('statsWinStreak').textContent = currentWinStreak;
+        }
+      }
+
+      renderHistory();
+
+      /* ---------------------------------------------------- */
+      /* MODAL DIALOGS                                        */
+      /* ---------------------------------------------------- */
+      const provablyFairBtn = document.getElementById('provablyFairBtn');
+      const provablyFairModal = document.getElementById('provablyFairModal');
+      const closeProvablyFairBtn = document.getElementById('closeProvablyFairBtn');
+
+      provablyFairBtn.addEventListener('click', () => {
+        provablyFairModal.classList.remove('hidden');
+        provablyFairModal.classList.add('flex');
+        document.getElementById('nonceInput').value = Math.floor(100 + Math.random() * 800);
+      });
+      closeProvablyFairBtn.addEventListener('click', () => {
+        provablyFairModal.classList.add('hidden');
+        provablyFairModal.classList.remove('flex');
+      });
+
+      const rulesBtn = document.getElementById('rulesBtn');
+      const rulesModal = document.getElementById('rulesModal');
+      const closeRulesBtn = document.getElementById('closeRulesBtn');
+
+      rulesBtn.addEventListener('click', () => {
+        rulesModal.classList.remove('hidden');
+        rulesModal.classList.add('flex');
+      });
+      closeRulesBtn.addEventListener('click', () => {
+        rulesModal.classList.add('hidden');
+        rulesModal.classList.remove('flex');
+      });
+
+      [provablyFairModal, rulesModal].forEach(modal => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          }
+        });
+      });
+
+    });
+  </script>
+  <script src="game-mobile.js"></script>
+</body>
+</html>

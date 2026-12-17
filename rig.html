@@ -1,0 +1,2415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Primebet99 — Master Rigging &amp; Odds Control [Windows Vista Edition]</title>
+  <link rel="icon" type="image/png" href="imgs/lotus999-logo.png">
+  <script src="admin-config.js"></script>
+  <style>
+    /* =========================================================================
+       WINDOWS VISTA / 7 CLASSIC AERO SYSTEM THEME
+       Authentic Aero Glass, Segoe UI, Beveled Controls, Trackbars & Property Sheets
+       ========================================================================= */
+    :root {
+      --vista-font: 'Segoe UI', Tahoma, Arial, sans-serif;
+      --vista-mono: 'Consolas', 'Lucida Console', monospace;
+
+      /* Vista Aero Glass Palette */
+      --aero-glass-top: rgba(220, 235, 250, 0.85);
+      --aero-glass-mid: rgba(160, 195, 230, 0.75);
+      --aero-glass-bot: rgba(120, 165, 205, 0.85);
+      --aero-border: #4D6D8B;
+
+      /* Dialog Page Surface */
+      --dlg-bg: #F0F2F5;
+      --dlg-surface: #FFFFFF;
+      --dlg-border: #A0B2C6;
+      --dlg-subtle: #E2E7ED;
+      --dlg-text: #1C2833;
+      --dlg-text-muted: #566573;
+
+      /* Classic Windows Control Colours */
+      --btn-border: #708599;
+      --btn-grad-top: #FFFFFF;
+      --btn-grad-mid1: #ECEFF2;
+      --btn-grad-mid2: #D4DCE4;
+      --btn-grad-bot: #E8EDF2;
+
+      /* Functional Accent Colours (kept clean and classic) */
+      --fair-green: #2E7D32;
+      --fair-bg: #E8F5E9;
+      --fair-border: #81C784;
+      --rigged-red: #C62828;
+      --rigged-bg: #FFEBEE;
+      --rigged-border: #E57373;
+      --amber-yellow: #B78103;
+      --amber-bg: #FFF9C4;
+      --amber-border: #FBC02D;
+      --violet-purple: #6A1B9A;
+      --violet-bg: #F3E5F5;
+      --violet-border: #BA68C8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #39526D;
+      background-image: 
+        radial-gradient(circle at 50% 20%, #4D6F93 0%, #2B3E52 65%, #182430 100%);
+      font-family: var(--vista-font);
+      font-size: 12px;
+      color: var(--dlg-text);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      -webkit-font-smoothing: subpixel-antialiased;
+    }
+
+    /* Outer Vista Window Frame */
+    .vista-window {
+      width: 100%;
+      max-width: 1240px;
+      background: var(--dlg-bg);
+      border: 1px solid #1B2B3A;
+      border-radius: 7px 7px 5px 5px;
+      box-shadow:
+        0 14px 40px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.4) inset,
+        0 0 15px rgba(100, 160, 220, 0.25);
+      overflow: hidden;
+      margin: 0 auto;
+    }
+
+    /* Aero Glass Titlebar */
+    .aero-titlebar {
+      position: relative;
+      background: linear-gradient(180deg, 
+        rgba(255, 255, 255, 0.6) 0%, 
+        rgba(255, 255, 255, 0.2) 40%, 
+        rgba(30, 70, 105, 0.25) 45%, 
+        rgba(20, 50, 80, 0.55) 100%),
+        linear-gradient(90deg, #3C668D 0%, #5487B2 45%, #345B7F 100%);
+      height: 34px;
+      padding: 0 8px 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #233C52;
+      user-select: none;
+    }
+
+    .aero-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 12px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8), 0 0 6px rgba(0, 0, 0, 0.5);
+      letter-spacing: 0.02em;
+    }
+
+    .vista-app-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, #FFB300, #D32F2F);
+      color: #FFF;
+      font-weight: 900;
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+
+    /* Window Control Buttons (Minimize, Maximize, Close) */
+    .aero-controls {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .aero-btn {
+      width: 28px;
+      height: 20px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 48%, rgba(0,0,0,0.2) 52%, rgba(255,255,255,0.2) 100%);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    .aero-btn:hover {
+      background: linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(200,230,255,0.4) 50%, rgba(130,190,240,0.5) 100%);
+      border-color: #A0C5E8;
+    }
+
+    .aero-btn.close {
+      width: 44px;
+      background: linear-gradient(180deg, #F39898 0%, #E24C4C 48%, #C62828 52%, #D32F2F 100%);
+      border-color: #8E1B1B;
+      font-size: 11px;
+    }
+
+    .aero-btn.close:hover {
+      background: linear-gradient(180deg, #FFB0B0 0%, #F44336 48%, #D32F2F 52%, #E53935 100%);
+      box-shadow: 0 0 6px rgba(244, 67, 54, 0.6);
+    }
+
+    /* Classic Vista Menu Bar */
+    .vista-menubar {
+      background: #F5F7FA;
+      border-bottom: 1px solid #D5DEE5;
+      padding: 3px 10px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11.5px;
+      color: #334455;
+    }
+
+    .vista-menu-item {
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 2px;
+    }
+
+    .vista-menu-item:hover {
+      background: #E5EEF7;
+      color: #0E355C;
+    }
+
+    /* Vista Explorer Command / Address Bar */
+    .vista-toolbar {
+      background: linear-gradient(180deg, #F8FAFC 0%, #E8EDF2 100%);
+      border-bottom: 1px solid #C4D0DC;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .address-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid #8FA3B8;
+      border-radius: 3px;
+      padding: 3px 8px;
+      font-size: 11.5px;
+      color: #33475B;
+      box-shadow: inset 1px 1px 2px rgba(0,0,0,0.08);
+      flex: 1;
+      max-width: 520px;
+    }
+
+    .nav-arrow-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid #99A8B6;
+      background: linear-gradient(180deg, #FFFFFF 0%, #D8E2EC 100%);
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      color: #2C4257;
+      cursor: pointer;
+    }
+
+    .nav-arrow-btn:hover {
+      background: linear-gradient(180deg, #FFFFFF 0%, #C4D9EC 100%);
+      border-color: #3B729E;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Wallet Box in Toolbar */
+    .wallet-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid #95A9BC;
+      border-radius: 3px;
+      padding: 2px 7px;
+      box-shadow: inset 1px 1px 2px rgba(0,0,0,0.06);
+    }
+
+    .wallet-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #486581;
+      text-transform: uppercase;
+    }
+
+    .wallet-value {
+      font-family: var(--vista-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1B5E20;
+    }
+
+    /* Standard Vista Beveled Buttons */
+    .mini-btn, .ctrl-btn, .preset-btn {
+      font-family: var(--vista-font);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #1A2836;
+      padding: 4px 10px;
+      border: 1px solid #738A9C;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #E9EDF1 48%, #D0D8E0 49%, #E4E9EF 100%);
+      box-shadow: inset 0 1px 0 #FFFFFF, 0 1px 1px rgba(0,0,0,0.12);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      user-select: none;
+      transition: border-color 0.1s;
+    }
+
+    .mini-btn:hover, .ctrl-btn:hover, .preset-btn:hover {
+      background: linear-gradient(180deg, #FDFEFF 0%, #E2EDF7 48%, #B8D6F2 49%, #CCE3F7 100%);
+      border-color: #3C7FB1;
+      color: #0B2A44;
+      box-shadow: inset 0 1px 0 #FFFFFF, 0 0 3px rgba(60, 127, 177, 0.4);
+    }
+
+    .mini-btn:active, .ctrl-btn:active, .preset-btn:active {
+      background: linear-gradient(180deg, #C2DCF2 0%, #90BEE0 48%, #6DA8D4 49%, #95C3E5 100%);
+      border-color: #245D88;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.25);
+    }
+
+    /* Colored Beveled Buttons (Keep original colour logic with Vista glass gloss) */
+    .ctrl-btn.active-emerald {
+      background: linear-gradient(180deg, #F0FAF0 0%, #D1EED3 48%, #A0DBA5 49%, #BCE5C0 100%);
+      border-color: #2E7D32;
+      color: #0E3D12;
+      font-weight: 700;
+    }
+
+    .ctrl-btn.active-crimson {
+      background: linear-gradient(180deg, #FDF2F2 0%, #F8CECE 48%, #E58787 49%, #F0ABAB 100%);
+      border-color: #C62828;
+      color: #5C0B0B;
+      font-weight: 700;
+    }
+
+    .ctrl-btn.active-amber {
+      background: linear-gradient(180deg, #FEFCE8 0%, #FEE59D 48%, #F8CE59 49%, #FDE48E 100%);
+      border-color: #B45309;
+      color: #592B04;
+      font-weight: 700;
+    }
+
+    .ctrl-btn.active-violet {
+      background: linear-gradient(180deg, #FBF8FF 0%, #E9DEFD 48%, #C7ADFB 49%, #DAC7FC 100%);
+      border-color: #6D28D9;
+      color: #360E70;
+      font-weight: 700;
+    }
+
+    .preset-btn.active {
+      background: linear-gradient(180deg, #FDF2F2 0%, #F8CECE 48%, #E58787 49%, #F0ABAB 100%);
+      border-color: #C62828;
+      color: #5C0B0B;
+      font-weight: 700;
+    }
+
+    /* Emergency Instant Crash Button */
+    .kill-btn {
+      width: 100%;
+      padding: 7px 14px;
+      font-family: var(--vista-font);
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: linear-gradient(180deg, #E57373 0%, #D32F2F 48%, #B71C1C 50%, #C62828 100%);
+      border: 1px solid #7F0000;
+      border-radius: 3px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 1px 2px rgba(0,0,0,0.25);
+      cursor: pointer;
+      margin-bottom: 12px;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.6);
+    }
+
+    .kill-btn:hover {
+      background: linear-gradient(180deg, #EF9A9A 0%, #F44336 48%, #C62828 50%, #D32F2F 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 0 6px rgba(211, 47, 47, 0.5);
+    }
+
+    /* Switch Button (Classic push-toggle) */
+    .switch-btn {
+      font-family: var(--vista-font);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 12px;
+      border: 1px solid #738A9C;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #ECEFF2 100%);
+      color: #475569;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 #FFF, 0 1px 1px rgba(0,0,0,0.1);
+    }
+
+    .switch-btn.on {
+      background: linear-gradient(180deg, #FFEBEE 0%, #FFCDD2 48%, #EF9A9A 50%, #FFCDD2 100%);
+      border-color: #C62828;
+      color: #B71C1C;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    /* Status Pills / Badges */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      font-family: var(--vista-font);
+      text-transform: uppercase;
+      border: 1px solid #90A4AE;
+      background: #ECEFF1;
+      color: #37474F;
+    }
+
+    .status-pill.fair {
+      background: var(--fair-bg);
+      color: var(--fair-green);
+      border-color: var(--fair-border);
+    }
+
+    .status-pill.rigged {
+      background: var(--rigged-bg);
+      color: var(--rigged-red);
+      border-color: var(--rigged-border);
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Main Content Area */
+    .container {
+      padding: 12px 14px 14px;
+      background: #F0F2F5;
+    }
+
+    /* Classic Windows Property Sheet Tabs */
+    .tabs-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #8FA3B8;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .primary-tablist {
+      display: flex;
+      gap: 3px;
+      margin-bottom: -1px;
+    }
+
+    .primary-tab {
+      background: linear-gradient(180deg, #FAFCFD 0%, #DCE5EC 100%);
+      border: 1px solid #8FA3B8;
+      border-bottom: 1px solid #8FA3B8;
+      border-radius: 4px 4px 0 0;
+      padding: 6px 14px;
+      font-family: var(--vista-font);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334E68;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .primary-tab:hover {
+      background: linear-gradient(180deg, #FFFFFF 0%, #E6EDF3 100%);
+      color: #0E355C;
+    }
+
+    .primary-tab[aria-selected="true"] {
+      background: #FFFFFF;
+      border-color: #627D98;
+      border-bottom: 2px solid #FFFFFF;
+      color: #0A2540;
+      font-weight: 700;
+      padding-top: 7px;
+    }
+
+    .tab-badge {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: #DCE5EC;
+      color: #334E68;
+      font-weight: 700;
+    }
+
+    .primary-tab[aria-selected="true"] .tab-badge {
+      background: #C62828;
+      color: #FFF;
+    }
+
+    .tabpanel[hidden] {
+      display: none !important;
+    }
+
+    /* Windows Vista Group Box (`fieldset` style) */
+    .card, .group-box {
+      background: #FFFFFF;
+      border: 1px solid #B0C4D6;
+      border-radius: 4px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #E2E8F0;
+      padding-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #102A43;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-desc {
+      font-size: 11px;
+      color: #627D98;
+      margin-top: 1px;
+    }
+
+    /* Fair vs Rigged 2-Option Radio Box */
+    .mode-switch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .mode-switch-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-card {
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      border-radius: 4px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--vista-font);
+      transition: border-color 0.15s;
+    }
+
+    .mode-card:hover {
+      border-color: #64748B;
+    }
+
+    .mode-card.fair-card.active {
+      background: #F1F8F1;
+      border-color: #2E7D32;
+      box-shadow: 0 1px 3px rgba(46, 125, 50, 0.15);
+    }
+
+    .mode-card.rigged-card.active {
+      background: #FFF5F5;
+      border-color: #C62828;
+      box-shadow: 0 1px 3px rgba(198, 40, 40, 0.15);
+    }
+
+    .mode-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .mode-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    .mode-card-desc {
+      font-size: 11px;
+      color: #475569;
+      line-height: 1.4;
+      margin-top: 2px;
+    }
+
+    .scope-note {
+      font-size: 10.5px;
+      color: #334155;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .mode-check {
+      font-size: 12px;
+      font-weight: 900;
+      color: transparent;
+    }
+
+    .mode-card.active .mode-check {
+      color: #0F172A;
+    }
+
+    .mode-icon-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 2px;
+      background: #E2E8F0;
+      color: #334155;
+    }
+
+    /* Rigged Config Layout (2 columns) */
+    .rig-config-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .rig-config-layout {
+        grid-template-columns: 1fr;
+      }
+      .vista-menubar { overflow-x: auto; white-space: nowrap; }
+      .primary-tablist { overflow-x: auto; max-width: 100%; }
+      .mode-selector-grid { grid-template-columns: 1fr !important; }
+    }
+
+    .card.locked-overlay {
+      opacity: 0.55;
+      pointer-events: none;
+      filter: grayscale(0.5);
+    }
+
+    /* Percentage Hero Box */
+    .percent-hero {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 3px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .percent-readout-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .percent-big {
+      font-family: var(--vista-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: #C62828;
+    }
+
+    .percent-win-counterpart {
+      font-size: 11px;
+      color: #334155;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      padding: 2px 6px;
+      border-radius: 2px;
+    }
+
+    /* Classic Windows Trackbar (Slider) */
+    .rig-slider {
+      width: 100%;
+      height: 18px;
+      appearance: none;
+      background: transparent;
+      outline: none;
+      cursor: pointer;
+      margin: 4px 0 2px;
+    }
+
+    .rig-slider::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 4px;
+      background: #D8DFE5;
+      border: 1px solid #94A3B8;
+      border-radius: 2px;
+      box-shadow: inset 1px 1px 1px rgba(0,0,0,0.15);
+    }
+
+    .rig-slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 12px;
+      height: 20px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #E3E8EC 45%, #C2CCD6 55%, #E5EBF0 100%);
+      border: 1px solid #64748B;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+      cursor: pointer;
+      margin-top: -9px;
+    }
+
+    .slider-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #64748B;
+      margin-bottom: 8px;
+    }
+
+    .preset-pills {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+      gap: 4px;
+    }
+
+    .preset-btn span {
+      display: block;
+      font-size: 9.5px;
+      color: #64748B;
+      font-weight: normal;
+    }
+
+    /* Controls & Toggles inside Group Boxes */
+    .control-group {
+      margin-bottom: 10px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      padding: 6px 10px;
+      border-radius: 3px;
+      margin-bottom: 6px;
+    }
+
+    .toggle-info strong {
+      display: block;
+      font-size: 11.5px;
+      color: #0F172A;
+    }
+
+    .toggle-info span {
+      font-size: 10.5px;
+      color: #64748B;
+    }
+
+    /* Games Matrix Grid */
+    .games-matrix {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px;
+    }
+
+    .game-tile {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 3px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .game-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .game-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    .game-rule-desc {
+      font-size: 10.5px;
+      color: #475569;
+    }
+
+    .game-tile-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px solid #E2E8F0;
+      font-size: 11px;
+    }
+
+    .open-game-link {
+      color: #0284C7;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .open-game-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Live 24/7 Subfilter Bar */
+    .live-subfilter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .subfilter-group {
+      display: inline-flex;
+      background: #E2E8F0;
+      padding: 2px;
+      border-radius: 3px;
+      border: 1px solid #CBD5E1;
+      gap: 2px;
+    }
+
+    .subfilter-btn {
+      font-family: var(--vista-font);
+      font-size: 11px;
+      font-weight: 600;
+      background: transparent;
+      border: none;
+      padding: 3px 10px;
+      border-radius: 2px;
+      cursor: pointer;
+      color: #334155;
+    }
+
+    .subfilter-btn.active {
+      background: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+      color: #0F172A;
+      font-weight: 700;
+    }
+
+    .live-panels-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .live-panels-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 950px) {
+      .live-panels-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Live Telemetry Banner */
+    .telemetry-banner {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 3px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 8px;
+    }
+
+    .tele-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .tele-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #64748B;
+    }
+
+    .tele-val {
+      font-family: var(--vista-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    /* Number Grid 0-9 for Colour Trading */
+    .num-grid-10 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .num-ball-btn {
+      font-family: var(--vista-font);
+      padding: 5px 4px;
+      border: 1px solid #94A3B8;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+      color: #0F172A;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .num-ball-btn small {
+      font-size: 9px;
+      color: #64748B;
+      font-weight: normal;
+    }
+
+    .num-ball-btn.green-num { border-left: 3px solid var(--fair-green); }
+    .num-ball-btn.red-num { border-left: 3px solid var(--rigged-red); }
+    .num-ball-btn.violet-num { border-left: 3px solid var(--violet-purple); }
+
+    .num-ball-btn.active {
+      background: linear-gradient(180deg, #FEFCE8 0%, #FEE08B 100%);
+      border-color: #B45309;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.15);
+    }
+
+    /* History Strips */
+    .history-strip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      padding: 6px 8px;
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 3px;
+      min-height: 28px;
+    }
+
+    .ct-chip {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--vista-font);
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFF;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    }
+
+    .ct-chip.green { background: #2E7D32; }
+    .ct-chip.red { background: #C62828; }
+    .ct-chip.violet-red { background: linear-gradient(135deg, #C62828 50%, #6A1B9A 50%); }
+    .ct-chip.violet-green { background: linear-gradient(135deg, #2E7D32 50%, #6A1B9A 50%); }
+
+    .av-chip {
+      font-family: var(--vista-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 2px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+    }
+
+    .av-chip.low { color: #0284C7; border-color: #BAE6FD; }
+    .av-chip.mid { color: #7C3AED; border-color: #DDD6FE; }
+    .av-chip.high { color: #DB2777; border-color: #FBCFE8; }
+
+    /* Classic Windows Input Field */
+    .input-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .text-input {
+      flex: 1;
+      background: #FFFFFF;
+      border: 1px solid #7F9DB9;
+      border-radius: 2px;
+      padding: 4px 6px;
+      font-family: var(--vista-font);
+      font-size: 11.5px;
+      color: #0F172A;
+      box-shadow: inset 1px 1px 1px rgba(0,0,0,0.1);
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: #3B729E;
+    }
+
+    /* Windows Status Bar at bottom of window */
+    .vista-statusbar {
+      background: linear-gradient(180deg, #F0F2F5 0%, #D8DFE5 100%);
+      border-top: 1px solid #B0BCC7;
+      padding: 3px 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: #334155;
+      user-select: none;
+    }
+
+    .statusbar-pane {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      padding: 2px 8px;
+      border-radius: 2px;
+      font-family: var(--vista-font);
+      box-shadow: inset 1px 1px 1px rgba(0,0,0,0.06);
+    }
+
+    /* Toast Notification (Classic balloon/toast style) */
+    .toast-status {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 100;
+      background: #FFFFE1;
+      border: 1px solid #000000;
+      color: #000000;
+      padding: 8px 14px;
+      font-size: 11.5px;
+      font-family: var(--vista-font);
+      border-radius: 3px;
+      box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: all 0.15s ease;
+    }
+
+    .toast-status.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- WINDOWS VISTA APPLICATION WINDOW -->
+  <div class="vista-window">
+
+    <!-- 1. Aero Glass Titlebar -->
+    <header class="aero-titlebar">
+      <div class="aero-title-left">
+        <div class="vista-app-icon">99</div>
+        <span>Primebet99 Rig Management Console [Service Pack 2]</span>
+      </div>
+      <div class="aero-controls">
+        <button type="button" class="aero-btn" title="Minimize">_</button>
+        <button type="button" class="aero-btn" aria-label="Maximize" title="Maximize"><svg aria-hidden="true" width="10" height="10" style="pointer-events:none;" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="1"/></svg></button>
+        <button type="button" class="aero-btn close" title="Close">✕</button>
+      </div>
+    </header>
+
+    <!-- 2. Classic Vista Menu Bar -->
+    <nav class="vista-menubar" aria-label="Menu">
+      <span class="vista-menu-item" onclick="window.location.href='index.html'">File (Lobby)</span>
+      <span class="vista-menu-item" onclick="activateAllFairMode()">Action (Reset Fair)</span>
+      <span class="vista-menu-item" onclick="pollLiveGamesTelemetry()">View (Refresh)</span>
+      <span class="vista-menu-item" onclick="showToast('Primebet99 Administrative Rig Service v2.4 (Build 6002)')">Help</span>
+    </nav>
+
+    <!-- 3. Explorer Toolbar / Address Bar -->
+    <div class="vista-toolbar">
+      <div style="display:flex; align-items:center; gap:5px;">
+        <button type="button" class="nav-arrow-btn" onclick="history.back()" title="Back">⯇</button>
+        <button type="button" class="nav-arrow-btn" onclick="history.forward()" title="Forward">⯈</button>
+      </div>
+
+      <div class="address-bar">
+        <span><svg aria-hidden="true" width="13" height="13" style="vertical-align:-2px;color:#D97706;flex-shrink:0;pointer-events:none;" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg></span>
+        <span>Control Panel ▸ Administrative Tools ▸ <strong>Primebet99 Odds &amp; Rig Controller</strong></span>
+      </div>
+
+      <div class="toolbar-right">
+        <div class="wallet-bar">
+          <span class="wallet-label">Wallet:</span>
+          <span id="walletDisplay" class="wallet-value">₹0.00</span>
+          <button type="button" class="mini-btn" onclick="setQuickWallet(0)">₹0</button>
+          <button type="button" class="mini-btn" onclick="setQuickWallet(5000)">₹5K</button>
+          <button type="button" class="mini-btn" onclick="setQuickWallet(50000)">₹50K</button>
+          <button type="button" class="mini-btn" onclick="setQuickWallet(100000)">₹1L</button>
+        </div>
+
+        <a href="index.html" class="mini-btn"><svg aria-hidden="true" width="12" height="12" style="vertical-align:-1.5px;flex-shrink:0;pointer-events:none;" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg> Lobby</a>
+        <a href="colour-trading.html" target="_blank" class="mini-btn"><svg aria-hidden="true" width="12" height="12" style="vertical-align:-1.5px;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.5" fill="currentColor"/><circle cx="15" cy="10" r="1.5" fill="currentColor"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/></svg> Colour Trading</a>
+        <a href="aviator.html" target="_blank" class="mini-btn"><svg aria-hidden="true" width="12" height="12" style="vertical-align:-1.5px;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"/></svg> Aviator</a>
+      </div>
+    </div>
+
+    <!-- 4. Dialog Body Area with Property Tabs -->
+    <main class="container">
+      
+      <!-- Primary Property Sheet Tabs -->
+      <div class="tabs-header">
+        <div class="primary-tablist" role="tablist" aria-label="Rigging Control Categories">
+          <button
+            type="button"
+            role="tab"
+            id="tab-btn-nonlive"
+            aria-selected="true"
+            aria-controls="panel-nonlive"
+            tabindex="0"
+            class="primary-tab"
+            onclick="switchMainTab('nonlive')">
+            <svg aria-hidden="true" width="13" height="13" style="vertical-align:-2px;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="5"/><path stroke-linecap="round" d="M6 12h4M8 10v4"/><circle cx="15.5" cy="10.5" r="1" fill="currentColor"/><circle cx="17.5" cy="13.5" r="1" fill="currentColor"/></svg> Non-Live Games (Fair / Rigged %)
+            <span id="nonLiveTabBadge" class="tab-badge">FAIR</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-btn-live"
+            aria-selected="false"
+            aria-controls="panel-live"
+            tabindex="-1"
+            class="primary-tab"
+            onclick="switchMainTab('live')">
+            <svg aria-hidden="true" width="10" height="10" style="vertical-align:-1px;color:#EF4444;flex-shrink:0;pointer-events:none;" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="5"/></svg> Live 24/7 Games (Colour &amp; Aviator)
+            <span id="liveTabBadge" class="tab-badge">2 PANELS</span>
+          </button>
+        </div>
+
+        <button type="button" class="ctrl-btn active-emerald" onclick="activateAllFairMode()">
+          <svg aria-hidden="true" width="10" height="10" style="vertical-align:-1px;color:#16A34A;flex-shrink:0;pointer-events:none;" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="5"/></svg> Reset Every Game (Non-Live + Live) to 100% Fair
+        </button>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- TAB 1: NON-LIVE GAMES (FAIR vs RIGGED % FOR NON-LIVE ONLY)        -->
+      <!-- ================================================================= -->
+      <section id="panel-nonlive" role="tabpanel" aria-labelledby="tab-btn-nonlive" class="tabpanel">
+        
+        <!-- Mode Switch: Fair vs Rigged -->
+        <div class="mode-switch-grid">
+          <button type="button" id="cardFairMode" class="mode-card fair-card active" onclick="selectMainMode('fair')">
+            <div class="mode-card-top">
+              <span class="mode-icon-badge"><svg aria-hidden="true" width="9" height="9" style="vertical-align:-1px;color:#16A34A;flex-shrink:0;pointer-events:none;" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="5"/></svg> Natural RNG</span>
+              <span class="mode-check">✓</span>
+            </div>
+            <div class="mode-card-title">FAIR PROBABILITY</div>
+            <p class="mode-card-desc">
+              All games run on natural mathematical probability. Clears house traps and resets both Non-Live and Live games to standard odds.
+            </p>
+            <div class="scope-note">Scope: All Games (Non-Live &amp; Live) set to 100% Fair</div>
+          </button>
+
+          <button type="button" id="cardRiggedMode" class="mode-card rigged-card" onclick="selectMainMode('rigged')">
+            <div class="mode-card-top">
+              <span class="mode-icon-badge"><svg aria-hidden="true" width="9" height="9" style="vertical-align:-1px;color:#EF4444;flex-shrink:0;pointer-events:none;" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="5"/></svg> Rigged % Mode</span>
+              <span class="mode-check">✓</span>
+            </div>
+            <div class="mode-card-title">RIGGED PROBABILITY (% CONTROL)</div>
+            <p class="mode-card-desc">
+              Specify what % (0%–100%) of games are rigged against the player. Applies strictly to Non-Live Games (Live games have separate panel).
+            </p>
+            <div class="scope-note">Scope: Mines, Plinko, Dice, Hi-Lo &amp; Thimbles Only</div>
+          </button>
+        </div>
+
+        <!-- Rigged % Slider & Traps -->
+        <div class="rig-config-layout">
+          <!-- Left: How % Non-Live Rigged Will Be -->
+          <div id="nonLivePercentCard" class="card locked-overlay">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title"><svg aria-hidden="true" width="14" height="14" style="vertical-align:-2px;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Non-Live Rigged Percentage</h2>
+                <p class="card-desc">House intervention rate for Mines, Plinko, Dice, Hi-Lo, and Thimbles.</p>
+              </div>
+              <span id="nonLiveScopePill" class="status-pill rigged">NON-LIVE ONLY</span>
+            </div>
+
+            <div class="percent-hero">
+              <div class="percent-readout-row">
+                <div>
+                  <div style="font-size:10px; font-weight:700; color:#64748B; text-transform:uppercase;">Intervention Rate</div>
+                  <div id="nonLiveRiggedPercentDisplay" class="percent-big">50% RIGGED</div>
+                </div>
+                <div id="nonLiveWinCounterpart" class="percent-win-counterpart">
+                  Player Win: <strong>50%</strong>
+                </div>
+              </div>
+
+              <input
+                type="range"
+                id="nonLiveRigSlider"
+                class="rig-slider"
+                min="0"
+                max="100"
+                step="1"
+                value="50"
+                aria-label="How percent non-live games will be rigged"
+                oninput="onNonLiveSliderInput(this.value)"
+                onchange="onNonLiveSliderChange(this.value)">
+
+              <div class="slider-scale">
+                <span>0% (Fair)</span>
+                <span>25%</span>
+                <span>50%</span>
+                <span>75%</span>
+                <span>100% (Bust)</span>
+              </div>
+
+              <div class="preset-pills">
+                <button type="button" class="preset-btn" data-rig-pct="15" onclick="setNonLiveRigPercent(15)">
+                  15% Rigged
+                  <span>85% Win</span>
+                </button>
+                <button type="button" class="preset-btn" data-rig-pct="35" onclick="setNonLiveRigPercent(35)">
+                  35% Rigged
+                  <span>65% Win</span>
+                </button>
+                <button type="button" class="preset-btn" data-rig-pct="50" onclick="setNonLiveRigPercent(50)">
+                  50% Rigged
+                  <span>50% Split</span>
+                </button>
+                <button type="button" class="preset-btn" data-rig-pct="75" onclick="setNonLiveRigPercent(75)">
+                  75% Rigged
+                  <span>25% Win</span>
+                </button>
+                <button type="button" class="preset-btn" data-rig-pct="90" onclick="setNonLiveRigPercent(90)">
+                  90% Rigged
+                  <span>10% Win</span>
+                </button>
+                <button type="button" class="preset-btn" data-rig-pct="100" onclick="setNonLiveRigPercent(100)">
+                  100% Rigged
+                  <span>0% Scam</span>
+                </button>
+              </div>
+            </div>
+
+            <div style="font-size:11px; color:#64748B; display:flex; justify-content:space-between; gap:6px;">
+              <span>Total Picks: <strong id="statTotalPicks" style="color:#0F172A;">0</strong></span>
+              <span>Rigged Interventions: <strong id="statRiggedPicks" style="color:#C62828;">0</strong></span>
+            </div>
+          </div>
+
+          <!-- Right: Instant Overrides & Traps -->
+          <div id="nonLiveTrapsCard" class="card locked-overlay">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title"><svg aria-hidden="true" width="14" height="14" style="vertical-align:-2px;color:#D97706;flex-shrink:0;pointer-events:none;" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Instant Overrides &amp; Traps</h2>
+                <p class="card-desc">Force next outcome or cap maximum safe picks.</p>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Next Round Override:</span>
+                <span id="nonLiveForceLabel" style="font-weight:700; color:#2E7D32;">NONE</span>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="btnForceNone" class="ctrl-btn active-emerald" onclick="setNonLiveForce('none')">
+                  Normal (% Slider)
+                </button>
+                <button type="button" id="btnForceWin" class="ctrl-btn" onclick="setNonLiveForce('force_win')">
+                  <svg aria-hidden="true" width="12" height="12" style="vertical-align:-1.5px;color:#0EA5E9;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="6 3 18 3 22 9 12 22 2 9 6 3"/></svg> Force Win
+                </button>
+                <button type="button" id="btnForceMine" class="ctrl-btn" onclick="setNonLiveForce('force_mine')">
+                  <svg aria-hidden="true" width="12" height="12" style="vertical-align:-1.5px;color:#EF4444;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="13" r="7"/><path d="M16 8l3-3m0 0h-2.5M19 5v2.5"/></svg> Force Mine/Loss
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Mines Max Safe Steps Cap:</span>
+                <span id="minesCapLabel" style="font-weight:700;">UNLIMITED</span>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="ctrl-btn mines-cap-btn" data-cap="0" onclick="setMinesCap(0)">No Cap</button>
+                <button type="button" class="ctrl-btn mines-cap-btn" data-cap="1" onclick="setMinesCap(1)">Max 1</button>
+                <button type="button" class="ctrl-btn mines-cap-btn" data-cap="2" onclick="setMinesCap(2)">Max 2</button>
+                <button type="button" class="ctrl-btn mines-cap-btn" data-cap="3" onclick="setMinesCap(3)">Max 3</button>
+                <button type="button" class="ctrl-btn mines-cap-btn" data-cap="5" onclick="setMinesCap(5)">Max 5</button>
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <strong>High-Roller Trap (Bets &ge; ₹2,000)</strong>
+                <span>Forces loss when stake is ₹2,000 or greater</span>
+              </div>
+              <button type="button" id="btnNonLiveHighRoller" class="switch-btn" onclick="toggleNonLiveHighRoller()">OFF</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Affected Non-Live Games Matrix -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title"><svg aria-hidden="true" width="14" height="14" style="vertical-align:-2px;color:#E11D48;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg> Non-Live Games Controlled by This Tab</h2>
+              <p class="card-desc">Every game below reads the Non-Live Fair / Rigged % configuration in real time.</p>
+            </div>
+          </div>
+
+          <div class="games-matrix">
+            <div class="game-tile">
+              <div>
+                <div class="game-tile-top">
+                  <span class="game-name"><svg aria-hidden="true" width="13" height="13" style="vertical-align:-2px;color:#EF4444;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="13" r="7"/><path d="M16 8l3-3m0 0h-2.5M19 5v2.5"/></svg> Mines</span>
+                  <span class="status-pill fair nonlive-game-pill">FAIR RNG</span>
+                </div>
+                <p class="game-rule-desc">Relocates mines or safe gems dynamically at the Non-Live Rigged %.</p>
+              </div>
+              <div class="game-tile-footer">
+                <span class="nonlive-rate-label" style="color:#64748B;">25-Tile Grid</span>
+                <a href="mines.html" target="_blank" class="open-game-link">Play Mines <svg aria-hidden="true" width="11" height="11" style="vertical-align:-1px;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></svg></a>
+              </div>
+            </div>
+
+            <div class="game-tile">
+              <div>
+                <div class="game-tile-top">
+                  <span class="game-name"><svg aria-hidden="true" width="13" height="13" style="vertical-align:-2px;color:#8B5CF6;flex-shrink:0;pointer-events:none;" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/></svg> Plinko</span>
+                  <span class="status-pill fair nonlive-game-pill">FAIR RNG</span>
+                </div>
+                <p class="game-rule-desc">Steers ball drop to low center buckets according to Rigged %.</p>
+              </div>
+              <div class="game-tile-footer">
+                <span class="nonlive-rate-label" style="color:#64748B;">Binomial Board</span>
+                <a href="plinko.html" target="_blank" class="open-game-link">Play Plinko <svg aria-hidden="true" width="11" height="11" style="vertical-align:-1px;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></svg></a>
+              </div>
+            </div>
+
+            <div class="game-tile">
+              <div>
+                <div class="game-tile-top">
+                  <span class="game-name"><svg aria-hidden="true" width="13" height="13" style="vertical-align:-2px;color:#6366F1;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/></svg> Dice</span>
+                  <span class="status-pill fair nonlive-game-pill">FAIR RNG</span>
+                </div>
+                <p class="game-rule-desc">Rolls over/under target outcomes using configured Rigged %.</p>
+              </div>
+              <div class="game-tile-footer">
+                <span class="nonlive-rate-label" style="color:#64748B;">0.01–99.99 Roll</span>
+                <a href="dice.html" target="_blank" class="open-game-link">Play Dice <svg aria-hidden="true" width="11" height="11" style="vertical-align:-1px;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></svg></a>
+              </div>
+            </div>
+
+            <div class="game-tile">
+              <div>
+                <div class="game-tile-top">
+                  <span class="game-name"><svg aria-hidden="true" width="13" height="13" style="vertical-align:-2px;color:#EC4899;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><polygon points="12 8 15 12 12 16 9 12" fill="currentColor"/></svg> Hi-Lo Cards</span>
+                  <span class="status-pill fair nonlive-game-pill">FAIR RNG</span>
+                </div>
+                <p class="game-rule-desc">Draws cards higher or lower against player choice at Rigged %.</p>
+              </div>
+              <div class="game-tile-footer">
+                <span class="nonlive-rate-label" style="color:#64748B;">52-Card Deck</span>
+                <a href="hilo.html" target="_blank" class="open-game-link">Play Hi-Lo <svg aria-hidden="true" width="11" height="11" style="vertical-align:-1px;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></svg></a>
+              </div>
+            </div>
+
+            <div class="game-tile">
+              <div>
+                <div class="game-tile-top">
+                  <span class="game-name"><svg aria-hidden="true" width="13" height="13" style="vertical-align:-2px;color:#D97706;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 18L7.5 7h9L19 18H5z"/><circle cx="12" cy="18" r="2.5" fill="currentColor"/></svg> Thimbles</span>
+                  <span class="status-pill fair nonlive-game-pill">FAIR RNG</span>
+                </div>
+                <p class="game-rule-desc">Places the pearl under non-selected cups at the Rigged %.</p>
+              </div>
+              <div class="game-tile-footer">
+                <span class="nonlive-rate-label" style="color:#64748B;">3-Cup Shell</span>
+                <a href="thimbles.html" target="_blank" class="open-game-link">Play Thimbles <svg aria-hidden="true" width="11" height="11" style="vertical-align:-1px;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></svg></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 2: LIVE 24/7 GAMES (COLOUR BETTING & AVIATOR CONTROL PANELS)  -->
+      <!-- ================================================================= -->
+      <section id="panel-live" role="tabpanel" aria-labelledby="tab-btn-live" class="tabpanel" hidden>
+        
+        <div class="live-subfilter-bar">
+          <div class="subfilter-group" role="group" aria-label="Filter Live Game Panels">
+            <button type="button" class="subfilter-btn active" data-live-view="both" onclick="setLiveSubView('both')">
+              <svg aria-hidden="true" width="12" height="12" style="vertical-align:-1.5px;color:#D97706;flex-shrink:0;pointer-events:none;" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Both Live Panels
+            </button>
+            <button type="button" class="subfilter-btn" data-live-view="colour" onclick="setLiveSubView('colour')">
+              <svg aria-hidden="true" width="12" height="12" style="vertical-align:-1.5px;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.5" fill="currentColor"/><circle cx="15" cy="10" r="1.5" fill="currentColor"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/></svg> Colour Betting Only
+            </button>
+            <button type="button" class="subfilter-btn" data-live-view="aviator" onclick="setLiveSubView('aviator')">
+              <svg aria-hidden="true" width="12" height="12" style="vertical-align:-1.5px;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"/></svg> Aviator Only
+            </button>
+          </div>
+
+          <div style="font-size:11px; color:#64748B;">
+            Live endpoints: <code>/api/colour-trading/admin</code> &bull; <code>/api/aviator/rig</code>
+          </div>
+        </div>
+
+        <div id="livePanelsGrid" class="live-panels-grid">
+          
+          <!-- LIVE PANEL 1: COLOUR BETTING -->
+          <div id="colourRigPanel" class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title"><svg aria-hidden="true" width="14" height="14" style="vertical-align:-2px;color:#7C3AED;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.5" fill="currentColor"/><circle cx="15" cy="10" r="1.5" fill="currentColor"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/></svg> Colour Betting — 24/7 Live Rig Panel</h2>
+                <p class="card-desc">30-Second Live Draw &bull; Force Colours, Exact Numbers (0–9), or Rigged %</p>
+              </div>
+              <span id="ctStatusPill" class="status-pill fair">
+                <span class="pulse-dot"></span>
+                <span id="ctStatusText">FAIR</span>
+              </span>
+            </div>
+
+            <!-- Live Round Telemetry -->
+            <div class="telemetry-banner">
+              <div class="tele-item">
+                <span class="tele-label">Live Round</span>
+                <span id="ctRoundId" class="tele-val">#482001</span>
+              </div>
+              <div class="tele-item">
+                <span class="tele-label">Phase</span>
+                <span id="ctPhase" class="tele-val" style="color:#2E7D32;">BETTING (30s)</span>
+              </div>
+              <div class="tele-item">
+                <span class="tele-label">Active Bets</span>
+                <span id="ctPlayerBets" class="tele-val">0 (₹0)</span>
+              </div>
+              <div class="tele-item">
+                <span class="tele-label">Forced Next</span>
+                <span id="ctNextForced" class="tele-val" style="color:#B78103;">NATURAL</span>
+              </div>
+            </div>
+
+            <!-- Odds Mode -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>1. Odds &amp; Rigging Mode:</span>
+                <span id="ctRigPercentLabel" style="font-weight:700; color:#2E7D32;">0% RIGGED (FAIR)</span>
+              </div>
+              <div class="btn-row" style="margin-bottom:8px;">
+                <button type="button" id="ctBtnFair" class="ctrl-btn active-emerald" onclick="setColourMode('fair')">
+                  <svg aria-hidden="true" width="9" height="9" style="vertical-align:-1px;color:#16A34A;flex-shrink:0;pointer-events:none;" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="5"/></svg> Fair SHA-256
+                </button>
+                <button type="button" id="ctBtnRigged" class="ctrl-btn" onclick="setColourMode('rigged', 75)">
+                  <svg aria-hidden="true" width="9" height="9" style="vertical-align:-1px;color:#EF4444;flex-shrink:0;pointer-events:none;" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="5"/></svg> Rigged % Mode
+                </button>
+                <button type="button" id="ctBtnScam" class="ctrl-btn" onclick="setColourMode('scam', 100)">
+                  <svg aria-hidden="true" width="12" height="12" style="vertical-align:-1.5px;color:#B91C1C;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4m0 4h.01"/></svg> 100% Scam
+                </button>
+              </div>
+
+              <div class="percent-hero" style="margin-bottom:0;">
+                <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
+                  <span style="color:#475569;">Colour Rigged % (Against Player Bets)</span>
+                  <strong id="ctSliderValueText" style="color:#C62828;">0% Rigged</strong>
+                </div>
+                <input
+                  type="range"
+                  id="ctRigSlider"
+                  class="rig-slider"
+                  min="0"
+                  max="100"
+                  step="5"
+                  value="0"
+                  aria-label="Colour Betting Rigged Percentage"
+                  oninput="onColourSliderInput(this.value)"
+                  onchange="onColourSliderChange(this.value)">
+                <div class="btn-row" style="margin-top:4px;">
+                  <button type="button" class="mini-btn" onclick="onColourSliderChange(25)">25% Rigged</button>
+                  <button type="button" class="mini-btn" onclick="onColourSliderChange(50)">50% Rigged</button>
+                  <button type="button" class="mini-btn" onclick="onColourSliderChange(75)">75% Rigged</button>
+                  <button type="button" class="mini-btn" onclick="onColourSliderChange(100)">100% Rigged</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Force Next Colour -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>2. Force Next Colour (Next 30s Draw):</span>
+                <button type="button" class="mini-btn" onclick="forceColourDraw(null)">Clear</button>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="ctColorGreen" class="ctrl-btn" onclick="forceColourDraw('green')">
+                  <svg aria-hidden="true" width="9" height="9" style="vertical-align:-1px;color:#16A34A;flex-shrink:0;pointer-events:none;" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="5"/></svg> Green (1,3,7,9)
+                </button>
+                <button type="button" id="ctColorViolet" class="ctrl-btn" onclick="forceColourDraw('violet')">
+                  <svg aria-hidden="true" width="9" height="9" style="vertical-align:-1px;color:#8B5CF6;flex-shrink:0;pointer-events:none;" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="5"/></svg> Violet (0,5)
+                </button>
+                <button type="button" id="ctColorRed" class="ctrl-btn" onclick="forceColourDraw('red')">
+                  <svg aria-hidden="true" width="9" height="9" style="vertical-align:-1px;color:#EF4444;flex-shrink:0;pointer-events:none;" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="5"/></svg> Red (2,4,6,8)
+                </button>
+              </div>
+            </div>
+
+            <!-- Force Exact Number 0-9 -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>3. Force Exact Number (0–9):</span>
+                <button type="button" class="mini-btn" onclick="forceNumberDraw(null)">Clear</button>
+              </div>
+              <div class="num-grid-10">
+                <button type="button" class="num-ball-btn violet-num" data-ct-num="0" onclick="forceNumberDraw(0)">0 <small>Red+Vio</small></button>
+                <button type="button" class="num-ball-btn green-num" data-ct-num="1" onclick="forceNumberDraw(1)">1 <small>Green</small></button>
+                <button type="button" class="num-ball-btn red-num" data-ct-num="2" onclick="forceNumberDraw(2)">2 <small>Red</small></button>
+                <button type="button" class="num-ball-btn green-num" data-ct-num="3" onclick="forceNumberDraw(3)">3 <small>Green</small></button>
+                <button type="button" class="num-ball-btn red-num" data-ct-num="4" onclick="forceNumberDraw(4)">4 <small>Red</small></button>
+                <button type="button" class="num-ball-btn violet-num" data-ct-num="5" onclick="forceNumberDraw(5)">5 <small>Grn+Vio</small></button>
+                <button type="button" class="num-ball-btn red-num" data-ct-num="6" onclick="forceNumberDraw(6)">6 <small>Red</small></button>
+                <button type="button" class="num-ball-btn green-num" data-ct-num="7" onclick="forceNumberDraw(7)">7 <small>Green</small></button>
+                <button type="button" class="num-ball-btn red-num" data-ct-num="8" onclick="forceNumberDraw(8)">8 <small>Red</small></button>
+                <button type="button" class="num-ball-btn green-num" data-ct-num="9" onclick="forceNumberDraw(9)">9 <small>Green</small></button>
+              </div>
+            </div>
+
+            <!-- Traps & Analyzer -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>4. Outcome Override &amp; High-Roller Trap:</span>
+              </div>
+              <div class="btn-row" style="margin-bottom:8px;">
+                <button type="button" id="ctForceWinBtn" class="ctrl-btn" onclick="setColourForceOutcome('force_win')">
+                  <svg aria-hidden="true" width="12" height="12" style="vertical-align:-1.5px;color:#0EA5E9;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="6 3 18 3 22 9 12 22 2 9 6 3"/></svg> Force Player Bet Win
+                </button>
+                <button type="button" id="ctForceLoseBtn" class="ctrl-btn" onclick="setColourForceOutcome('force_mine')">
+                  <svg aria-hidden="true" width="12" height="12" style="vertical-align:-1.5px;color:#EF4444;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="13" r="7"/><path d="M16 8l3-3m0 0h-2.5M19 5v2.5"/></svg> Force Player Bet Loss
+                </button>
+              </div>
+              <div class="toggle-row" style="margin-bottom:0;">
+                <div class="toggle-info">
+                  <strong>High-Roller Trap (&ge; ₹2,000 Total Stake)</strong>
+                  <span>Forces 0-payout number when round bet reaches ₹2,000+</span>
+                </div>
+                <button type="button" id="ctHighRollerBtn" class="switch-btn" onclick="toggleColourHighRoller()">OFF</button>
+              </div>
+            </div>
+
+            <!-- Recent Results -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>Recent 10 Draws:</span>
+                <a href="colour-trading.html" target="_blank" class="open-game-link">Open Game <svg aria-hidden="true" width="11" height="11" style="vertical-align:-1px;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></svg></a>
+              </div>
+              <div id="ctHistoryStrip" class="history-strip"></div>
+            </div>
+          </div>
+
+          <!-- LIVE PANEL 2: AVIATOR -->
+          <div id="aviatorRigPanel" class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title"><svg aria-hidden="true" width="14" height="14" style="vertical-align:-2px;color:#E11D48;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"/></svg> Aviator — 24/7 Live Crash Rig Panel</h2>
+                <p class="card-desc">Telemetry, Secret Crash Point, Kill Switch &amp; Multi-Round Queue</p>
+              </div>
+              <span id="avStatusPill" class="status-pill fair">
+                <span class="pulse-dot"></span>
+                <span id="avStatusText">FAIR</span>
+              </span>
+            </div>
+
+            <!-- Live Flight Telemetry -->
+            <div class="telemetry-banner">
+              <div class="tele-item">
+                <span class="tele-label">Flight</span>
+                <span id="avRoundId" class="tele-val">#900000</span>
+              </div>
+              <div class="tele-item">
+                <span class="tele-label">Phase</span>
+                <span id="avPhase" class="tele-val" style="color:#0284C7;">BETTING</span>
+              </div>
+              <div class="tele-item">
+                <span class="tele-label">Multiplier</span>
+                <span id="avLiveMult" class="tele-val" style="color:#C62828;">1.00x</span>
+              </div>
+              <div class="tele-item">
+                <span class="tele-label">Secret Target</span>
+                <span id="avSecretTarget" class="tele-val" style="color:#B78103;">—</span>
+              </div>
+            </div>
+
+            <!-- Emergency Kill Button -->
+            <button type="button" class="kill-btn" onclick="aviatorCrashNow()">
+              <svg aria-hidden="true" width="14" height="14" style="vertical-align:-2px;flex-shrink:0;pointer-events:none;" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> CRASH PLANE NOW (EMERGENCY INSTANT KILL)
+            </button>
+
+            <!-- Aviator Odds Mode -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>1. Odds &amp; Rigging Mode:</span>
+                <span id="avRigPercentLabel" style="font-weight:700; color:#2E7D32;">0% RIGGED (FAIR)</span>
+              </div>
+              <div class="btn-row" style="margin-bottom:8px;">
+                <button type="button" id="avBtnFair" class="ctrl-btn active-emerald" onclick="setAviatorMode('fair')">
+                  <svg aria-hidden="true" width="9" height="9" style="vertical-align:-1px;color:#16A34A;flex-shrink:0;pointer-events:none;" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="5"/></svg> Fair 97% RTP
+                </button>
+                <button type="button" id="avBtnRigged" class="ctrl-btn" onclick="setAviatorMode('custom', 75)">
+                  <svg aria-hidden="true" width="9" height="9" style="vertical-align:-1px;color:#EF4444;flex-shrink:0;pointer-events:none;" viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="5"/></svg> Rigged % Mode
+                </button>
+                <button type="button" id="avBtnScam" class="ctrl-btn" onclick="setAviatorMode('scam', 100)">
+                  <svg aria-hidden="true" width="12" height="12" style="vertical-align:-1.5px;color:#B91C1C;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4m0 4h.01"/></svg> 100% Scam
+                </button>
+              </div>
+
+              <div class="percent-hero" style="margin-bottom:0;">
+                <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
+                  <span style="color:#475569;">Aviator Early-Crash Rigged % (1.00x–1.35x)</span>
+                  <strong id="avSliderValueText" style="color:#C62828;">0% Rigged</strong>
+                </div>
+                <input
+                  type="range"
+                  id="avRigSlider"
+                  class="rig-slider"
+                  min="0"
+                  max="100"
+                  step="5"
+                  value="0"
+                  aria-label="Aviator Rigged Percentage"
+                  oninput="onAviatorSliderInput(this.value)"
+                  onchange="onAviatorSliderChange(this.value)">
+                <div class="btn-row" style="margin-top:4px;">
+                  <button type="button" class="mini-btn" onclick="onAviatorSliderChange(25)">25% Rigged</button>
+                  <button type="button" class="mini-btn" onclick="onAviatorSliderChange(50)">50% Rigged</button>
+                  <button type="button" class="mini-btn" onclick="onAviatorSliderChange(75)">75% Rigged</button>
+                  <button type="button" class="mini-btn" onclick="onAviatorSliderChange(100)">100% Rigged</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Force Next Multiplier -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>2. Force Next Exact Crash Multiplier:</span>
+                <span id="avArmedNext" style="font-weight:700; color:#B78103;">NONE ARMED</span>
+              </div>
+              <div class="btn-row" style="margin-bottom:4px;">
+                <button type="button" class="mini-btn" onclick="forceAviatorNext(1.00)">1.00x</button>
+                <button type="button" class="mini-btn" onclick="forceAviatorNext(1.10)">1.10x</button>
+                <button type="button" class="mini-btn" onclick="forceAviatorNext(1.25)">1.25x</button>
+                <button type="button" class="mini-btn" onclick="forceAviatorNext(1.50)">1.50x</button>
+                <button type="button" class="mini-btn" onclick="forceAviatorNext(2.00)">2.00x</button>
+                <button type="button" class="mini-btn" onclick="forceAviatorNext(5.00)">5.00x</button>
+                <button type="button" class="mini-btn" onclick="forceAviatorNext(10.00)">10.00x</button>
+              </div>
+              <div class="input-row">
+                <input type="number" id="avCustomNextInput" class="text-input" placeholder="e.g. 3.45" step="0.01" min="1.00" max="1000">
+                <button type="button" class="ctrl-btn active-amber" onclick="submitCustomAviatorNext()">Arm Next</button>
+                <button type="button" class="ctrl-btn" onclick="forceAviatorNext(null)">Clear</button>
+              </div>
+            </div>
+
+            <!-- Multi-Round Crash Queue -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>3. Multi-Round Crash Queue:</span>
+                <span id="avQueueStatus" style="color:#64748B;">Queue Empty</span>
+              </div>
+              <div class="input-row">
+                <input type="text" id="avQueueInput" class="text-input" placeholder="e.g. 1.00, 1.18, 2.40, 1.04, 15.00">
+                <button type="button" class="ctrl-btn active-violet" onclick="saveAviatorQueue()">Queue Rounds</button>
+                <button type="button" class="ctrl-btn" onclick="clearAviatorQueue()">Clear</button>
+              </div>
+            </div>
+
+            <!-- Traps -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>4. Aviator Traps:</span>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <strong>High-Roller Trap (&ge; ₹2,000 Bet)</strong>
+                  <span>Forces crash at 1.00x–1.19x when active bet exceeds ₹2,000</span>
+                </div>
+                <button type="button" id="avHighRollerBtn" class="switch-btn" onclick="toggleAviatorTrap('highRollerTrap')">OFF</button>
+              </div>
+              <div class="toggle-row" style="margin-bottom:0;">
+                <div class="toggle-info">
+                  <strong>Beat Auto-Cashout Trap</strong>
+                  <span>Crashes just before player's Auto-Cashout multiplier target</span>
+                </div>
+                <button type="button" id="avBeatAutoBtn" class="switch-btn" onclick="toggleAviatorTrap('beatAutoCashout')">OFF</button>
+              </div>
+            </div>
+
+            <!-- Recent Crashes -->
+            <div class="control-group">
+              <div class="control-label">
+                <span>Recent 10 Flights:</span>
+                <a href="aviator.html" target="_blank" class="open-game-link">Open Aviator <svg aria-hidden="true" width="11" height="11" style="vertical-align:-1px;flex-shrink:0;pointer-events:none;" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></svg></a>
+              </div>
+              <div id="avHistoryStrip" class="history-strip"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 5. Classic Windows Status Bar -->
+    <footer class="vista-statusbar">
+      <div class="statusbar-pane">Ready</div>
+      <div id="globalStatusBadge" class="statusbar-pane status-pill fair">
+        <span class="pulse-dot"></span>
+        <span id="globalStatusText">ALL GAMES FAIR ODDS</span>
+      </div>
+      <div class="statusbar-pane" style="margin-left:auto;">Service: Online (Port 8080)</div>
+    </footer>
+
+  </div>
+
+  <div id="toastStatus" class="toast-status" role="status" aria-live="polite">Saved</div>
+
+  <script>
+    const API_ORIGIN = (window.location.protocol.startsWith('http') && window.location.port !== '5500')
+      ? window.location.origin
+      : 'http://localhost:8080';
+    const AVIATOR_PIN = '9999';
+
+    // Track last selected Non-Live Rigged % when user toggles between Fair and Rigged
+    let lastNonLiveRiggedPercent = 50;
+
+    // Live server states cached for UI rendering
+    let colourServerState = {
+      rigMode: 'fair',
+      winRatePercent: 50,
+      forceOutcome: 'none',
+      highRollerTrap: false,
+      forcedNextNumber: null,
+      forcedNextColor: null
+    };
+
+    let aviatorServerState = {
+      mode: 'fair',
+      winRatePercent: 50,
+      forcedNextCrash: null,
+      crashQueue: [],
+      highRollerTrap: false,
+      beatAutoCashout: false
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toastStatus');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // =========================================================================
+    // TAB SWITCHING & KEYBOARD NAVIGATION
+    // =========================================================================
+    function switchMainTab(which) {
+      const isNonLive = which === 'nonlive';
+      const btnNonLive = document.getElementById('tab-btn-nonlive');
+      const btnLive = document.getElementById('tab-btn-live');
+      const panelNonLive = document.getElementById('panel-nonlive');
+      const panelLive = document.getElementById('panel-live');
+
+      btnNonLive.setAttribute('aria-selected', isNonLive ? 'true' : 'false');
+      btnNonLive.setAttribute('tabindex', isNonLive ? '0' : '-1');
+      btnLive.setAttribute('aria-selected', !isNonLive ? 'true' : 'false');
+      btnLive.setAttribute('tabindex', !isNonLive ? '0' : '-1');
+
+      panelNonLive.hidden = !isNonLive;
+      panelLive.hidden = isNonLive;
+    }
+
+    document.querySelector('.primary-tablist').addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const isCurrentlyNonLive = document.getElementById('tab-btn-nonlive').getAttribute('aria-selected') === 'true';
+        const next = isCurrentlyNonLive ? 'live' : 'nonlive';
+        switchMainTab(next);
+        document.getElementById(next === 'nonlive' ? 'tab-btn-nonlive' : 'tab-btn-live').focus();
+      }
+    });
+
+    function setLiveSubView(view) {
+      document.querySelectorAll('.subfilter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.liveView === view);
+      });
+      const grid = document.getElementById('livePanelsGrid');
+      const ct = document.getElementById('colourRigPanel');
+      const av = document.getElementById('aviatorRigPanel');
+
+      if (view === 'both') {
+        grid.classList.remove('single-col');
+        ct.hidden = false;
+        av.hidden = false;
+      } else if (view === 'colour') {
+        grid.classList.add('single-col');
+        ct.hidden = false;
+        av.hidden = true;
+      } else {
+        grid.classList.add('single-col');
+        ct.hidden = true;
+        av.hidden = false;
+      }
+    }
+
+    // =========================================================================
+    // WALLET CONTROLS
+    // =========================================================================
+    function refreshWalletDisplay() {
+      const bal = typeof getWalletBalance === 'function' ? getWalletBalance() : 0;
+      document.getElementById('walletDisplay').textContent =
+        '₹' + Number(bal).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function setQuickWallet(amount) {
+      if (typeof setWalletBalance === 'function') {
+        setWalletBalance(amount);
+        refreshWalletDisplay();
+        showToast(`Player wallet set to ₹${Number(amount).toLocaleString('en-IN')}`);
+      }
+    }
+
+    window.addEventListener('primebet_wallet_updated', refreshWalletDisplay);
+    window.addEventListener('storage', refreshWalletDisplay);
+
+    // =========================================================================
+    // NON-LIVE GAMES: FAIR vs RIGGED % LOGIC
+    // =========================================================================
+    function getNonLiveRiggedPercentFromConfig(cfg) {
+      if (!cfg || cfg.rigMode === 'fair') return 0;
+      if (cfg.rigMode === 'scam') return 100;
+      if (cfg.rigMode === 'low_win') return 75;
+      if (cfg.rigMode === 'high_win') return 15;
+      const winRate = typeof cfg.winRatePercent === 'number' ? cfg.winRatePercent : 50;
+      return Math.max(0, Math.min(100, 100 - winRate));
+    }
+
+    async function activateAllFairMode() {
+      // 1. Set Non-Live games to 100% Fair
+      const cfg = getAdminConfig();
+      cfg.rigMode = 'fair';
+      cfg.forceOutcome = 'none';
+      cfg.highRollerTrap = false;
+      cfg.maxSafeSteps = 0;
+      saveAdminConfig(cfg);
+      renderNonLiveUI();
+
+      // 2. Also reset Live Colour Trading and Live Aviator to Fair
+      await Promise.allSettled([
+        postColourAdmin({
+          rigMode: 'fair',
+          winRatePercent: 50,
+          forceOutcome: 'none',
+          highRollerTrap: false,
+          forcedNumber: null,
+          forcedColor: null
+        }),
+        postAviatorRig({
+          mode: 'fair',
+          winRatePercent: 50,
+          forcedNextCrash: null,
+          crashQueue: [],
+          highRollerTrap: false,
+          beatAutoCashout: false
+        })
+      ]);
+
+      showToast('All Non-Live & Live 24/7 games set to 100% FAIR probability');
+    }
+
+    function selectMainMode(mode) {
+      if (mode === 'fair') {
+        activateAllFairMode();
+        return;
+      }
+      // Activate Rigged mode for Non-Live Games ONLY
+      const cfg = getAdminConfig();
+      const targetRigPct = lastNonLiveRiggedPercent > 0 ? lastNonLiveRiggedPercent : 50;
+      cfg.rigMode = targetRigPct >= 100 ? 'scam' : 'custom';
+      cfg.winRatePercent = Math.max(0, 100 - targetRigPct);
+      saveAdminConfig(cfg);
+      renderNonLiveUI();
+      showToast(`Non-Live Games set to ${targetRigPct}% Rigged (Live games unchanged)`);
+    }
+
+    function onNonLiveSliderInput(val) {
+      const rigPct = Number(val);
+      document.getElementById('nonLiveRiggedPercentDisplay').textContent = `${rigPct}% RIGGED`;
+      document.getElementById('nonLiveWinCounterpart').innerHTML =
+        `Player Win: <strong>${100 - rigPct}%</strong>`;
+    }
+
+    function onNonLiveSliderChange(val) {
+      setNonLiveRigPercent(Number(val));
+    }
+
+    function setNonLiveRigPercent(rigPct) {
+      const clamped = Math.max(0, Math.min(100, Number(rigPct) || 0));
+      lastNonLiveRiggedPercent = clamped;
+      const cfg = getAdminConfig();
+
+      if (clamped === 0) {
+        cfg.rigMode = 'fair';
+        cfg.winRatePercent = 100;
+      } else if (clamped === 100) {
+        cfg.rigMode = 'scam';
+        cfg.winRatePercent = 0;
+      } else {
+        cfg.rigMode = 'custom';
+        cfg.winRatePercent = 100 - clamped;
+      }
+
+      saveAdminConfig(cfg);
+      renderNonLiveUI();
+      showToast(`Non-Live Games rigged at ${clamped}% (${100 - clamped}% Win Rate)`);
+    }
+
+    function setNonLiveForce(forceType) {
+      const cfg = getAdminConfig();
+      cfg.forceOutcome = forceType;
+      saveAdminConfig(cfg);
+      renderNonLiveUI();
+      showToast(`Non-Live next pick override: ${forceType.toUpperCase()}`);
+    }
+
+    function setMinesCap(steps) {
+      const cfg = getAdminConfig();
+      cfg.maxSafeSteps = Number(steps) || 0;
+      saveAdminConfig(cfg);
+      renderNonLiveUI();
+      showToast(steps > 0 ? `Mines capped at max ${steps} safe picks` : 'Mines safe pick cap removed');
+    }
+
+    function toggleNonLiveHighRoller() {
+      const cfg = getAdminConfig();
+      cfg.highRollerTrap = !cfg.highRollerTrap;
+      saveAdminConfig(cfg);
+      renderNonLiveUI();
+      showToast(`Non-Live High-Roller Trap ${cfg.highRollerTrap ? 'ENABLED' : 'DISABLED'}`);
+    }
+
+    function renderNonLiveUI() {
+      const cfg = getAdminConfig();
+      const isFair = cfg.rigMode === 'fair';
+      const rigPct = getNonLiveRiggedPercentFromConfig(cfg);
+      if (rigPct > 0) lastNonLiveRiggedPercent = rigPct;
+
+      // Mode cards
+      document.getElementById('cardFairMode').classList.toggle('active', isFair);
+      document.getElementById('cardRiggedMode').classList.toggle('active', !isFair);
+
+      // Lock/unlock percentage & trap cards
+      document.getElementById('nonLivePercentCard').classList.toggle('locked-overlay', isFair);
+      document.getElementById('nonLiveTrapsCard').classList.toggle('locked-overlay', isFair);
+
+      // Slider & readout
+      const displayPct = isFair ? 0 : rigPct;
+      document.getElementById('nonLiveRigSlider').value = displayPct;
+      document.getElementById('nonLiveRiggedPercentDisplay').textContent = `${displayPct}% RIGGED`;
+      document.getElementById('nonLiveWinCounterpart').innerHTML =
+        `Player Win: <strong>${100 - displayPct}%</strong>`;
+
+      // Highlight matching preset pill
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.toggle('active', !isFair && Number(btn.dataset.rigPct) === displayPct);
+      });
+
+      // Tab badge
+      const tabBadge = document.getElementById('nonLiveTabBadge');
+      tabBadge.textContent = isFair ? 'FAIR' : `${displayPct}% RIGGED`;
+
+      // Force buttons
+      document.getElementById('nonLiveForceLabel').textContent = (cfg.forceOutcome || 'none').toUpperCase();
+      document.getElementById('btnForceNone').className = 'ctrl-btn' + (cfg.forceOutcome === 'none' ? ' active-emerald' : '');
+      document.getElementById('btnForceWin').className = 'ctrl-btn' + (cfg.forceOutcome === 'force_win' ? ' active-emerald' : '');
+      document.getElementById('btnForceMine').className = 'ctrl-btn' + (cfg.forceOutcome === 'force_mine' ? ' active-crimson' : '');
+
+      // Mines cap
+      const cap = Number(cfg.maxSafeSteps) || 0;
+      document.getElementById('minesCapLabel').textContent = cap === 0 ? 'UNLIMITED' : `MAX ${cap} STEPS`;
+      document.querySelectorAll('.mines-cap-btn').forEach(btn => {
+        btn.classList.toggle('active-amber', Number(btn.dataset.cap) === cap);
+      });
+
+      // High-roller switch
+      const hrBtn = document.getElementById('btnNonLiveHighRoller');
+      hrBtn.textContent = cfg.highRollerTrap ? 'ON' : 'OFF';
+      hrBtn.classList.toggle('on', !!cfg.highRollerTrap);
+
+      // Stats
+      document.getElementById('statTotalPicks').textContent = Number(cfg.totalPicksCount || 0).toLocaleString('en-IN');
+      document.getElementById('statRiggedPicks').textContent = Number(cfg.riggedPicksCount || 0).toLocaleString('en-IN');
+
+      // Game matrix pills
+      document.querySelectorAll('.nonlive-game-pill').forEach(pill => {
+        pill.className = 'status-pill nonlive-game-pill ' + (isFair ? 'fair' : 'rigged');
+        pill.textContent = isFair ? 'FAIR RNG' : `${displayPct}% RIGGED`;
+      });
+
+      updateGlobalHeaderStatus();
+    }
+
+    // =========================================================================
+    // LIVE GAME 1: COLOUR BETTING (COLOUR TRADING) CONTROLS
+    // =========================================================================
+    async function postColourAdmin(payload) {
+      try {
+        const res = await fetch(`${API_ORIGIN}/api/colour-trading/admin`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data && data.adminState) {
+          colourServerState = { ...colourServerState, ...data.adminState };
+          renderColourRigUI();
+        }
+      } catch (err) {
+        showToast('Could not reach Colour Trading server');
+      }
+    }
+
+    function setColourMode(mode, defaultRigPct = 75) {
+      if (mode === 'fair') {
+        postColourAdmin({
+          rigMode: 'fair',
+          winRatePercent: 50,
+          forceOutcome: 'none',
+          forcedNumber: null,
+          forcedColor: null
+        });
+        showToast('Colour Betting set to FAIR SHA-256 mode');
+      } else if (mode === 'scam') {
+        postColourAdmin({
+          rigMode: 'scam',
+          winRatePercent: 0
+        });
+        showToast('Colour Betting set to 100% Rigged (Scam mode)');
+      } else {
+        postColourAdmin({
+          rigMode: 'custom',
+          winRatePercent: 100 - defaultRigPct
+        });
+        showToast(`Colour Betting set to ${defaultRigPct}% Rigged`);
+      }
+    }
+
+    function onColourSliderInput(val) {
+      document.getElementById('ctSliderValueText').textContent = `${val}% Rigged`;
+    }
+
+    function onColourSliderChange(val) {
+      const rigPct = Math.max(0, Math.min(100, Number(val) || 0));
+      document.getElementById('ctRigSlider').value = rigPct;
+      document.getElementById('ctSliderValueText').textContent = `${rigPct}% Rigged`;
+      if (rigPct === 0) {
+        setColourMode('fair');
+      } else if (rigPct === 100) {
+        setColourMode('scam', 100);
+      } else {
+        postColourAdmin({
+          rigMode: 'custom',
+          winRatePercent: 100 - rigPct
+        });
+        showToast(`Colour Betting set to ${rigPct}% Rigged`);
+      }
+    }
+
+    function forceColourDraw(colorOrNull) {
+      postColourAdmin({
+        forcedColor: colorOrNull,
+        forcedNumber: null
+      });
+      showToast(colorOrNull ? `Next Colour draw forced to ${colorOrNull.toUpperCase()}` : 'Forced colour cleared');
+    }
+
+    function forceNumberDraw(numOrNull) {
+      postColourAdmin({
+        forcedNumber: numOrNull,
+        forcedColor: null
+      });
+      showToast(numOrNull !== null ? `Next Colour number forced to #${numOrNull}` : 'Forced number cleared');
+    }
+
+    function setColourForceOutcome(outcome) {
+      const next = colourServerState.forceOutcome === outcome ? 'none' : outcome;
+      postColourAdmin({ forceOutcome: next });
+      showToast(`Colour Betting outcome: ${next.toUpperCase()}`);
+    }
+
+    function toggleColourHighRoller() {
+      postColourAdmin({ highRollerTrap: !colourServerState.highRollerTrap });
+      showToast(`Colour High-Roller Trap ${!colourServerState.highRollerTrap ? 'ENABLED' : 'DISABLED'}`);
+    }
+
+    function renderColourRigUI(liveSnapshot) {
+      const st = colourServerState;
+      const isFair = st.rigMode === 'fair' && st.forcedNextNumber === null && !st.forcedNextColor && st.forceOutcome === 'none';
+      const rigPct = st.rigMode === 'fair'
+        ? 0
+        : (st.rigMode === 'scam' ? 100 : Math.max(0, Math.min(100, 100 - Number(st.winRatePercent ?? 50))));
+
+      const pill = document.getElementById('ctStatusPill');
+      pill.className = 'status-pill ' + (isFair ? 'fair' : 'rigged');
+      document.getElementById('ctStatusText').textContent = isFair ? 'FAIR SHA-256' : 'RIGGED ACTIVE';
+
+      document.getElementById('ctRigPercentLabel').textContent =
+        st.rigMode === 'fair' ? '0% RIGGED (FAIR)' : `${rigPct}% RIGGED`;
+      document.getElementById('ctRigSlider').value = rigPct;
+      document.getElementById('ctSliderValueText').textContent = `${rigPct}% Rigged`;
+
+      document.getElementById('ctBtnFair').className = 'ctrl-btn' + (st.rigMode === 'fair' ? ' active-emerald' : '');
+      document.getElementById('ctBtnRigged').className = 'ctrl-btn' + (st.rigMode === 'custom' ? ' active-crimson' : '');
+      document.getElementById('ctBtnScam').className = 'ctrl-btn' + (st.rigMode === 'scam' ? ' active-crimson' : '');
+
+      // Forced colour buttons
+      document.getElementById('ctColorGreen').className = 'ctrl-btn' + (st.forcedNextColor === 'green' ? ' active-emerald' : '');
+      document.getElementById('ctColorViolet').className = 'ctrl-btn' + (st.forcedNextColor === 'violet' ? ' active-violet' : '');
+      document.getElementById('ctColorRed').className = 'ctrl-btn' + (st.forcedNextColor === 'red' ? ' active-crimson' : '');
+
+      // Forced number buttons
+      document.querySelectorAll('[data-ct-num]').forEach(btn => {
+        btn.classList.toggle('active', st.forcedNextNumber !== null && Number(btn.dataset.ctNum) === Number(st.forcedNextNumber));
+      });
+
+      // Next forced telemetry readout
+      let forcedLabel = 'NATURAL';
+      if (st.forcedNextNumber !== null && st.forcedNextNumber !== undefined) {
+        forcedLabel = `NUMBER #${st.forcedNextNumber}`;
+      } else if (st.forcedNextColor) {
+        forcedLabel = `COLOUR ${st.forcedNextColor.toUpperCase()}`;
+      } else if (st.forceOutcome && st.forceOutcome !== 'none') {
+        forcedLabel = st.forceOutcome === 'force_win' ? 'FORCE WIN' : 'FORCE LOSS';
+      }
+      document.getElementById('ctNextForced').textContent = forcedLabel;
+
+      document.getElementById('ctForceWinBtn').className = 'ctrl-btn' + (st.forceOutcome === 'force_win' ? ' active-emerald' : '');
+      document.getElementById('ctForceLoseBtn').className = 'ctrl-btn' + (st.forceOutcome === 'force_mine' ? ' active-crimson' : '');
+
+      const hrBtn = document.getElementById('ctHighRollerBtn');
+      hrBtn.textContent = st.highRollerTrap ? 'ON' : 'OFF';
+      hrBtn.classList.toggle('on', !!st.highRollerTrap);
+
+      if (liveSnapshot) {
+        document.getElementById('ctRoundId').textContent = `#${liveSnapshot.roundNumber || '—'}`;
+        const sec = liveSnapshot.status === 'SHOWING_RESULT' ? liveSnapshot.resultRemainingSec : liveSnapshot.remainingSec;
+        document.getElementById('ctPhase').textContent = `${liveSnapshot.status} (${sec}s)`;
+        const bets = Array.isArray(liveSnapshot.playerBets) ? liveSnapshot.playerBets : [];
+        const totalBetAmt = bets.reduce((s, b) => s + (Number(b.amount) || 0), 0);
+        document.getElementById('ctPlayerBets').textContent = `${bets.length} (₹${totalBetAmt.toLocaleString('en-IN')})`;
+
+        if (Array.isArray(liveSnapshot.history)) {
+          const strip = document.getElementById('ctHistoryStrip');
+          strip.innerHTML = liveSnapshot.history.slice(0, 10).map(item => {
+            const n = Number(item.number);
+            let cls = item.primaryColour === 'green' ? 'green' : 'red';
+            if (n === 0) cls = 'violet-red';
+            if (n === 5) cls = 'violet-green';
+            return `<span class="ct-chip ${cls}" title="Round #${item.roundNumber}">${n}</span>`;
+          }).join('');
+        }
+      }
+
+      updateGlobalHeaderStatus();
+    }
+
+    // =========================================================================
+    // LIVE GAME 2: AVIATOR (24/7 CRASH) CONTROLS
+    // =========================================================================
+    async function postAviatorRig(payload) {
+      try {
+        const res = await fetch(`${API_ORIGIN}/api/aviator/rig`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin: AVIATOR_PIN, ...payload })
+        });
+        const data = await res.json();
+        const rigObj = (data && (data.rig || data.rigState)) || null;
+        if (rigObj) {
+          aviatorServerState = { ...aviatorServerState, ...rigObj };
+          renderAviatorRigUI(data);
+        } else if (data && data.error) {
+          showToast(`Aviator error: ${data.error}`);
+        }
+      } catch (err) {
+        showToast('Could not reach Aviator server');
+      }
+    }
+
+    function aviatorCrashNow() {
+      postAviatorRig({ crashNow: true });
+      showToast('Emergency CRASH NOW triggered on live Aviator flight!');
+    }
+
+    function setAviatorMode(mode, defaultRigPct = 75) {
+      if (mode === 'fair') {
+        postAviatorRig({
+          mode: 'fair',
+          winRatePercent: 50,
+          forcedNextCrash: null,
+          crashQueue: []
+        });
+        showToast('Aviator set to FAIR 97% RTP mode');
+      } else if (mode === 'scam') {
+        postAviatorRig({
+          mode: 'scam',
+          winRatePercent: 0
+        });
+        showToast('Aviator set to 100% Scam mode (1.00x–1.10x)');
+      } else {
+        postAviatorRig({
+          mode: 'custom',
+          winRatePercent: 100 - defaultRigPct
+        });
+        showToast(`Aviator set to ${defaultRigPct}% Rigged`);
+      }
+    }
+
+    function onAviatorSliderInput(val) {
+      document.getElementById('avSliderValueText').textContent = `${val}% Rigged`;
+    }
+
+    function onAviatorSliderChange(val) {
+      const rigPct = Math.max(0, Math.min(100, Number(val) || 0));
+      document.getElementById('avRigSlider').value = rigPct;
+      document.getElementById('avSliderValueText').textContent = `${rigPct}% Rigged`;
+      if (rigPct === 0) {
+        setAviatorMode('fair');
+      } else if (rigPct === 100) {
+        setAviatorMode('scam', 100);
+      } else {
+        postAviatorRig({
+          mode: 'custom',
+          winRatePercent: 100 - rigPct
+        });
+        showToast(`Aviator set to ${rigPct}% Rigged`);
+      }
+    }
+
+    function forceAviatorNext(multOrNull) {
+      postAviatorRig({ forcedNextCrash: multOrNull });
+      showToast(multOrNull !== null ? `Next Aviator flight armed at ${Number(multOrNull).toFixed(2)}x` : 'Armed crash cleared');
+    }
+
+    function submitCustomAviatorNext() {
+      const val = parseFloat(document.getElementById('avCustomNextInput').value);
+      if (!Number.isFinite(val) || val < 1) {
+        showToast('Enter a valid crash multiplier ≥ 1.00');
+        return;
+      }
+      forceAviatorNext(val);
+    }
+
+    function saveAviatorQueue() {
+      const raw = document.getElementById('avQueueInput').value;
+      const list = raw.split(',')
+        .map(s => parseFloat(s.trim()))
+        .filter(n => Number.isFinite(n) && n >= 1);
+      postAviatorRig({ crashQueue: list });
+      showToast(list.length ? `Queued ${list.length} upcoming Aviator crashes` : 'Crash queue cleared');
+    }
+
+    function clearAviatorQueue() {
+      document.getElementById('avQueueInput').value = '';
+      postAviatorRig({ crashQueue: [] });
+      showToast('Aviator crash queue cleared');
+    }
+
+    function toggleAviatorTrap(field) {
+      const nextVal = !aviatorServerState[field];
+      postAviatorRig({ [field]: nextVal });
+      showToast(`Aviator ${field} ${nextVal ? 'ENABLED' : 'DISABLED'}`);
+    }
+
+    function renderAviatorRigUI(snapshot) {
+      const st = aviatorServerState;
+      const isFair = st.mode === 'fair' && st.forcedNextCrash === null && (!st.crashQueue || st.crashQueue.length === 0);
+      const rigPct = st.mode === 'fair'
+        ? 0
+        : (st.mode === 'scam' ? 100 : Math.max(0, Math.min(100, 100 - Number(st.winRatePercent ?? 50))));
+
+      const pill = document.getElementById('avStatusPill');
+      pill.className = 'status-pill ' + (isFair ? 'fair' : 'rigged');
+      document.getElementById('avStatusText').textContent = isFair ? 'FAIR 97% RTP' : 'RIGGED ACTIVE';
+
+      document.getElementById('avRigPercentLabel').textContent =
+        st.mode === 'fair' ? '0% RIGGED (FAIR)' : `${rigPct}% RIGGED`;
+      document.getElementById('avRigSlider').value = rigPct;
+      document.getElementById('avSliderValueText').textContent = `${rigPct}% Rigged`;
+
+      document.getElementById('avBtnFair').className = 'ctrl-btn' + (st.mode === 'fair' ? ' active-emerald' : '');
+      document.getElementById('avBtnRigged').className = 'ctrl-btn' + (st.mode === 'custom' ? ' active-crimson' : '');
+      document.getElementById('avBtnScam').className = 'ctrl-btn' + (st.mode === 'scam' ? ' active-crimson' : '');
+
+      document.getElementById('avArmedNext').textContent =
+        st.forcedNextCrash !== null && st.forcedNextCrash !== undefined
+          ? `ARMED: ${Number(st.forcedNextCrash).toFixed(2)}x`
+          : 'NONE ARMED';
+
+      const q = Array.isArray(st.crashQueue) ? st.crashQueue : [];
+      document.getElementById('avQueueStatus').textContent =
+        q.length ? `Queued (${q.length}): ${q.map(n => Number(n).toFixed(2) + 'x').join(' → ')}` : 'Queue Empty';
+
+      const hrBtn = document.getElementById('avHighRollerBtn');
+      hrBtn.textContent = st.highRollerTrap ? 'ON' : 'OFF';
+      hrBtn.classList.toggle('on', !!st.highRollerTrap);
+
+      const baBtn = document.getElementById('avBeatAutoBtn');
+      baBtn.textContent = st.beatAutoCashout ? 'ON' : 'OFF';
+      baBtn.classList.toggle('on', !!st.beatAutoCashout);
+
+      if (snapshot && snapshot.currentRound) {
+        const cr = snapshot.currentRound;
+        document.getElementById('avRoundId').textContent = `#${cr.roundId}`;
+        document.getElementById('avPhase').textContent = cr.phase;
+        document.getElementById('avLiveMult').textContent = `${Number(cr.liveMultiplier || 1).toFixed(2)}x`;
+        document.getElementById('avSecretTarget').textContent =
+          cr.crashPoint ? `${Number(cr.crashPoint).toFixed(2)}x (${cr.rigged ? 'RIGGED' : 'FAIR'})` : ' Computing...';
+      }
+
+      if (snapshot && Array.isArray(snapshot.history)) {
+        const strip = document.getElementById('avHistoryStrip');
+        strip.innerHTML = snapshot.history.slice(0, 10).map(h => {
+          const m = Number(h.crash || 1);
+          const tier = m >= 10 ? 'high' : (m >= 2 ? 'mid' : 'low');
+          return `<span class="av-chip ${tier}" title="Round #${h.roundId} (${h.reason || 'fair'})">${m.toFixed(2)}x</span>`;
+        }).join('');
+      }
+
+      updateGlobalHeaderStatus();
+    }
+
+    function updateGlobalHeaderStatus() {
+      const nonLiveCfg = getAdminConfig();
+      const nonLiveRigged = nonLiveCfg.rigMode !== 'fair' || nonLiveCfg.forceOutcome !== 'none' || nonLiveCfg.highRollerTrap;
+      const colourRigged = colourServerState.rigMode !== 'fair' || colourServerState.forcedNextNumber !== null || !!colourServerState.forcedNextColor;
+      const aviatorRigged = aviatorServerState.mode !== 'fair' || aviatorServerState.forcedNextCrash !== null || (aviatorServerState.crashQueue && aviatorServerState.crashQueue.length > 0);
+
+      const anyRigged = nonLiveRigged || colourRigged || aviatorRigged;
+      const badge = document.getElementById('globalStatusBadge');
+      const text = document.getElementById('globalStatusText');
+      badge.className = 'statusbar-pane status-pill ' + (anyRigged ? 'rigged' : 'fair');
+
+      const activeScopes = [];
+      if (nonLiveRigged) activeScopes.push(`NON-LIVE ${getNonLiveRiggedPercentFromConfig(nonLiveCfg)}%`);
+      if (colourRigged) activeScopes.push('COLOUR');
+      if (aviatorRigged) activeScopes.push('AVIATOR');
+
+      text.textContent = anyRigged ? `RIGGED: ${activeScopes.join(' + ')}` : 'ALL GAMES FAIR ODDS';
+    }
+
+    // =========================================================================
+    // LIVE POLLING LOOP FOR COLOUR TRADING & AVIATOR TELEMETRY
+    // =========================================================================
+    async function pollLiveGamesTelemetry() {
+      try {
+        const [ctRes, avRes] = await Promise.allSettled([
+          fetch(`${API_ORIGIN}/api/colour-trading/state`),
+          fetch(`${API_ORIGIN}/api/aviator/rig/state?pin=${AVIATOR_PIN}`)
+        ]);
+
+        if (ctRes.status === 'fulfilled' && ctRes.value.ok) {
+          const ctData = await ctRes.value.json();
+          if (ctData && ctData.adminState) {
+            colourServerState = { ...colourServerState, ...ctData.adminState };
+          }
+          renderColourRigUI(ctData);
+        }
+
+        if (avRes.status === 'fulfilled' && avRes.value.ok) {
+          const avData = await avRes.value.json();
+          const rigObj = (avData && (avData.rig || avData.rigState)) || null;
+          if (rigObj) {
+            aviatorServerState = { ...aviatorServerState, ...rigObj };
+          }
+          renderAviatorRigUI(avData);
+        }
+      } catch (e) {}
+    }
+
+    // Initialize on load
+    refreshWalletDisplay();
+    renderNonLiveUI();
+    pollLiveGamesTelemetry();
+    setInterval(pollLiveGamesTelemetry, 600);
+    window.addEventListener('primebet_admin_updated', renderNonLiveUI);
+  </script>
+</body>
+</html>

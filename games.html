@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRIMEBET99 — Games Lobby &amp; Aviator</title>
+  <link rel="icon" type="image/png" href="imgs/lotus999-logo.png">
+  <script>
+    var _p = new URLSearchParams(window.location.search);
+    window.location.replace(_p.get('game') === 'aviator' ? 'index.html?view=aviator-detail' : 'index.html?view=games');
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F5F7FB;
+      color: #0F172A;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Modern Web Guidance (same-document-transitions):
+       Smoothly morph selected Aviator card into full Aviator detail hero */
+    #aviatorDetailHero {
+      view-transition-name: aviator-hero;
+    }
+    .game-card-aviator-selected {
+      view-transition-name: aviator-hero;
+    }
+    ::view-transition-old(aviator-hero),
+    ::view-transition-new(aviator-hero) {
+      height: 100%;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) {
+        animation: none !important;
+      }
+    }
+
+    body.is-aviator-detail #gamesCatalogView {
+      display: none;
+    }
+    body:not(.is-aviator-detail) #aviatorDetailView {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] bg-[#F5F7FB] text-slate-900 select-none">
+
+  <!-- ====================================================================== -->
+  <!-- SHARED STICKY TOP HEADER (Matches Mobile Screens 1, 2, 3, 4)           -->
+  <!-- ====================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-2">
+    <div class="max-w-3xl mx-auto relative flex items-center justify-center min-h-[46px]">
+      <!-- Center: Lotus 999 Brand Logo -->
+      <a href="index.html" class="flex items-center justify-center active:scale-95 transition" aria-label="Lotus 999 Home">
+        <img src="imgs/lotus999-logo.png" alt="Lotus 999" class="h-11 w-auto object-contain select-none" />
+      </a>
+
+      <!-- Right: Notification Bell SVG ONLY -->
+      <button type="button" id="mobileNotifBtn" aria-label="Notifications" class="w-9 h-9 rounded-xl flex items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 text-[#1E293B] hover:bg-slate-100 active:scale-95 transition cursor-pointer">
+        <svg aria-hidden="true" class="w-[20px] h-[20px] shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span id="mobileNotifDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#EF4444] ring-2 ring-white pointer-events-none"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <!-- ====================================================================== -->
+  <!-- MAIN CONTAINER                                                         -->
+  <!-- ====================================================================== -->
+  <main class="max-w-3xl mx-auto px-4 pt-4 pb-8">
+
+    <!-- ==================================================================== -->
+    <!-- VIEW 1: ALL GAMES CATALOG (Matches Phone 2)                          -->
+    <!-- ==================================================================== -->
+    <section id="gamesCatalogView" aria-labelledby="gamesCatalogHeading">
+
+      <!-- Heading + Search Toggle Button -->
+      <div class="flex items-center justify-between mb-3.5">
+        <h1 id="gamesCatalogHeading" tabindex="-1" class="text-[23px] font-extrabold text-[#111827] tracking-tight outline-none">Games</h1>
+        <button type="button" id="toggleSearchBtn" onclick="toggleSearchInput()" aria-label="Search games" class="w-10 h-10 rounded-xl bg-white border border-slate-200/90 shadow-[0_2px_8px_rgba(15,23,42,0.04)] flex items-center justify-center text-slate-700 hover:bg-slate-50 active:scale-95 transition cursor-pointer">
+          <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="20" y1="20" x2="16.2" y2="16.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Expandable Live Search Input -->
+      <div id="gamesSearchWrap" class="hidden mb-3.5">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2" stroke-linecap="round"/>
+          </svg>
+          <input type="search" id="gamesSearchInput" oninput="filterGames()" placeholder="Search Aviator, Colour Trading, Mines, Dice..."
+                 class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#F59E0B] shadow-2xs">
+        </div>
+      </div>
+
+      <!-- Category Filter Pills: All Games | Casino | Crash | Live | Table -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 mb-4" role="tablist" aria-label="Game categories">
+        <button type="button" data-cat="all" onclick="setGameCategory('all')" class="cat-pill px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-gradient-to-b from-[#FFE047] via-[#FACC15] to-[#F59E0B] text-[#111827] shadow-[0_3px_10px_rgba(245,158,11,0.28)] cursor-pointer transition">
+          All Games
+        </button>
+        <button type="button" data-cat="casino" onclick="setGameCategory('casino')" class="cat-pill px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+          Casino
+        </button>
+        <button type="button" data-cat="crash" onclick="setGameCategory('crash')" class="cat-pill px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+          Crash
+        </button>
+        <button type="button" data-cat="live" onclick="setGameCategory('live')" class="cat-pill px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+          Live
+        </button>
+        <button type="button" data-cat="table" onclick="setGameCategory('table')" class="cat-pill px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+          Table
+        </button>
+      </div>
+
+      <!-- 2-Column Rich Dark 3D Game Cards Grid -->
+      <div id="gamesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+
+        <!-- 1. AVIATOR -->
+        <div id="catalogAviatorCard" data-game-card data-title="aviator crash plane" data-cats="crash,live"
+             onclick="openAviatorDetail(this)"
+             role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAviatorDetail(this);}"
+             class="group rounded-2xl relative overflow-hidden aspect-[17/20] bg-slate-900 shadow-[0_6px_18px_rgba(15,23,42,0.12)] border border-amber-400/20 active:scale-[0.97] transition cursor-pointer">
+          <img src="imgs/Red%20Aviator%20Plane%20in%20Stormy%20Skies.png" alt="Aviator" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+          <button type="button" data-fav-id="aviator" onclick="toggleFavorite(event, 'aviator')" aria-label="Favorite Aviator" class="fav-star-btn absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full bg-black/45 backdrop-blur-xs flex items-center justify-center text-white/85 hover:text-[#FACC15] cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+        </div>
+
+        <!-- 2. COLOUR TRADING -->
+        <a href="colour-trading.html" data-game-card data-title="colour trading color fast30" data-cats="live,casino"
+           class="group rounded-2xl relative overflow-hidden aspect-[17/20] bg-slate-900 shadow-[0_6px_18px_rgba(15,23,42,0.12)] border border-amber-400/20 active:scale-[0.97] transition block">
+          <img src="imgs/Neon%20Colour%20Trading%20Game%20Tile.png" alt="Colour Trading" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+          <button type="button" data-fav-id="colour" onclick="toggleFavorite(event, 'colour')" aria-label="Favorite Colour Trading" class="fav-star-btn absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full bg-black/45 backdrop-blur-xs flex items-center justify-center text-white/85 hover:text-[#FACC15] cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+        </a>
+
+        <!-- 3. MINES -->
+        <a href="mines.html" data-game-card data-title="mines bomb gems" data-cats="casino,crash"
+           class="group rounded-2xl relative overflow-hidden aspect-[17/20] bg-slate-900 shadow-[0_6px_18px_rgba(15,23,42,0.12)] border border-amber-400/20 active:scale-[0.97] transition block">
+          <img src="imgs/Mines_%20Glowing%20Skull%20Bomb.png" alt="Mines" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+          <button type="button" data-fav-id="mines" onclick="toggleFavorite(event, 'mines')" aria-label="Favorite Mines" class="fav-star-btn absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full bg-black/45 backdrop-blur-xs flex items-center justify-center text-white/85 hover:text-[#FACC15] cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+        </a>
+
+        <!-- 4. DICE -->
+        <a href="dice.html" data-game-card data-title="dice roll over under" data-cats="casino,table"
+           class="group rounded-2xl relative overflow-hidden aspect-[17/20] bg-slate-900 shadow-[0_6px_18px_rgba(15,23,42,0.12)] border border-amber-400/20 active:scale-[0.97] transition block">
+          <img src="imgs/Glossy%20Red%20Dice%20Casino%20Poster.png" alt="Dice" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+          <button type="button" data-fav-id="dice" onclick="toggleFavorite(event, 'dice')" aria-label="Favorite Dice" class="fav-star-btn absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full bg-black/45 backdrop-blur-xs flex items-center justify-center text-white/85 hover:text-[#FACC15] cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+        </a>
+
+        <!-- 5. PLINKO -->
+        <a href="plinko.html" data-game-card data-title="plinko ball pyramid" data-cats="casino,crash"
+           class="group rounded-2xl relative overflow-hidden aspect-[17/20] bg-slate-900 shadow-[0_6px_18px_rgba(15,23,42,0.12)] border border-amber-400/20 active:scale-[0.97] transition block">
+          <img src="imgs/Glowing%20Golden%20Plinko%20Board.png" alt="Plinko" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+          <button type="button" data-fav-id="plinko" onclick="toggleFavorite(event, 'plinko')" aria-label="Favorite Plinko" class="fav-star-btn absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full bg-black/45 backdrop-blur-xs flex items-center justify-center text-white/85 hover:text-[#FACC15] cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+        </a>
+
+        <!-- 6. HI-LO -->
+        <a href="hilo.html" data-game-card data-title="hilo cards andar bahar casino" data-cats="casino,live,table"
+           class="group rounded-2xl relative overflow-hidden aspect-[17/20] bg-slate-900 shadow-[0_6px_18px_rgba(15,23,42,0.12)] border border-amber-400/20 active:scale-[0.97] transition block">
+          <img src="imgs/Glowing%20Hi-Lo%20Casino%20Cards.png" alt="Hi-Lo" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+          <button type="button" data-fav-id="hilo" onclick="toggleFavorite(event, 'hilo')" aria-label="Favorite Hi-Lo" class="fav-star-btn absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full bg-black/45 backdrop-blur-xs flex items-center justify-center text-white/85 hover:text-[#FACC15] cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+        </a>
+
+        <!-- 7. THIMBLES -->
+        <a href="thimbles.html" data-game-card data-title="thimbles cups shell" data-cats="casino,table"
+           class="group rounded-2xl relative overflow-hidden aspect-[17/20] bg-slate-900 shadow-[0_6px_18px_rgba(15,23,42,0.12)] border border-amber-400/20 active:scale-[0.97] transition block">
+          <img src="imgs/Golden%20Thimbles%20Casino%20Icon.png" alt="Thimbles" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+          <button type="button" data-fav-id="thimbles" onclick="toggleFavorite(event, 'thimbles')" aria-label="Favorite Thimbles" class="fav-star-btn absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full bg-black/45 backdrop-blur-xs flex items-center justify-center text-white/85 hover:text-[#FACC15] cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+        </a>
+
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="gamesEmptyState" class="hidden bg-white border border-slate-200 rounded-2xl p-8 text-center mt-4">
+        <div class="text-sm font-extrabold text-slate-800">No matching games found</div>
+        <p class="text-xs text-slate-500 mt-1">Try clearing your search or switching back to All Games.</p>
+      </div>
+    </section>
+
+
+    <!-- ==================================================================== -->
+    <!-- VIEW 2: AVIATOR GAME PREVIEW / DETAIL PAGE (Matches Phone 3!)        -->
+    <!-- ==================================================================== -->
+    <section id="aviatorDetailView" aria-labelledby="aviatorDetailHeading">
+
+      <!-- Top Sub-Header: Back Arrow + Aviator + Hot Badge + Gold Star -->
+      <div class="flex items-center justify-between mb-3.5">
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="closeAviatorDetail()" aria-label="Back to all games" class="w-9 h-9 -ml-1 rounded-xl flex items-center justify-center text-[#111827] hover:bg-slate-200/70 active:scale-95 transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6 6-6-6 6-6"/>
+            </svg>
+          </button>
+          <h1 id="aviatorDetailHeading" tabindex="-1" class="text-[21px] font-extrabold text-[#111827] tracking-tight outline-none">Aviator</h1>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFE8E5] border border-rose-200 text-[#E11D48] text-[11px] font-extrabold">
+            <svg aria-hidden="true" class="w-3 h-3 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><path d="M12 23c-3.9 0-7-3.1-7-7 0-3.1 1.9-5.8 4.6-7.7-.2 1.8.5 3.1 1.8 3.7-.3-2.6 1-5.8 3.6-8 0 2.9 1.6 5.1 3.2 6.8C19.4 12.1 20 14 20 16c0 3.9-3.6 7-8 7z"/></svg><span>Hot</span>
+          </span>
+        </div>
+
+        <button type="button" id="aviatorDetailFavBtn" onclick="toggleFavorite(event, 'aviator')" aria-label="Favorite Aviator" class="w-9 h-9 rounded-xl flex items-center justify-center text-[#F59E0B] hover:bg-amber-50 active:scale-95 transition cursor-pointer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Large Aviator Hero Card (Clicking card OR "Play Now ->" launches aviator.html!) -->
+      <div id="aviatorDetailHero" onclick="enterAviatorGame()" role="button" tabindex="0"
+           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();enterAviatorGame();}"
+           class="rounded-[24px] p-5 pt-6 pb-6 relative overflow-hidden bg-gradient-to-br from-[#2B040A] via-[#6B0D1B] to-[#30060C] shadow-[0_14px_32px_rgba(107,13,27,0.32)] text-center cursor-pointer group active:scale-[0.99] transition">
+
+        <!-- Radiant Crimson Light Beams -->
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_34%,rgba(255,46,84,0.45),transparent_66%)] pointer-events-none"></div>
+        <div class="absolute top-3.5 right-3.5 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/35 border border-white/15 text-[10.5px] font-extrabold text-white tabular-nums">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#FF3358] animate-ping"></span>
+          <span id="detailLiveMultBadge">LIVE 1.00x</span>
+        </div>
+
+        <!-- Large 3D Red Propeller Airplane Artwork -->
+        <div class="relative z-10 w-60 h-32 mx-auto flex items-center justify-center">
+          <svg viewBox="0 0 240 125" class="w-full h-full drop-shadow-[0_12px_20px_rgba(0,0,0,0.55)] group-hover:-translate-y-0.5 transition-transform" fill="none">
+            <defs>
+              <linearGradient id="detPlaneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FF6B88"/>
+                <stop offset="50%" stop-color="#EF153E"/>
+                <stop offset="100%" stop-color="#8F0721"/>
+              </linearGradient>
+              <linearGradient id="detTrailGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#FF3358" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#FF6B88" stop-opacity="0.9"/>
+              </linearGradient>
+            </defs>
+            <!-- Speed Streaks -->
+            <line x1="15" y1="108" x2="175" y2="28" stroke="url(#detTrailGrad)" stroke-width="3" stroke-linecap="round"/>
+            <line x1="35" y1="116" x2="195" y2="42" stroke="url(#detTrailGrad)" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+
+            <!-- 3D Red Sport Plane -->
+            <g transform="translate(32, 16) rotate(-17)">
+              <!-- Far Wing -->
+              <polygon points="62,36 122,4 138,10 88,42" fill="#9E0B26"/>
+              <!-- Tail Fin -->
+              <polygon points="8,46 0,22 22,34 28,48" fill="#B90E2E"/>
+              <polygon points="2,48 24,44 20,55 -4,55" fill="#E11D48"/>
+              <!-- Main Fuselage -->
+              <path d="M8,47 C42,38 98,34 146,39 C158,40 164,46 160,52 C156,58 140,61 114,61 L14,55 Z" fill="url(#detPlaneGrad)"/>
+              <!-- Passenger Windows / Specular Highlights -->
+              <path d="M74,38 C86,28 106,28 115,38 Z" fill="#FFE4E9" opacity="0.92"/>
+              <circle cx="58" cy="47" r="3" fill="#FFF" opacity="0.9"/>
+              <circle cx="72" cy="46" r="3" fill="#FFF" opacity="0.9"/>
+              <circle cx="86" cy="45" r="3" fill="#FFF" opacity="0.9"/>
+              <circle cx="100" cy="44.5" r="3" fill="#FFF" opacity="0.9"/>
+              <!-- Near Wing -->
+              <polygon points="56,51 114,76 134,70 92,48" fill="#FF5A79"/>
+              <!-- Propeller Disc -->
+              <ellipse cx="164" cy="47" rx="4.5" ry="24" fill="#FFD1DC" opacity="0.55"/>
+              <path d="M158,41 L170,47 L158,53 Z" fill="#FFFFFF"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Bold Italic "Aviator" Title + Description + Gold Play Now Button -->
+        <div class="relative z-10 mt-1">
+          <div class="text-[31px] font-black italic tracking-tight text-white leading-none drop-shadow">
+            Aviator
+          </div>
+          <p class="text-[12.5px] font-medium text-rose-100/90 leading-relaxed max-w-[285px] mx-auto mt-2 mb-4">
+            A crash game where the multiplier increases as the plane flies. Cash out before it flies away!
+          </p>
+
+          <a href="aviator.html" onclick="event.stopPropagation();" class="w-full max-w-[240px] mx-auto py-3 px-6 rounded-xl bg-gradient-to-b from-[#FFE047] via-[#FACC15] to-[#F59E0B] hover:brightness-105 text-[#111827] font-extrabold text-[14px] shadow-[0_6px_20px_rgba(245,158,11,0.42)] inline-flex items-center justify-center gap-2 active:scale-95 transition">
+            <span>Play Now</span>
+            <span>&rarr;</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 3-Column Game Specs Card: RTP 97% | Min Bet ₹10 | Max Bet ₹50,000 -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl py-3.5 px-2 grid grid-cols-3 divide-x divide-slate-200 text-center shadow-[0_3px_12px_rgba(15,23,42,0.04)] mt-3.5">
+        <div>
+          <div class="text-[11px] font-semibold text-slate-500">RTP</div>
+          <div class="text-[15px] font-extrabold text-[#111827] mt-0.5">97%</div>
+        </div>
+        <div>
+          <div class="text-[11px] font-semibold text-slate-500">Min Bet</div>
+          <div class="text-[15px] font-extrabold text-[#111827] mt-0.5">₹10</div>
+        </div>
+        <div>
+          <div class="text-[11px] font-semibold text-slate-500">Max Bet</div>
+          <div class="text-[15px] font-extrabold text-[#111827] mt-0.5">₹50,000</div>
+        </div>
+      </div>
+
+      <!-- Similar Games Section -->
+      <div class="mt-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-[16px] font-extrabold text-[#111827] tracking-tight">Similar Games</h2>
+          <button type="button" onclick="closeAviatorDetail()" class="text-xs font-extrabold text-[#EA580C] hover:underline flex items-center gap-1 cursor-pointer">
+            <span>View All</span>
+            <span>&rarr;</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <!-- 1. Mines -->
+          <a href="mines.html" class="rounded-2xl p-3 h-[108px] bg-gradient-to-b from-[#172B4D] to-[#0B1528] flex flex-col items-center justify-between shadow-sm active:scale-95 transition">
+            <svg viewBox="0 0 70 56" class="w-14 h-12">
+              <circle cx="32" cy="34" r="15" fill="#1E293B"/>
+              <ellipse cx="27" cy="28" rx="4.5" ry="2.8" fill="#94A3B8" opacity="0.5" transform="rotate(-25 27 28)"/>
+              <path d="M41 20 Q 48 12, 53 15" stroke="#F59E0B" stroke-width="2.2" fill="none"/>
+              <polygon points="53,7 55,13 61,15 55,17 53,23 51,17 45,15 51,13" fill="#FDE047"/>
+            </svg>
+            <span class="text-xs font-extrabold text-white">Mines</span>
+          </a>
+
+          <!-- 2. Crash -->
+          <a href="aviator.html" class="rounded-2xl p-3 h-[108px] bg-gradient-to-b from-[#231955] to-[#120C33] flex flex-col items-center justify-between shadow-sm active:scale-95 transition">
+            <svg viewBox="0 0 70 56" class="w-14 h-12">
+              <path d="M14 48 L30 34" stroke="#F97316" stroke-width="4" stroke-linecap="round"/>
+              <g transform="translate(36, 24) rotate(-42)">
+                <path d="M-8,10 L0,-14 L8,10 Z" fill="#EF4444"/>
+                <path d="M-5,10 L0,-10 L5,10 Z" fill="#FACC15" opacity="0.85"/>
+                <circle cx="0" cy="0" r="2.8" fill="#FFFFFF"/>
+              </g>
+            </svg>
+            <span class="text-xs font-extrabold text-white">Crash</span>
+          </a>
+
+          <!-- 3. JetX -->
+          <a href="aviator.html" class="rounded-2xl p-3 h-[108px] bg-gradient-to-b from-[#31135E] to-[#170733] flex flex-col items-center justify-between shadow-sm active:scale-95 transition">
+            <svg viewBox="0 0 70 56" class="w-14 h-12">
+              <path d="M12 46 L34 30" stroke="#C084FC" stroke-width="3" stroke-linecap="round"/>
+              <polygon points="56,12 24,26 34,30 38,40" fill="#A855F7"/>
+              <polygon points="56,12 34,30 48,24" fill="#E9D5FF"/>
+            </svg>
+            <span class="text-xs font-extrabold text-white">JetX</span>
+          </a>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Light-Dismiss Table Game Preview Sheet (<dialog closedby="any">) -->
+  <dialog id="upcomingTableDialog" closedby="any" aria-labelledby="upTblTitle" class="pb-sheet-dialog w-full max-w-md mt-auto mb-0 mx-auto p-0 rounded-t-[28px] bg-white text-slate-900 border-t border-slate-200 shadow-2xl overflow-hidden">
+    <div class="p-5 pb-[calc(24px+env(safe-area-inset-bottom,0px))] text-center">
+      <div class="w-10 h-1 rounded-full bg-slate-200 mx-auto mb-4"></div>
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-3">
+        <svg aria-hidden="true" class="w-6 h-6 shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/></svg>
+      </div>
+      <h3 id="upTblTitle" class="text-lg font-extrabold text-slate-900">Live Table Room</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-5 leading-relaxed">This live dealer table room is opening shortly. Jump into our 24/7 instant games right now!</p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <form method="dialog">
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer">Back to Games</button>
+        </form>
+        <a id="upTblAltLink" href="aviator.html" class="py-2.5 rounded-xl bg-gradient-to-b from-[#FFE047] to-[#F59E0B] text-slate-950 font-extrabold text-xs flex items-center justify-center shadow-sm">
+          Play Live Now &rarr;
+        </a>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="admin-config.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    let currentCategory = 'all';
+
+    function getFavorites() {
+      try {
+        return JSON.parse(localStorage.getItem('primebet_fav_games') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderFavoriteStars() {
+      const favs = new Set(getFavorites());
+      document.querySelectorAll('[data-fav-id]').forEach(btn => {
+        const isFav = favs.has(btn.dataset.favId);
+        const poly = btn.querySelector('polygon');
+        if (poly) {
+          poly.setAttribute('fill', isFav ? '#FACC15' : 'none');
+          poly.setAttribute('stroke', isFav ? '#FACC15' : 'currentColor');
+        }
+      });
+      const detFav = document.getElementById('aviatorDetailFavBtn');
+      if (detFav) {
+        const isFav = favs.has('aviator');
+        const poly = detFav.querySelector('polygon');
+        if (poly) {
+          poly.setAttribute('fill', isFav ? '#F59E0B' : 'none');
+          poly.setAttribute('stroke', '#F59E0B');
+        }
+      }
+    }
+
+    function toggleFavorite(event, gameId) {
+      event.preventDefault();
+      event.stopPropagation();
+      const favs = new Set(getFavorites());
+      if (favs.has(gameId)) favs.delete(gameId);
+      else favs.add(gameId);
+      localStorage.setItem('primebet_fav_games', JSON.stringify([...favs]));
+      renderFavoriteStars();
+    }
+
+    function toggleSearchInput() {
+      const wrap = document.getElementById('gamesSearchWrap');
+      const input = document.getElementById('gamesSearchInput');
+      wrap.classList.toggle('hidden');
+      if (!wrap.classList.contains('hidden')) {
+        input.focus();
+      } else {
+        input.value = '';
+        filterGames();
+      }
+    }
+
+    function setGameCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.className = active
+          ? 'cat-pill px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-gradient-to-b from-[#FFE047] via-[#FACC15] to-[#F59E0B] text-[#111827] shadow-[0_3px_10px_rgba(245,158,11,0.28)] cursor-pointer transition'
+          : 'cat-pill px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-50 cursor-pointer transition';
+      });
+      filterGames();
+    }
+
+    function filterGames() {
+      const q = (document.getElementById('gamesSearchInput')?.value || '').trim().toLowerCase();
+      let visibleCount = 0;
+      document.querySelectorAll('[data-game-card]').forEach(card => {
+        const cats = (card.dataset.cats || '').split(',');
+        const title = (card.dataset.title || '').toLowerCase();
+        const catMatch = currentCategory === 'all' || cats.includes(currentCategory);
+        const searchMatch = !q || title.includes(q);
+        const show = catMatch && searchMatch;
+        card.classList.toggle('hidden', !show);
+        if (show) visibleCount++;
+      });
+      document.getElementById('gamesEmptyState')?.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    // Modern Web Guidance (same-document-transitions):
+    // Morph selected Aviator card into full Aviator detail screen & route focus
+    function openAviatorDetail(cardEl, pushHistory = true) {
+      const el = cardEl || document.getElementById('catalogAviatorCard');
+      if (el) el.classList.add('game-card-aviator-selected');
+
+      const applyState = () => {
+        document.body.classList.add('is-aviator-detail');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      };
+
+      if (pushHistory) {
+        history.pushState({ view: 'aviator' }, '', 'games.html?game=aviator');
+      }
+
+      if (!document.startViewTransition) {
+        applyState();
+        document.getElementById('aviatorDetailHeading')?.focus({ preventScroll: true });
+        return;
+      }
+
+      const transition = document.startViewTransition(applyState);
+      transition.finished.finally(() => {
+        el?.classList.remove('game-card-aviator-selected');
+        document.getElementById('aviatorDetailHeading')?.focus({ preventScroll: true });
+      });
+    }
+
+    function closeAviatorDetail(pushHistory = true) {
+      const cardEl = document.getElementById('catalogAviatorCard');
+      if (cardEl) cardEl.classList.add('game-card-aviator-selected');
+
+      const applyState = () => {
+        document.body.classList.remove('is-aviator-detail');
+      };
+
+      if (pushHistory) {
+        history.pushState({ view: 'all' }, '', 'games.html');
+      }
+
+      if (!document.startViewTransition) {
+        applyState();
+        cardEl?.classList.remove('game-card-aviator-selected');
+        document.getElementById('gamesCatalogHeading')?.focus({ preventScroll: true });
+        return;
+      }
+
+      const transition = document.startViewTransition(applyState);
+      transition.finished.finally(() => {
+        cardEl?.classList.remove('game-card-aviator-selected');
+        document.getElementById('gamesCatalogHeading')?.focus({ preventScroll: true });
+      });
+    }
+
+    function enterAviatorGame() {
+      window.location.href = 'aviator.html';
+    }
+
+    function openUpcomingTableSheet(title, altUrl) {
+      const dlg = document.getElementById('upcomingTableDialog');
+      document.getElementById('upTblTitle').textContent = title;
+      document.getElementById('upTblAltLink').href = altUrl || 'aviator.html';
+      if (window.PrimebetAuth && typeof window.PrimebetAuth.openModalDialog === 'function') {
+        window.PrimebetAuth.openModalDialog(dlg);
+      } else {
+        dlg.showModal();
+      }
+    }
+
+    // Live Aviator multiplier sync on the Aviator Detail Hero badge
+    async function pollAviatorLiveBadge() {
+      const badge = document.getElementById('detailLiveMultBadge');
+      if (!badge || !document.body.classList.contains('is-aviator-detail')) return;
+      try {
+        const res = await fetch('/api/aviator/state', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok) {
+          if (data.phase === 'FLYING' && data.flightStartMs) {
+            const elapsed = Math.max(0, ((data.serverTime || Date.now()) - data.flightStartMs) / 1000);
+            const m = Math.exp((data.growthRate || 0.07) * elapsed);
+            badge.textContent = `LIVE ${m.toFixed(2)}x`;
+          } else if (data.phase === 'CRASHED' && data.crashPoint) {
+            badge.textContent = `FLEW ${Number(data.crashPoint).toFixed(2)}x`;
+          } else {
+            badge.textContent = 'STARTING SOON';
+          }
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('popstate', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('game') === 'aviator') {
+        openAviatorDetail(null, false);
+      } else {
+        closeAviatorDetail(false);
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderFavoriteStars();
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('game') === 'aviator') {
+        document.body.classList.add('is-aviator-detail');
+      }
+      if (params.get('cat')) {
+        setGameCategory(params.get('cat'));
+      }
+      setInterval(pollAviatorLiveBadge, 1200);
+      pollAviatorLiveBadge();
+    });
+  </script>
+</body>
+</html>

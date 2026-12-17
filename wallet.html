@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRIMEBET99 — My Wallet (Deposit &amp; Withdraw)</title>
+  <link rel="icon" type="image/png" href="imgs/lotus999-logo.png">
+  <script>
+    var _p = new URLSearchParams(window.location.search);
+    var _sub = _p.get('tab') || _p.get('sub') || '';
+    window.location.replace('index.html?view=wallet' + (_sub ? '&sub=' + encodeURIComponent(_sub) : ''));
+  </script>
+  
+  <script>
+    document.documentElement.classList.add('dark');
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              purple: '#5932EA',
+              purpleHover: '#4B28D6',
+              purpleLight: '#ECEBFE',
+              accentRed: '#FF3358',
+              cardBg: '#0B1120',
+              inputBg: '#131B32'
+            }
+          },
+          boxShadow: {
+            glowPurple: '0 4px 20px rgba(89, 50, 234, 0.35)',
+            glowRed: '0 0 25px rgba(255, 51, 88, 0.45)',
+          }
+        }
+      }
+    }
+  </script>
+
+    <style>
+    body {
+      background-color: #F5F7FB;
+      color: #0F172A;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100dvh;
+    }
+    @media (min-width: 1024px) {
+      body {
+        background-color: #070B18;
+        color: #F8FAFC;
+      }
+    }
+    dialog.pb-sheet-dialog::backdrop {
+      background-color: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    @media (min-width: 1024px) {
+      ::-webkit-scrollbar-track { background: #0D1426; }
+      ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-[100dvh]">
+
+  <!-- ====================================================================== -->
+  <!-- LIGHT PEARL & GOLD MOBILE WALLET (< 1024px) — MATCHES PHONE 4          -->
+  <!-- ====================================================================== -->
+  <div id="mobileWalletScreen" class="lg:hidden min-h-[100dvh] w-full bg-[#F5F7FB] text-[#0F172A] flex flex-col select-none">
+
+    <!-- 1. SHARED STICKY TOP HEADER -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-2">
+      <div class="relative flex items-center justify-center min-h-[46px]">
+        <!-- Center: Lotus 999 Brand Logo -->
+        <a href="index.html" class="flex items-center justify-center active:scale-95 transition" aria-label="Lotus 999 Home">
+          <img src="imgs/lotus999-logo.png" alt="Lotus 999" class="h-11 w-auto object-contain select-none" />
+        </a>
+
+        <!-- Right: Notification Bell SVG ONLY -->
+        <button type="button" id="mobileNotifBtn" aria-label="Notifications" class="w-9 h-9 rounded-xl flex items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 text-[#1E293B] hover:bg-slate-100 active:scale-95 transition cursor-pointer">
+          <svg aria-hidden="true" class="w-[20px] h-[20px] shrink-0 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span id="mobileNotifDot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#EF4444] ring-2 ring-white pointer-events-none"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WALLET CONTENT -->
+    <div class="px-4 pt-4 pb-8">
+      <!-- Page Title -->
+      <h1 class="text-[23px] font-extrabold text-[#111827] tracking-tight mb-3.5">Wallet</h1>
+
+      <!-- Mobile Feedback Banner -->
+      <div id="mobileWalletAlert" class="hidden mb-4 p-3.5 rounded-2xl text-xs font-semibold leading-snug flex items-start gap-2.5 border"></div>
+
+      <!-- 2. DARK NAVY & GOLD TOTAL BALANCE CARD (Matches Phone 4) -->
+      <section aria-label="Total wallet balance" class="rounded-[22px] p-4.5 relative overflow-hidden shadow-[0_12px_28px_rgba(15,23,42,0.22)]"
+               style="background: linear-gradient(135deg, #2D427D 0%, #1B2752 48%, #0E152B 100%);">
+        <!-- Warm golden light beam in top-right -->
+        <div class="pointer-events-none absolute -top-10 -right-8 w-44 h-44 rounded-full bg-gradient-to-bl from-[#FACC15]/35 via-[#F59E0B]/15 to-transparent blur-xl"></div>
+        <svg class="pointer-events-none absolute right-0 top-0 w-44 h-32 opacity-35" viewBox="0 0 180 130" fill="none" aria-hidden="true">
+          <polygon points="95,0 140,0 55,130 15,130" fill="#FDE047" opacity="0.35"/>
+          <polygon points="145,0 180,0 105,130 65,130" fill="#F59E0B" opacity="0.28"/>
+        </svg>
+
+        <!-- Label + Eye Privacy Toggle -->
+        <div class="relative z-10 flex items-center gap-1.5">
+          <span class="text-[12.5px] font-medium text-slate-200/90">Total Balance</span>
+          <button type="button" onclick="window.PrimebetAuth && window.PrimebetAuth.toggleBalanceHidden()" aria-label="Toggle balance visibility" class="text-slate-300 hover:text-white p-0.5 transition cursor-pointer">
+            <svg data-balance-eye-open class="w-[17px] h-[17px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg data-balance-eye-closed class="w-[17px] h-[17px] hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Balance Figure + 3D Gold Coin Stacks -->
+        <div class="relative z-10 flex items-center justify-between gap-2 mt-1 mb-4">
+          <div class="text-[30px] font-extrabold text-white tracking-tight tabular-nums leading-tight truncate">
+            ₹<span id="mobileWalletBalance" class="primebet-balance">0.00</span>
+          </div>
+
+          <!-- 3D Stacked Gold Coins SVG -->
+          <svg class="w-[68px] h-[52px] shrink-0 drop-shadow-[0_6px_12px_rgba(245,158,11,0.35)]" viewBox="0 0 84 64" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="walCoinTop" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="50%" stop-color="#FACC15"/>
+                <stop offset="100%" stop-color="#D97706"/>
+              </linearGradient>
+              <linearGradient id="walCoinSide" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#B45309"/>
+                <stop offset="50%" stop-color="#F59E0B"/>
+                <stop offset="100%" stop-color="#92400E"/>
+              </linearGradient>
+            </defs>
+            <!-- Taller right coin stack -->
+            <g transform="translate(38,6)">
+              <path d="M4 36 V43 C4 47.5 12 51 22 51 C32 51 40 47.5 40 43 V36 Z" fill="url(#walCoinSide)"/>
+              <ellipse cx="22" cy="36" rx="18" ry="7.5" fill="url(#walCoinTop)"/>
+              <path d="M4 28 V35 C4 39.5 12 43 22 43 C32 43 40 39.5 40 35 V28 Z" fill="url(#walCoinSide)"/>
+              <ellipse cx="22" cy="28" rx="18" ry="7.5" fill="url(#walCoinTop)"/>
+              <path d="M4 20 V27 C4 31.5 12 35 22 35 C32 35 40 31.5 40 27 V20 Z" fill="url(#walCoinSide)"/>
+              <ellipse cx="22" cy="20" rx="18" ry="7.5" fill="url(#walCoinTop)"/>
+              <path d="M4 12 V19 C4 23.5 12 27 22 27 C32 27 40 23.5 40 19 V12 Z" fill="url(#walCoinSide)"/>
+              <ellipse cx="22" cy="12" rx="18" ry="7.5" fill="url(#walCoinTop)"/>
+              <ellipse cx="22" cy="12" rx="13" ry="5" stroke="#B45309" stroke-width="1" fill="none" opacity="0.55"/>
+            </g>
+            <!-- Shorter left foreground coin stack -->
+            <g transform="translate(6,22)">
+              <path d="M4 22 V29 C4 33.2 11.5 36.5 21 36.5 C30.5 36.5 38 33.2 38 29 V22 Z" fill="url(#walCoinSide)"/>
+              <ellipse cx="21" cy="22" rx="17" ry="7" fill="url(#walCoinTop)"/>
+              <path d="M4 14 V21 C4 25.2 11.5 28.5 21 28.5 C30.5 28.5 38 25.2 38 21 V14 Z" fill="url(#walCoinSide)"/>
+              <ellipse cx="21" cy="14" rx="17" ry="7" fill="url(#walCoinTop)"/>
+              <ellipse cx="21" cy="14" rx="12" ry="4.6" stroke="#B45309" stroke-width="1" fill="none" opacity="0.55"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 2 Primary Buttons: Gold "+ Deposit" & Crisp White "Withdraw" -->
+        <div class="relative z-10 grid grid-cols-2 gap-3">
+          <button type="button" onclick="openMobileDepositSheet()" class="py-3 px-4 rounded-xl bg-gradient-to-b from-[#FFE252] via-[#FACC15] to-[#F59E0B] text-[#111827] font-extrabold text-[13.5px] shadow-[0_6px_16px_rgba(245,158,11,0.35)] flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+            <span class="text-base leading-none font-black">+</span>
+            <span>Deposit</span>
+          </button>
+
+          <button type="button" onclick="openMobileWithdrawSheet()" class="py-3 px-4 rounded-xl bg-white hover:bg-slate-50 text-[#111827] font-extrabold text-[13.5px] shadow-[0_4px_12px_rgba(0,0,0,0.12)] flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+            <svg class="w-4 h-4 text-[#111827]" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m0-16-3.5 3.5M12 4l3.5 3.5m-3.5 12.5-3.5-3.5m3.5 3.5 3.5-3.5"/>
+            </svg>
+            <span>Withdraw</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. 4 QUICK ACTION SQUARE TILES: Transactions | Bank Details | Add UPI | Limits -->
+      <section aria-label="Wallet tools" class="grid grid-cols-4 gap-2.5 mt-4">
+        <!-- Transactions -->
+        <button type="button" onclick="openMobileTxHistorySheet('all')" class="bg-white border border-slate-200/85 rounded-2xl py-3 px-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.04)] flex flex-col items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+          <svg class="w-6 h-6 text-[#1E293B]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="3"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8m-8 4h5"/>
+          </svg>
+          <span class="text-[10.5px] font-bold text-[#1E293B] leading-tight text-center">Transactions</span>
+        </button>
+
+        <!-- Bank Details -->
+        <button type="button" onclick="openMobileBankDetailsSheet()" class="bg-white border border-slate-200/85 rounded-2xl py-3 px-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.04)] flex flex-col items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+          <svg class="w-6 h-6 text-[#1E293B]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M3 18h18M12 4l9 6H3l9-6z"/>
+          </svg>
+          <span class="text-[10.5px] font-bold text-[#1E293B] leading-tight text-center">Bank Details</span>
+        </button>
+
+        <!-- Add UPI -->
+        <button type="button" onclick="openMobileAddUpiSheet()" class="bg-white border border-slate-200/85 rounded-2xl py-3 px-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.04)] flex flex-col items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+          <svg class="w-6 h-6 text-[#1E293B]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m9 5-5 7 5 7M15 5l5 7-5 7"/>
+          </svg>
+          <span class="text-[10.5px] font-bold text-[#1E293B] leading-tight text-center">Add UPI</span>
+        </button>
+
+        <!-- Limits -->
+        <button type="button" onclick="openMobileLimitsSheet()" class="bg-white border border-slate-200/85 rounded-2xl py-3 px-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.04)] flex flex-col items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer">
+          <svg class="w-6 h-6 text-[#1E293B]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v6m0 0-2.5-2.5M12 14l2.5-2.5M8.5 16.5h7"/>
+          </svg>
+          <span class="text-[10.5px] font-bold text-[#1E293B] leading-tight text-center">Limits</span>
+        </button>
+      </section>
+
+      <!-- 4. INLINE TRANSACTION HISTORY SECTION (Matches Phone 4) -->
+      <section aria-labelledby="mobInlineTxHeading" class="mt-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 id="mobInlineTxHeading" class="text-[16.5px] font-extrabold text-[#111827] tracking-tight">Transaction History</h2>
+          <button type="button" onclick="openMobileTxHistorySheet('all')" class="text-[12px] font-bold text-[#EA580C] hover:text-[#C2410C] flex items-center gap-1 active:scale-95 transition cursor-pointer">
+            <span>View All</span>
+            <span>&rarr;</span>
+          </button>
+        </div>
+
+        <div id="mobileInlineTxList" class="space-y-2.5">
+          <div class="bg-white border border-slate-200/85 rounded-2xl p-6 text-center text-xs font-medium text-slate-400 shadow-[0_2px_8px_rgba(15,23,42,0.03)]">
+            Loading transaction history...
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MOBILE WALLET LIGHT-DISMISS DIALOG SHEETS (<dialog closedby="any">)    -->
+  <!-- ====================================================================== -->
+
+  <!-- 1. Mobile Deposit Dialog -->
+  <dialog id="mobileDepositDialog" closedby="any" aria-labelledby="mobDepTitle" class="pb-sheet-dialog w-full max-w-lg mt-auto mb-0 mx-auto p-0 rounded-t-[28px] bg-white text-slate-900 border-t border-slate-200 shadow-2xl max-h-[90dvh] overflow-y-auto">
+    <div class="p-5 pb-[calc(26px+env(safe-area-inset-bottom,0px))]">
+      <div class="w-10 h-1 rounded-full bg-slate-200 mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 id="mobDepTitle" class="text-base font-extrabold text-[#111827]">Deposit via UPI</h2>
+          <p class="text-[11px] text-slate-500">Scan QR or copy UPI ID, then submit 12-digit UTR</p>
+        </div>
+        <form method="dialog">
+          <button type="submit" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center cursor-pointer">&times;</button>
+        </form>
+      </div>
+
+      <!-- QR + UPI Copy Box -->
+      <div class="bg-[#F8FAFC] border border-slate-200/90 rounded-2xl p-4 flex flex-col items-center mb-4">
+        <div class="p-2.5 bg-white border border-slate-200 rounded-2xl w-40 h-40 flex items-center justify-center mb-3 shadow-sm">
+          <img id="mobileUpiQrImg" src="" alt="UPI Payment QR Code" class="w-full h-full object-contain aspect-square">
+        </div>
+        <div class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[9.5px] font-bold uppercase tracking-wider text-slate-400">Official UPI ID</div>
+            <div id="mobileDisplayUpiId" class="text-xs font-extrabold text-[#111827] font-mono truncate">loading...</div>
+          </div>
+          <button type="button" onclick="copyUpiId()" class="px-3 py-1.5 rounded-lg bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#B45309] font-extrabold text-xs cursor-pointer shrink-0">
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <form onsubmit="handleMobileDepositSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-2">Select or Enter Amount (INR)</label>
+          <div class="grid grid-cols-4 gap-2 mb-2.5">
+            <button type="button" onclick="setMobileDepositAmount(500)" class="py-2 rounded-xl text-xs font-extrabold bg-[#F8FAFC] hover:bg-[#FEF3C7] border border-slate-200 text-slate-800 active:scale-95 transition cursor-pointer">₹500</button>
+            <button type="button" onclick="setMobileDepositAmount(1000)" class="py-2 rounded-xl text-xs font-extrabold bg-[#F8FAFC] hover:bg-[#FEF3C7] border border-slate-200 text-slate-800 active:scale-95 transition cursor-pointer">₹1,000</button>
+            <button type="button" onclick="setMobileDepositAmount(2000)" class="py-2 rounded-xl text-xs font-extrabold bg-[#F8FAFC] hover:bg-[#FEF3C7] border border-slate-200 text-slate-800 active:scale-95 transition cursor-pointer">₹2,000</button>
+            <button type="button" onclick="setMobileDepositAmount(5000)" class="py-2 rounded-xl text-xs font-extrabold bg-[#F8FAFC] hover:bg-[#FEF3C7] border border-slate-200 text-slate-800 active:scale-95 transition cursor-pointer">₹5,000</button>
+          </div>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
+            <input type="number" id="mobileDepositAmountInput" min="100" max="100000" step="1" required placeholder="500"
+                   class="w-full pl-9 pr-4 py-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm font-extrabold text-[#111827] placeholder-slate-400 focus:outline-none focus:border-[#F59E0B]">
+          </div>
+          <div id="mobileDepositLimitsText" class="text-[10.5px] text-slate-500 mt-1">Min deposit: ₹500 | Max deposit: ₹1,00,000</div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">12-digit UPI UTR / Reference No.</label>
+          <input type="text" id="mobileDepositUtrInput" required placeholder="e.g. 423985102948" maxlength="30"
+                 class="w-full px-4 py-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-extrabold uppercase tracking-wider text-[#111827] placeholder-slate-400 focus:outline-none focus:border-[#F59E0B]">
+        </div>
+
+        <button type="submit" id="mobileDepositSubmitBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-b from-[#FFE252] via-[#FACC15] to-[#F59E0B] text-[#111827] font-extrabold text-xs shadow-[0_6px_18px_rgba(245,158,11,0.35)] flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
+          <span>Submit Deposit Request</span>
+          <span>&rarr;</span>
+        </button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 2. Mobile Withdraw Dialog -->
+  <dialog id="mobileWithdrawDialog" closedby="any" aria-labelledby="mobWithTitle" class="pb-sheet-dialog w-full max-w-lg mt-auto mb-0 mx-auto p-0 rounded-t-[28px] bg-white text-slate-900 border-t border-slate-200 shadow-2xl max-h-[90dvh] overflow-y-auto">
+    <div class="p-5 pb-[calc(26px+env(safe-area-inset-bottom,0px))]">
+      <div class="w-10 h-1 rounded-full bg-slate-200 mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 id="mobWithTitle" class="text-base font-extrabold text-[#111827]">Withdraw Funds</h2>
+          <p class="text-[11px] text-slate-500">Fast payout to your verified UPI ID</p>
+        </div>
+        <form method="dialog">
+          <button type="submit" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center cursor-pointer">&times;</button>
+        </form>
+      </div>
+
+      <form onsubmit="handleMobileWithdrawSubmit(event)" class="space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-slate-700">Recipient UPI ID</label>
+            <button type="button" onclick="document.getElementById('mobileWithdrawDialog').close();openMobileAddUpiSheet();" class="text-[11px] font-bold text-[#EA580C] cursor-pointer">Manage UPI</button>
+          </div>
+          <input type="text" id="mobileWithdrawUpiInput" required placeholder="yourname@okhdfcbank"
+                 class="w-full px-4 py-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-extrabold text-[#111827] placeholder-slate-400 focus:outline-none focus:border-[#F59E0B]">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Withdrawal Amount (INR)</label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
+            <input type="number" id="mobileWithdrawAmountInput" min="200" max="50000" step="1" required placeholder="500"
+                   class="w-full pl-9 pr-4 py-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm font-extrabold text-[#111827] placeholder-slate-400 focus:outline-none focus:border-[#F59E0B]">
+          </div>
+          <div id="mobileWithdrawLimitsText" class="text-[10.5px] text-slate-500 mt-1">Min withdrawal: ₹500 | Max: ₹1,00,000</div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 font-medium leading-snug">
+          Amount is reserved from your wallet immediately upon submission and refunded automatically if declined.
+        </div>
+
+        <button type="submit" id="mobileWithdrawSubmitBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-b from-[#FFE252] via-[#FACC15] to-[#F59E0B] text-[#111827] font-extrabold text-xs shadow-[0_6px_18px_rgba(245,158,11,0.35)] flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer">
+          <span>Submit Withdrawal Request</span>
+          <span>&rarr;</span>
+        </button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 3. Mobile Full Transaction & Requests Sheet (All | Deposits | Withdrawals) -->
+  <dialog id="mobileTxHistoryDialog" closedby="any" aria-labelledby="mobTxTitle" class="pb-sheet-dialog w-full max-w-lg mt-auto mb-0 mx-auto p-0 rounded-t-[28px] bg-white text-slate-900 border-t border-slate-200 shadow-2xl max-h-[86dvh] overflow-y-auto">
+    <div class="p-5 pb-[calc(26px+env(safe-area-inset-bottom,0px))]">
+      <div class="w-10 h-1 rounded-full bg-slate-200 mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-3.5">
+        <h2 id="mobTxTitle" class="text-base font-extrabold text-[#111827]">Transactions &amp; Requests</h2>
+        <form method="dialog">
+          <button type="submit" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center cursor-pointer">&times;</button>
+        </form>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl mb-4 text-[11px] font-extrabold">
+        <button type="button" id="mobTxTabAll" onclick="switchMobileTxModalTab('all')" class="py-2 rounded-lg bg-[#FACC15] text-[#111827] shadow-2xs transition cursor-pointer">All Ledger</button>
+        <button type="button" id="mobTxTabDep" onclick="switchMobileTxModalTab('deposits')" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Deposits (<span id="mobileDepositCountBadge">0</span>)</button>
+        <button type="button" id="mobTxTabWith" onclick="switchMobileTxModalTab('withdrawals')" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">Withdraws (<span id="mobileWithdrawCountBadge">0</span>)</button>
+      </div>
+
+      <div id="mobileTxHistoryList" class="space-y-2.5"></div>
+      <div id="mobileDepositRequestsList" class="hidden space-y-2.5"></div>
+      <div id="mobileWithdrawRequestsList" class="hidden space-y-2.5"></div>
+    </div>
+  </dialog>
+
+  <!-- 4. Mobile Bank Details Sheet -->
+  <dialog id="mobileBankDetailsDialog" closedby="any" aria-labelledby="mobBankTitle" class="pb-sheet-dialog w-full max-w-lg mt-auto mb-0 mx-auto p-0 rounded-t-[28px] bg-white text-slate-900 border-t border-slate-200 shadow-2xl max-h-[88dvh] overflow-y-auto">
+    <div class="p-5 pb-[calc(26px+env(safe-area-inset-bottom,0px))]">
+      <div class="w-10 h-1 rounded-full bg-slate-200 mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 id="mobBankTitle" class="text-base font-extrabold text-[#111827]">Bank Account Details</h2>
+          <p class="text-[11px] text-slate-500">Save your verified bank account for payouts</p>
+        </div>
+        <form method="dialog">
+          <button type="submit" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center cursor-pointer">&times;</button>
+        </form>
+      </div>
+      <form onsubmit="saveMobileBankDetails(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Account Holder Name</label>
+          <input type="text" id="mobBankHolderInput" required placeholder="As per bank passbook"
+                 class="w-full px-3.5 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-bold text-[#111827] focus:outline-none focus:border-[#F59E0B]">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Bank Name</label>
+          <input type="text" id="mobBankNameInput" required placeholder="e.g. HDFC Bank / SBI / ICICI"
+                 class="w-full px-3.5 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-bold text-[#111827] focus:outline-none focus:border-[#F59E0B]">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Account Number</label>
+          <input type="text" id="mobBankAccNoInput" required placeholder="Enter bank account number"
+                 class="w-full px-3.5 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-bold font-mono text-[#111827] focus:outline-none focus:border-[#F59E0B]">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">IFSC Code</label>
+          <input type="text" id="mobBankIfscInput" required placeholder="e.g. HDFC0001234" maxlength="15"
+                 class="w-full px-3.5 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-bold uppercase font-mono text-[#111827] focus:outline-none focus:border-[#F59E0B]">
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-b from-[#FFE252] via-[#FACC15] to-[#F59E0B] text-[#111827] font-extrabold text-xs shadow-[0_6px_18px_rgba(245,158,11,0.35)] cursor-pointer">
+          Save Bank Details
+        </button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 5. Mobile Add UPI Sheet -->
+  <dialog id="mobileAddUpiDialog" closedby="any" aria-labelledby="mobAddUpiTitle" class="pb-sheet-dialog w-full max-w-lg mt-auto mb-0 mx-auto p-0 rounded-t-[28px] bg-white text-slate-900 border-t border-slate-200 shadow-2xl max-h-[85dvh] overflow-y-auto">
+    <div class="p-5 pb-[calc(26px+env(safe-area-inset-bottom,0px))]">
+      <div class="w-10 h-1 rounded-full bg-slate-200 mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 id="mobAddUpiTitle" class="text-base font-extrabold text-[#111827]">Manage Payout UPI ID</h2>
+          <p class="text-[11px] text-slate-500">Automatically pre-fills when requesting withdrawals</p>
+        </div>
+        <form method="dialog">
+          <button type="submit" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center cursor-pointer">&times;</button>
+        </form>
+      </div>
+      <form onsubmit="saveMobileUpiId(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Your Personal UPI ID</label>
+          <input type="text" id="mobSavedUpiInput" required placeholder="mobile@ybl or name@okicici"
+                 class="w-full px-4 py-3 bg-[#F8FAFC] border border-slate-200 rounded-xl text-xs font-extrabold text-[#111827] placeholder-slate-400 focus:outline-none focus:border-[#F59E0B]">
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-b from-[#FFE252] via-[#FACC15] to-[#F59E0B] text-[#111827] font-extrabold text-xs shadow-[0_6px_18px_rgba(245,158,11,0.35)] cursor-pointer">
+          Save Default UPI ID
+        </button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 6. Mobile Wallet Limits Sheet -->
+  <dialog id="mobileLimitsDialog" closedby="any" aria-labelledby="mobLimitsTitle" class="pb-sheet-dialog w-full max-w-lg mt-auto mb-0 mx-auto p-0 rounded-t-[28px] bg-white text-slate-900 border-t border-slate-200 shadow-2xl max-h-[85dvh] overflow-y-auto">
+    <div class="p-5 pb-[calc(26px+env(safe-area-inset-bottom,0px))]">
+      <div class="w-10 h-1 rounded-full bg-slate-200 mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 id="mobLimitsTitle" class="text-base font-extrabold text-[#111827]">Deposit &amp; Withdrawal Limits</h2>
+          <p class="text-[11px] text-slate-500">Live platform cashier limits &amp; processing policy</p>
+        </div>
+        <form method="dialog">
+          <button type="submit" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center cursor-pointer">&times;</button>
+        </form>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 mb-3">
+        <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/90">
+          <div class="text-[10.5px] font-semibold text-slate-500">Min Deposit</div>
+          <div id="mobLimitMinDep" class="text-base font-extrabold text-[#111827] mt-0.5 tabular-nums">₹500</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/90">
+          <div class="text-[10.5px] font-semibold text-slate-500">Max Deposit</div>
+          <div id="mobLimitMaxDep" class="text-base font-extrabold text-[#111827] mt-0.5 tabular-nums">₹1,00,000</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/90">
+          <div class="text-[10.5px] font-semibold text-slate-500">Min Withdrawal</div>
+          <div id="mobLimitMinWith" class="text-base font-extrabold text-[#111827] mt-0.5 tabular-nums">₹500</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/90">
+          <div class="text-[10.5px] font-semibold text-slate-500">Max Withdrawal</div>
+          <div id="mobLimitMaxWith" class="text-base font-extrabold text-[#111827] mt-0.5 tabular-nums">₹1,00,000</div>
+        </div>
+      </div>
+      <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 flex items-center justify-between">
+        <span>Processing Fee</span>
+        <span class="font-extrabold">0% (Zero Fee)</span>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ================= DESKTOP TOP HEADER (>= 1024px) ================= -->
+  <header class="hidden lg:flex w-full bg-[#0B1120] border-b border-slate-800/80 px-6 py-3 items-center justify-between min-h-[64px] sticky top-0 z-40 relative">
+    <div class="flex items-center gap-3">
+      <a href="index.html" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/80 hover:bg-slate-700 text-xs font-bold text-slate-300 hover:text-white transition">&larr; Lobby</a>
+      <h1 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Wallet &amp; Cashier</h1>
+    </div>
+
+    <a href="index.html" class="lg:absolute lg:left-1/2 lg:-translate-x-1/2 flex items-center group" aria-label="Lotus 999 Home">
+      <div class="bg-white/95 px-3.5 py-1.5 rounded-xl shadow-sm group-hover:scale-105 transition-transform">
+        <img src="imgs/lotus999-logo.png" alt="Lotus 999" class="h-9 w-auto object-contain select-none" />
+      </div>
+    </a>
+
+    <div class="flex items-center gap-3">
+      <div id="headerLoggedOutBtns" class="flex items-center gap-2">
+        <a href="auth.html?mode=login" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-200 bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 shadow-sm transition transform active:scale-95 cursor-pointer">
+          Log In
+        </a>
+        <a href="auth.html?mode=signup" class="px-4 py-1.5 rounded-full text-xs font-bold bg-brand-purple hover:bg-brand-purpleHover text-white shadow-glowPurple transition transform active:scale-95 cursor-pointer">
+          Sign Up
+        </a>
+      </div>
+
+      <div id="headerLoggedInControls" data-nav-auth="user" style="display:none !important;" class="flex items-center gap-3">
+        <div class="flex items-center gap-2 bg-[#131B32] border border-slate-700/60 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-200 shadow-sm">
+          <div class="w-4 h-4 rounded-full border-2 border-slate-300 flex items-center justify-center text-[9px] font-black text-slate-300 leading-none">₹</div>
+          <span id="headerBalance" class="tabular-nums font-extrabold font-mono primebet-balance">0.00</span>
+        </div>
+
+        <button id="headerNotifBtn" class="w-9 h-9 rounded-full bg-[#131B32] hover:bg-slate-800 border border-slate-700/60 flex items-center justify-center relative text-slate-300 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="notifBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-brand-accentRed text-[9px] font-black text-white flex items-center justify-center">0</span>
+        </button>
+
+        <div id="headerProfileEl" class="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full hover:bg-slate-800 transition cursor-pointer select-none">
+          <div id="headerAvatarInitials" class="w-8 h-8 rounded-full bg-brand-purple/20 text-indigo-300 font-black text-xs flex items-center justify-center ring-2 ring-indigo-900/40">PB</div>
+          <span id="headerUserName" class="text-xs font-bold text-slate-200">Account</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= DESKTOP MAIN LAYOUT (>= 1024px) ================= -->
+  <div class="hidden lg:flex flex-1 max-w-[1720px] w-full mx-auto px-6 py-6 gap-6">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="w-52 shrink-0 flex flex-col justify-between py-1">
+      <div class="space-y-4">
+        <nav class="space-y-1">
+          <a href="index.html" class="flex items-center gap-3.5 px-3.5 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-200" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span>Home</span>
+          </a>
+          <a href="colour-trading.html" class="flex items-center gap-3.5 px-3.5 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9m14.2 0c3.9 3.9 3.9 10.3 0 14.2M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5m8.4 0c2.3 2.3 2.3 6.1 0 8.5M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>
+            <span>Colour Trading</span>
+          </a>
+          <a href="aviator.html" class="flex items-center gap-3.5 px-3.5 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"/></svg>
+            <span>Aviator</span>
+          </a>
+        </nav>
+
+        <div>
+          <span class="px-3.5 text-[10px] font-black uppercase tracking-wider text-slate-500 block mb-1">Single Games</span>
+          <nav class="space-y-1">
+            <a href="mines.html" class="flex items-center gap-3 px-3 py-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 text-xs font-semibold transition">
+              <svg viewBox="0 0 24 24" class="w-4 h-4 fill-slate-400"><path d="M12 2a1 1 0 0 1 1 1v1.07A8.001 8.001 0 0 1 20 12a8 8 0 1 1-8-8c.34 0 .68.02 1.01.05V3a1 1 0 0 1-1-1zm6.5 10a6.5 6.5 0 1 0-13 0 6.5 6.5 0 0 0 13 0z"/></svg>
+              <span>Mines</span>
+            </a>
+            <a href="plinko.html" class="flex items-center gap-3 px-3 py-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 text-xs font-semibold transition">
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>Plinko</span>
+            </a>
+            <a href="dice.html" class="flex items-center gap-3 px-3 py-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 text-xs font-semibold transition">
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/><circle cx="16" cy="16" r="1.5" fill="currentColor"/></svg>
+              <span>Dice</span>
+            </a>
+            <a href="hilo.html" class="flex items-center gap-3 px-3 py-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 text-xs font-semibold transition">
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="2" width="12" height="16" rx="2"/><path d="M8 6h4M8 10h4M8 14h2"/></svg>
+              <span>Hi-Lo</span>
+            </a>
+            <a href="thimbles.html" class="flex items-center gap-3 px-3 py-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 text-xs font-semibold transition">
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+              <span>Thimbles</span>
+            </a>
+          </nav>
+        </div>
+
+        <div class="border-t border-slate-800 pt-2 space-y-1">
+          <a href="wallet.html" data-nav-item="wallet" data-nav-auth="user" class="flex items-center gap-3.5 px-3.5 py-2 rounded-xl bg-[#5932EA]/25 text-indigo-300 font-bold text-xs shadow-sm border border-brand-purple/20 transition">
+            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+            <span>Wallet</span>
+          </a>
+          <a href="account.html?tab=transactions" data-nav-item="transactions" data-nav-auth="user" class="flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>
+            <span>Transactions</span>
+          </a>
+          <a href="account.html" data-nav-item="account" data-nav-auth="user" class="flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Account</span>
+          </a>
+          <a href="support.html" data-nav-item="support" class="flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 text-xs font-semibold transition group">
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Support</span>
+          </a>
+          <a href="admin.html" data-nav-item="admin" data-nav-auth="admin" style="display:none !important;" class="flex items-center gap-3.5 px-3.5 py-1.5 rounded-xl text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 text-xs font-bold transition group">
+            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06-.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            <span>Admin Panel</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- DESKTOP MAIN CONTENT AREA -->
+    <main class="flex-1 min-w-0 max-w-5xl">
+
+      <div class="w-full bg-gradient-to-br from-[#10182D] to-[#0A0F1E] border border-slate-800 rounded-3xl p-8 shadow-xl mb-6 flex items-center justify-between gap-6">
+        <div>
+          <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Available Playing Balance</div>
+          <div class="text-4xl font-black text-white font-mono flex items-baseline gap-1">
+            <span class="text-brand-purple">₹</span>
+            <span id="walletAvailableBalance" class="primebet-balance">0.00</span>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-1">Zero artificial limits. Instant bet settlements across all 24/7 games.</div>
+        </div>
+
+        <div class="flex items-center p-1.5 bg-[#131B32] border border-slate-700/60 rounded-2xl shrink-0">
+          <button id="tabDepositBtn" onclick="switchWalletTab('deposit')" class="px-6 py-2.5 rounded-xl text-xs font-extrabold transition-all text-white bg-brand-purple shadow-glowPurple cursor-pointer">
+            + Deposit (UPI)
+          </button>
+          <button id="tabWithdrawBtn" onclick="switchWalletTab('withdraw')" class="px-6 py-2.5 rounded-xl text-xs font-extrabold transition-all text-slate-400 hover:text-white cursor-pointer">
+            Withdraw Funds
+          </button>
+        </div>
+      </div>
+
+      <div id="walletAlert" class="hidden mb-6 p-4 rounded-2xl text-xs leading-snug flex items-start gap-3 border"></div>
+
+      <!-- TAB 1: DEPOSIT -->
+      <div id="depositSection" class="space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-[#0E1528] border border-slate-800 rounded-3xl p-6 shadow-xl flex flex-col items-center text-center">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Scan UPI QR to Pay</span>
+            <div class="p-3 bg-white rounded-2xl shadow-md border border-slate-200 mb-4 w-52 h-52 flex items-center justify-center">
+              <img id="upiQrCodeImg" src="" alt="UPI Payment QR Code" class="w-full h-full object-contain aspect-square">
+            </div>
+
+            <div class="w-full bg-[#131B32] border border-slate-700/80 rounded-2xl p-3 flex items-center justify-between gap-2 mb-3">
+              <div class="text-left truncate">
+                <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Official UPI ID</div>
+                <div id="displayUpiId" class="text-xs font-black text-white font-mono truncate">loading...</div>
+              </div>
+              <button onclick="copyUpiId()" class="px-3 py-1.5 rounded-xl bg-brand-purple/20 hover:bg-brand-purple/30 text-indigo-300 font-bold text-xs transition cursor-pointer shrink-0">
+                Copy
+              </button>
+            </div>
+
+            <div class="text-[11px] text-slate-400 text-left w-full space-y-1.5 pt-2 border-t border-slate-800">
+              <div class="font-bold text-slate-300">How to Deposit:</div>
+              <div>1. Open any UPI app (GPay, PhonePe, Paytm, BHIM).</div>
+              <div>2. Scan the QR code or transfer to the UPI ID above.</div>
+              <div>3. Copy the 12-digit UTR / Reference number from receipt.</div>
+              <div>4. Paste UTR below and submit your request for verification.</div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-[#0E1528] border border-slate-800 rounded-3xl p-8 shadow-xl">
+            <h3 class="text-lg font-extrabold mb-1">Submit Deposit Request</h3>
+            <p class="text-xs text-slate-400 mb-5">Your wallet will be credited immediately after administrator verifies your UTR.</p>
+
+            <form onsubmit="handleDepositSubmit(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-2">Select or Enter Amount (INR)</label>
+                <div class="grid grid-cols-4 gap-2 mb-3">
+                  <button type="button" onclick="setDepositAmount(500)" class="py-2 rounded-xl text-xs font-bold bg-[#131B32] hover:bg-slate-800 text-slate-300 border border-slate-700/70 transition cursor-pointer">₹500</button>
+                  <button type="button" onclick="setDepositAmount(1000)" class="py-2 rounded-xl text-xs font-bold bg-[#131B32] hover:bg-slate-800 text-slate-300 border border-slate-700/70 transition cursor-pointer">₹1,000</button>
+                  <button type="button" onclick="setDepositAmount(2000)" class="py-2 rounded-xl text-xs font-bold bg-[#131B32] hover:bg-slate-800 text-slate-300 border border-slate-700/70 transition cursor-pointer">₹2,000</button>
+                  <button type="button" onclick="setDepositAmount(5000)" class="py-2 rounded-xl text-xs font-bold bg-[#131B32] hover:bg-slate-800 text-slate-300 border border-slate-700/70 transition cursor-pointer">₹5,000</button>
+                </div>
+                <div class="relative">
+                  <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
+                  <input type="number" id="depositAmountInput" min="100" max="100000" step="1" required placeholder="500"
+                         class="w-full pl-9 pr-4 py-3 bg-[#131B32] border border-slate-700/80 rounded-xl text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-brand-purple focus:ring-1 focus:ring-brand-purple transition">
+                </div>
+                <div id="depositLimitsText" class="text-[10px] text-slate-500 mt-1">Min deposit: ₹100 | Max deposit: ₹1,00,000</div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5 flex items-center justify-between">
+                  <span>12-digit UPI UTR / Transaction Reference</span>
+                  <span class="text-[10px] text-slate-500">Mandatory</span>
+                </label>
+                <input type="text" id="depositUtrInput" required placeholder="e.g. 423985102948" maxlength="30"
+                       class="w-full px-4 py-3 bg-[#131B32] border border-slate-700/80 rounded-xl text-xs font-bold uppercase tracking-wider text-white placeholder-slate-500 focus:outline-none focus:border-brand-purple focus:ring-1 focus:ring-brand-purple transition">
+                <div class="text-[10px] text-slate-500 mt-1">Found in your payment app receipt under 'UPI Ref No' or 'UTR'.</div>
+              </div>
+
+              <button type="submit" id="depositSubmitBtn"
+                      class="w-full py-3.5 rounded-xl bg-brand-purple hover:bg-brand-purpleHover text-white font-extrabold text-xs shadow-glowPurple transition transform active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2 mt-4">
+                <span>Submit Deposit for Approval</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="bg-[#0E1528] border border-slate-800 rounded-3xl p-6 shadow-xl">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-300 mb-4">Your Recent Deposit Submissions</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3 px-3">Request ID</th>
+                  <th class="py-3 px-3">Amount</th>
+                  <th class="py-3 px-3">UTR Reference</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3">Date &amp; Time</th>
+                  <th class="py-3 px-3">Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="depositRequestsTableBody" class="divide-y divide-slate-800/60 font-medium">
+                <tr><td colspan="6" class="py-8 text-center text-slate-500">Loading requests...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: WITHDRAWAL -->
+      <div id="withdrawSection" class="hidden space-y-6">
+        <div class="bg-[#0E1528] border border-slate-800 rounded-3xl p-8 shadow-xl max-w-xl mx-auto">
+          <h3 class="text-lg font-extrabold mb-1">Request Bank Withdrawal</h3>
+          <p class="text-xs text-slate-400 mb-5">Funds will be transferred to your registered UPI ID once approved by finance.</p>
+
+          <form onsubmit="handleWithdrawSubmit(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">Recipient UPI ID</label>
+              <input type="text" id="withdrawUpiInput" required placeholder="yourname@okhdfcbank"
+                     class="w-full px-4 py-3 bg-[#131B32] border border-slate-700/80 rounded-xl text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:border-brand-purple focus:ring-1 focus:ring-brand-purple transition">
+              <div class="text-[10px] text-slate-500 mt-1">Double check your UPI ID carefully before submitting.</div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">Withdrawal Amount (INR)</label>
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
+                <input type="number" id="withdrawAmountInput" min="200" max="50000" step="1" required placeholder="500"
+                       class="w-full pl-9 pr-4 py-3 bg-[#131B32] border border-slate-700/80 rounded-xl text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-brand-purple focus:ring-1 focus:ring-brand-purple transition">
+              </div>
+              <div id="withdrawLimitsText" class="text-[10px] text-slate-500 mt-1">Min withdrawal: ₹200 | Max: ₹50,000 per request</div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-300 leading-snug">
+              <strong>Notice:</strong> The withdrawal amount is debited and reserved from your wallet balance immediately upon submission to prevent double-spending. If rejected, it will be automatically refunded.
+            </div>
+
+            <button type="submit" id="withdrawSubmitBtn"
+                    class="w-full py-3.5 rounded-xl bg-brand-purple hover:bg-brand-purpleHover text-white font-extrabold text-xs shadow-glowPurple transition transform active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2 mt-4">
+              <span>Submit Withdrawal Request</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-[#0E1528] border border-slate-800 rounded-3xl p-6 shadow-xl">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-300 mb-4">Your Recent Withdrawal Requests</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3 px-3">Request ID</th>
+                  <th class="py-3 px-3">Amount</th>
+                  <th class="py-3 px-3">Recipient UPI</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3">Date &amp; Time</th>
+                  <th class="py-3 px-3">Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="withdrawRequestsTableBody" class="divide-y divide-slate-800/60 font-medium">
+                <tr><td colspan="6" class="py-8 text-center text-slate-500">Loading requests...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Central Authentication Client Engine -->
+  <script src="auth.js"></script>
+
+  <script>
+    let walletInfo = null;
+    let cachedDeposits = [];
+    let cachedWithdrawals = [];
+    let cachedLedger = [];
+
+    function openSheetById(id) {
+      if (window.PrimebetAuth && typeof window.PrimebetAuth.openModalDialog === 'function') {
+        window.PrimebetAuth.openModalDialog(id);
+      } else {
+        const dlg = document.getElementById(id);
+        if (dlg) dlg.showModal();
+      }
+    }
+
+    function showAlert(msg, isError = true) {
+      const deskBox = document.getElementById('walletAlert');
+      if (deskBox) {
+        deskBox.className = isError
+          ? 'mb-6 p-4 rounded-2xl text-xs leading-snug flex items-start gap-3 border bg-red-500/15 text-red-300 border-red-500/30'
+          : 'mb-6 p-4 rounded-2xl text-xs leading-snug flex items-start gap-3 border bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+        deskBox.innerHTML = '<div>' + msg + '</div>';
+      }
+
+      const mobBox = document.getElementById('mobileWalletAlert');
+      if (mobBox) {
+        mobBox.className = isError
+          ? 'mb-4 p-3.5 rounded-2xl text-xs font-semibold leading-snug flex items-start gap-2.5 border bg-rose-50 text-rose-700 border-rose-200'
+          : 'mb-4 p-3.5 rounded-2xl text-xs font-semibold leading-snug flex items-start gap-2.5 border bg-emerald-50 text-emerald-800 border-emerald-200';
+        mobBox.innerHTML = isError
+          ? '<svg class="w-4 h-4 shrink-0 mt-0.5 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div>' + msg + '</div>'
+          : '<svg class="w-4 h-4 shrink-0 mt-0.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><div>' + msg + '</div>';
+      }
+    }
+
+    function switchWalletTab(tab) {
+      document.getElementById('walletAlert')?.classList.add('hidden');
+      const depositBtn = document.getElementById('tabDepositBtn');
+      const withdrawBtn = document.getElementById('tabWithdrawBtn');
+      const depositSec = document.getElementById('depositSection');
+      const withdrawSec = document.getElementById('withdrawSection');
+
+      if (tab === 'withdraw') {
+        withdrawBtn.className = 'px-6 py-2.5 rounded-xl text-xs font-extrabold transition-all text-white bg-brand-purple shadow-glowPurple cursor-pointer';
+        depositBtn.className = 'px-6 py-2.5 rounded-xl text-xs font-extrabold transition-all text-slate-400 hover:text-white cursor-pointer';
+        depositSec.classList.add('hidden');
+        withdrawSec.classList.remove('hidden');
+      } else {
+        depositBtn.className = 'px-6 py-2.5 rounded-xl text-xs font-extrabold transition-all text-white bg-brand-purple shadow-glowPurple cursor-pointer';
+        withdrawBtn.className = 'px-6 py-2.5 rounded-xl text-xs font-extrabold transition-all text-slate-400 hover:text-white cursor-pointer';
+        withdrawSec.classList.add('hidden');
+        depositSec.classList.remove('hidden');
+      }
+    }
+
+    function getUserStorageKey(suffix) {
+      const uid = (window.PrimebetAuth && window.PrimebetAuth.user && window.PrimebetAuth.user.id) ? window.PrimebetAuth.user.id : 'guest';
+      return 'primebet_' + suffix + '_' + uid;
+    }
+
+    function prefillSavedPayoutUpi() {
+      const savedUpi = localStorage.getItem(getUserStorageKey('saved_upi')) || '';
+      if (savedUpi) {
+        const mobIn = document.getElementById('mobileWithdrawUpiInput');
+        const deskIn = document.getElementById('withdrawUpiInput');
+        const editIn = document.getElementById('mobSavedUpiInput');
+        if (mobIn && !mobIn.value) mobIn.value = savedUpi;
+        if (deskIn && !deskIn.value) deskIn.value = savedUpi;
+        if (editIn) editIn.value = savedUpi;
+      }
+    }
+
+    function openMobileDepositSheet() {
+      openSheetById('mobileDepositDialog');
+      updateQrCode();
+    }
+
+    function openMobileWithdrawSheet() {
+      prefillSavedPayoutUpi();
+      openSheetById('mobileWithdrawDialog');
+    }
+
+    function openMobileBankDetailsSheet() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(getUserStorageKey('bank_details')) || 'null');
+        if (saved) {
+          document.getElementById('mobBankHolderInput').value = saved.holder || '';
+          document.getElementById('mobBankNameInput').value = saved.bank || '';
+          document.getElementById('mobBankAccNoInput').value = saved.accNo || '';
+          document.getElementById('mobBankIfscInput').value = saved.ifsc || '';
+        }
+      } catch (e) {}
+      openSheetById('mobileBankDetailsDialog');
+    }
+
+    function saveMobileBankDetails(e) {
+      e.preventDefault();
+      const details = {
+        holder: document.getElementById('mobBankHolderInput').value.trim(),
+        bank: document.getElementById('mobBankNameInput').value.trim(),
+        accNo: document.getElementById('mobBankAccNoInput').value.trim(),
+        ifsc: document.getElementById('mobBankIfscInput').value.trim().toUpperCase()
+      };
+      localStorage.setItem(getUserStorageKey('bank_details'), JSON.stringify(details));
+      document.getElementById('mobileBankDetailsDialog')?.close();
+      showAlert('Verified bank details (' + details.bank + ' ••••' + details.accNo.slice(-4) + ') saved to your wallet profile.', false);
+    }
+
+    function openMobileAddUpiSheet() {
+      prefillSavedPayoutUpi();
+      openSheetById('mobileAddUpiDialog');
+    }
+
+    function saveMobileUpiId(e) {
+      e.preventDefault();
+      const upi = document.getElementById('mobSavedUpiInput').value.trim();
+      if (!upi.includes('@')) {
+        showAlert('Please enter a valid UPI ID containing @ (e.g. name@okicici).', true);
+        return;
+      }
+      localStorage.setItem(getUserStorageKey('saved_upi'), upi);
+      document.getElementById('mobileWithdrawUpiInput').value = upi;
+      const deskIn = document.getElementById('withdrawUpiInput');
+      if (deskIn) deskIn.value = upi;
+      document.getElementById('mobileAddUpiDialog')?.close();
+      showAlert('Default payout UPI ID (' + upi + ') saved!', false);
+    }
+
+    function openMobileLimitsSheet() {
+      openSheetById('mobileLimitsDialog');
+    }
+
+    function switchMobileTxModalTab(tab) {
+      const tAll = document.getElementById('mobTxTabAll');
+      const tDep = document.getElementById('mobTxTabDep');
+      const tWith = document.getElementById('mobTxTabWith');
+      const lAll = document.getElementById('mobileTxHistoryList');
+      const lDep = document.getElementById('mobileDepositRequestsList');
+      const lWith = document.getElementById('mobileWithdrawRequestsList');
+
+      const activeCls = 'py-2 rounded-lg bg-[#FACC15] text-[#111827] shadow-2xs transition cursor-pointer';
+      const idleCls = 'py-2 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+
+      tAll.className = tab === 'all' ? activeCls : idleCls;
+      tDep.className = tab === 'deposits' ? activeCls : idleCls;
+      tWith.className = tab === 'withdrawals' ? activeCls : idleCls;
+
+      lAll.classList.toggle('hidden', tab !== 'all');
+      lDep.classList.toggle('hidden', tab !== 'deposits');
+      lWith.classList.toggle('hidden', tab !== 'withdrawals');
+    }
+
+    async function openMobileTxHistorySheet(initialTab = 'all') {
+      openSheetById('mobileTxHistoryDialog');
+      switchMobileTxModalTab(initialTab);
+      await loadTransactionsAndRender();
+    }
+
+    function formatFriendlyTimestamp(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return '';
+      const now = new Date();
+      const timeStr = d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase();
+
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const startOfTarget = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      const diffDays = Math.round((startOfToday - startOfTarget) / 86400000);
+
+      if (diffDays === 0) return 'Today, ' + timeStr;
+      if (diffDays === 1) return 'Yesterday, ' + timeStr;
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ', ' + timeStr;
+    }
+
+    function extractGameLabel(desc, ref) {
+      const known = ['Aviator', 'Colour Trading', 'Mines', 'Plinko', 'Dice', 'Hi-Lo', 'Thimbles', 'Dragon Tiger', 'Andar Bahar', 'Teen Patti', 'Roulette'];
+      const hay = ((desc || '') + ' ' + (ref || '')).toLowerCase();
+      for (const g of known) {
+        if (hay.includes(g.toLowerCase())) return g;
+      }
+      const clean = String(desc || '').replace(/(Round Stake|Bet Placed|Win Payout.*)/i, '').trim();
+      return clean || 'Casino';
+    }
+
+    function buildUnifiedMobileTxItems(transactions, deposits, withdrawals) {
+      const withStatusById = {};
+      (withdrawals || []).forEach(w => { withStatusById['WTH-' + w.id] = w.status; });
+
+      const items = [];
+
+      // Include pending or rejected deposits (approved deposits already appear in transactions ledger)
+      (deposits || []).forEach(d => {
+        if (d.status !== 'approved') {
+          items.push({
+            sortTime: Number(d.created_at) || 0,
+            isCredit: true,
+            title: 'Deposit',
+            timestamp: formatFriendlyTimestamp(d.created_at),
+            amount: Math.abs(Number(d.amount) || 0),
+            badge: d.status === 'rejected' ? 'Rejected' : 'Pending'
+          });
+        }
+      });
+
+      (transactions || []).forEach(t => {
+        const amt = Number(t.amount) || 0;
+        const isCredit = amt >= 0;
+        let title = 'Transaction';
+        let badge = null;
+
+        if (t.type === 'deposit') {
+          title = 'Deposit';
+          badge = 'Success';
+        } else if (t.type === 'withdrawal') {
+          title = 'Withdraw';
+          const st = withStatusById[t.reference_id];
+          badge = st === 'approved' ? 'Success' : (st === 'rejected' ? 'Rejected' : 'Pending');
+        } else if (t.type === 'withdrawal_refund') {
+          const g = extractGameLabel(t.description, t.reference_id);
+          title = (t.reference_id && t.reference_id.startsWith('WTH-REFUND')) ? 'Withdraw Refund' : ('Bet Refund - ' + g);
+          badge = 'Success';
+        } else if (t.type === 'bet') {
+          title = 'Game Bet - ' + extractGameLabel(t.description, t.reference_id);
+        } else if (t.type === 'payout') {
+          title = 'Game Win - ' + extractGameLabel(t.description, t.reference_id);
+        } else if (t.type === 'admin_adjustment') {
+          title = isCredit ? 'Bonus / Credit' : 'Balance Adjustment';
+          badge = 'Success';
+        } else {
+          title = String(t.type || 'Transaction').replace(/_/g, ' ');
+        }
+
+        items.push({
+          sortTime: Number(t.created_at) || 0,
+          isCredit,
+          title,
+          timestamp: formatFriendlyTimestamp(t.created_at),
+          amount: Math.abs(amt),
+          badge
+        });
+      });
+
+      items.sort((a, b) => b.sortTime - a.sortTime);
+      return items;
+    }
+
+    function renderPhone4TxCard(item) {
+      const iconCircle = item.isCredit
+        ? '<div class="w-9 h-9 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center shrink-0">' +
+            '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m0 0-4.5-4.5M12 19l4.5-4.5"/></svg>' +
+          '</div>'
+        : '<div class="w-9 h-9 rounded-full bg-[#FEE2E2] text-[#EF4444] flex items-center justify-center shrink-0">' +
+            '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0-4.5 4.5M12 5l4.5 4.5"/></svg>' +
+          '</div>';
+
+      const amtColor = item.isCredit ? 'text-[#16A34A]' : 'text-[#EF4444]';
+      const amtPrefix = item.isCredit ? '+ ₹' : '- ₹';
+      const amtFormatted = item.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      let badgeHtml = '';
+      if (item.badge === 'Success') {
+        badgeHtml = '<span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-[#DCFCE7] text-[#15803D] text-[10px] font-bold leading-none">Success</span>';
+      } else if (item.badge === 'Pending') {
+        badgeHtml = '<span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#B45309] text-[10px] font-bold leading-none">Pending</span>';
+      } else if (item.badge === 'Rejected') {
+        badgeHtml = '<span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-[#FEE2E2] text-[#DC2626] text-[10px] font-bold leading-none">Rejected</span>';
+      }
+
+      return '<div class="bg-white border border-slate-200/85 rounded-2xl px-3.5 py-3 shadow-[0_2px_10px_rgba(15,23,42,0.035)] flex items-center justify-between gap-3">' +
+        '<div class="flex items-center gap-3 min-w-0">' +
+          iconCircle +
+          '<div class="min-w-0">' +
+            '<div class="text-[13.5px] font-extrabold text-[#111827] leading-snug truncate">' + item.title + '</div>' +
+            '<div class="text-[11px] font-medium text-slate-500 mt-0.5">' + item.timestamp + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="text-right shrink-0">' +
+          '<div class="text-[13.5px] font-extrabold ' + amtColor + ' tabular-nums leading-snug">' + amtPrefix + amtFormatted + '</div>' +
+          badgeHtml +
+        '</div>' +
+      '</div>';
+    }
+
+    async function loadTransactionsAndRender() {
+      const inlineList = document.getElementById('mobileInlineTxList');
+      const modalList = document.getElementById('mobileTxHistoryList');
+      try {
+        const res = await fetch('/api/wallet/transactions', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.ok && Array.isArray(data.transactions)) {
+            cachedLedger = data.transactions;
+          }
+        }
+      } catch (e) {}
+
+      const unified = buildUnifiedMobileTxItems(cachedLedger, cachedDeposits, cachedWithdrawals);
+
+      if (unified.length === 0) {
+        const emptyHtml = '<div class="bg-white border border-slate-200/85 rounded-2xl p-6 text-center shadow-[0_2px_8px_rgba(15,23,42,0.03)]">' +
+          '<div class="text-xs font-bold text-slate-600">No transactions recorded yet</div>' +
+          '<div class="text-[11px] text-slate-400 mt-1">Tap + Deposit above to fund your wallet and start playing.</div>' +
+        '</div>';
+        if (inlineList) inlineList.innerHTML = emptyHtml;
+        if (modalList) modalList.innerHTML = emptyHtml;
+        return;
+      }
+
+      if (inlineList) {
+        inlineList.innerHTML = unified.slice(0, 6).map(renderPhone4TxCard).join('');
+      }
+      if (modalList) {
+        modalList.innerHTML = unified.map(renderPhone4TxCard).join('');
+      }
+    }
+
+    function setDepositAmount(amt) {
+      document.getElementById('depositAmountInput').value = amt;
+      updateQrCode();
+    }
+
+    function setMobileDepositAmount(amt) {
+      document.getElementById('mobileDepositAmountInput').value = amt;
+      updateQrCode();
+    }
+
+    function updateQrCode() {
+      if (!walletInfo) return;
+      const deskAmt = document.getElementById('depositAmountInput')?.value || 500;
+      const mobAmt = document.getElementById('mobileDepositAmountInput')?.value || 500;
+
+      const deskUpiUrl = 'upi://pay?pa=' + walletInfo.upiId + '&pn=' + encodeURIComponent(walletInfo.upiName || 'PRIMEBET99') + '&am=' + deskAmt + '&cu=INR';
+      const mobUpiUrl = 'upi://pay?pa=' + walletInfo.upiId + '&pn=' + encodeURIComponent(walletInfo.upiName || 'PRIMEBET99') + '&am=' + mobAmt + '&cu=INR';
+
+      const deskQr = document.getElementById('upiQrCodeImg');
+      if (deskQr) deskQr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(deskUpiUrl);
+
+      const mobQr = document.getElementById('mobileUpiQrImg');
+      if (mobQr) mobQr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(mobUpiUrl);
+    }
+
+    document.getElementById('depositAmountInput')?.addEventListener('input', updateQrCode);
+    document.getElementById('mobileDepositAmountInput')?.addEventListener('input', updateQrCode);
+
+    function copyUpiId() {
+      if (!walletInfo) return;
+      navigator.clipboard.writeText(walletInfo.upiId).then(() => {
+        showAlert('Copied official UPI ID (' + walletInfo.upiId + ') to clipboard!', false);
+      });
+    }
+
+    async function loadWalletData() {
+      try {
+        const res = await fetch('/api/wallet/info', { cache: 'no-store' });
+        if (res.status === 401) {
+          window.location.replace(window.innerWidth < 1024 ? 'index.html?view=auth&mode=login&returnView=wallet' : 'auth.html?mode=login&returnUrl=wallet.html');
+          return;
+        }
+        const data = await res.json();
+        if (data.ok) {
+          walletInfo = data;
+          document.getElementById('displayUpiId').textContent = data.upiId;
+          document.getElementById('mobileDisplayUpiId').textContent = data.upiId;
+
+          if (window.PrimebetAuth) {
+            window.PrimebetAuth.updateBalance(data.balance);
+          } else {
+            const f = Number(data.balance).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('walletAvailableBalance').textContent = f;
+            document.getElementById('mobileWalletBalance').textContent = f;
+          }
+
+          const depLim = 'Min deposit: ₹' + data.minDeposit.toLocaleString('en-IN') + ' | Max deposit: ₹' + data.maxDeposit.toLocaleString('en-IN');
+          const withLim = 'Min withdrawal: ₹' + data.minWithdrawal.toLocaleString('en-IN') + ' | Max: ₹' + data.maxWithdrawal.toLocaleString('en-IN');
+          document.getElementById('depositLimitsText').textContent = depLim;
+          document.getElementById('mobileDepositLimitsText').textContent = depLim;
+          document.getElementById('withdrawLimitsText').textContent = withLim;
+          document.getElementById('mobileWithdrawLimitsText').textContent = withLim;
+
+          const elMinDep = document.getElementById('mobLimitMinDep');
+          const elMaxDep = document.getElementById('mobLimitMaxDep');
+          const elMinWith = document.getElementById('mobLimitMinWith');
+          const elMaxWith = document.getElementById('mobLimitMaxWith');
+          if (elMinDep) elMinDep.textContent = '₹' + data.minDeposit.toLocaleString('en-IN');
+          if (elMaxDep) elMaxDep.textContent = '₹' + data.maxDeposit.toLocaleString('en-IN');
+          if (elMinWith) elMinWith.textContent = '₹' + data.minWithdrawal.toLocaleString('en-IN');
+          if (elMaxWith) elMaxWith.textContent = '₹' + data.maxWithdrawal.toLocaleString('en-IN');
+
+          ['depositAmountInput', 'mobileDepositAmountInput'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) { el.min = data.minDeposit; el.max = data.maxDeposit; }
+          });
+          ['withdrawAmountInput', 'mobileWithdrawAmountInput'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) { el.min = data.minWithdrawal; el.max = data.maxWithdrawal; }
+          });
+
+          prefillSavedPayoutUpi();
+          updateQrCode();
+        }
+      } catch (err) {
+        console.error('Wallet info error:', err);
+      }
+
+      await loadRequestTables();
+      await loadTransactionsAndRender();
+    }
+
+    async function loadRequestTables() {
+      try {
+        const res = await fetch('/api/wallet/requests', { cache: 'no-store' });
+        const data = await res.json();
+        if (data.ok) {
+          cachedDeposits = data.deposits || [];
+          cachedWithdrawals = data.withdrawals || [];
+
+          const depBadge = document.getElementById('mobileDepositCountBadge');
+          const withBadge = document.getElementById('mobileWithdrawCountBadge');
+          if (depBadge) depBadge.textContent = cachedDeposits.length;
+          if (withBadge) withBadge.textContent = cachedWithdrawals.length;
+
+          renderDepositTable(cachedDeposits);
+          renderWithdrawTable(cachedWithdrawals);
+          renderMobileDepositRequests(cachedDeposits);
+          renderMobileWithdrawRequests(cachedWithdrawals);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function statusBadgeHtml(status, isLight = false) {
+      if (isLight) {
+        if (status === 'approved') return '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#DCFCE7] text-[#15803D]">Success</span>';
+        if (status === 'rejected') return '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#FEE2E2] text-[#DC2626]">Rejected</span>';
+        return '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#FEF3C7] text-[#B45309]">Pending</span>';
+      }
+      if (status === 'approved') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Approved</span>';
+      if (status === 'rejected') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-500/15 text-red-400 border border-red-500/30">Rejected</span>';
+      return '<span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">Pending</span>';
+    }
+
+    function renderMobileDepositRequests(deposits) {
+      const list = document.getElementById('mobileDepositRequestsList');
+      if (!list) return;
+      if (!deposits || deposits.length === 0) {
+        list.innerHTML = '<div class="py-8 text-center text-xs text-slate-400 font-medium">No deposit requests submitted yet.</div>';
+        return;
+      }
+      list.innerHTML = deposits.map(d => (
+        '<div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 space-y-1.5">' +
+          '<div class="flex items-center justify-between">' +
+            '<span class="text-xs font-extrabold text-[#111827] tabular-nums">+ ₹' + Number(d.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 }) + '</span>' +
+            statusBadgeHtml(d.status, true) +
+          '</div>' +
+          '<div class="flex items-center justify-between text-[11px] text-slate-500">' +
+            '<span class="font-mono font-bold text-[#B45309]">UTR: ' + d.utr + '</span>' +
+            '<span>#DEP-' + d.id + '</span>' +
+          '</div>' +
+          '<div class="text-[10.5px] text-slate-400">' + formatFriendlyTimestamp(d.created_at) + (d.admin_remarks ? ' • ' + d.admin_remarks : '') + '</div>' +
+        '</div>'
+      )).join('');
+    }
+
+    function renderMobileWithdrawRequests(withdrawals) {
+      const list = document.getElementById('mobileWithdrawRequestsList');
+      if (!list) return;
+      if (!withdrawals || withdrawals.length === 0) {
+        list.innerHTML = '<div class="py-8 text-center text-xs text-slate-400 font-medium">No withdrawal requests submitted yet.</div>';
+        return;
+      }
+      list.innerHTML = withdrawals.map(w => (
+        '<div class="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 space-y-1.5">' +
+          '<div class="flex items-center justify-between">' +
+            '<span class="text-xs font-extrabold text-[#111827] tabular-nums">- ₹' + Number(w.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 }) + '</span>' +
+            statusBadgeHtml(w.status, true) +
+          '</div>' +
+          '<div class="flex items-center justify-between text-[11px] text-slate-500">' +
+            '<span class="font-mono font-bold text-slate-700 truncate max-w-[180px]">' + w.upi_id + '</span>' +
+            '<span>#WTH-' + w.id + '</span>' +
+          '</div>' +
+          '<div class="text-[10.5px] text-slate-400">' + formatFriendlyTimestamp(w.created_at) + (w.admin_remarks ? ' • ' + w.admin_remarks : '') + '</div>' +
+        '</div>'
+      )).join('');
+    }
+
+    function renderDepositTable(deposits) {
+      const tbody = document.getElementById('depositRequestsTableBody');
+      if (!tbody) return;
+      if (deposits.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-500">No deposit requests submitted yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = deposits.map(d => (
+        '<tr class="hover:bg-slate-800/30 transition">' +
+          '<td class="py-3 px-3 font-mono text-slate-400">#DEP-' + d.id + '</td>' +
+          '<td class="py-3 px-3 font-bold text-white font-mono">₹' + d.amount.toLocaleString('en-IN') + '</td>' +
+          '<td class="py-3 px-3 font-mono text-indigo-300 font-bold">' + d.utr + '</td>' +
+          '<td class="py-3 px-3">' + statusBadgeHtml(d.status, false) + '</td>' +
+          '<td class="py-3 px-3 text-slate-400">' + new Date(d.created_at).toLocaleString() + '</td>' +
+          '<td class="py-3 px-3 text-slate-400">' + (d.admin_remarks || '—') + '</td>' +
+        '</tr>'
+      )).join('');
+    }
+
+    function renderWithdrawTable(withdrawals) {
+      const tbody = document.getElementById('withdrawRequestsTableBody');
+      if (!tbody) return;
+      if (withdrawals.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-500">No withdrawal requests submitted yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = withdrawals.map(w => (
+        '<tr class="hover:bg-slate-800/30 transition">' +
+          '<td class="py-3 px-3 font-mono text-slate-400">#WTH-' + w.id + '</td>' +
+          '<td class="py-3 px-3 font-bold text-white font-mono">₹' + w.amount.toLocaleString('en-IN') + '</td>' +
+          '<td class="py-3 px-3 font-mono text-indigo-300 font-bold">' + w.upi_id + '</td>' +
+          '<td class="py-3 px-3">' + statusBadgeHtml(w.status, false) + '</td>' +
+          '<td class="py-3 px-3 text-slate-400">' + new Date(w.created_at).toLocaleString() + '</td>' +
+          '<td class="py-3 px-3 text-slate-400">' + (w.admin_remarks || '—') + '</td>' +
+        '</tr>'
+      )).join('');
+    }
+
+    async function submitDepositCore(amount, utr, submitBtn, defaultHtml, dialogToClose = null) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Submitting Request...</span>';
+      try {
+        const res = await fetch('/api/wallet/deposit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount, utr })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          if (dialogToClose) document.getElementById(dialogToClose)?.close();
+          showAlert('Deposit request #' + data.deposit.id + ' for ₹' + amount.toLocaleString('en-IN') + ' submitted! Admin will verify your UTR shortly.', false);
+          await loadRequestTables();
+          await loadTransactionsAndRender();
+          return true;
+        } else {
+          if (dialogToClose) document.getElementById(dialogToClose)?.close();
+          showAlert(data.error || 'Failed to submit deposit.');
+        }
+      } catch (err) {
+        showAlert('Network error submitting deposit.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = defaultHtml;
+      }
+      return false;
+    }
+
+    async function handleDepositSubmit(e) {
+      e.preventDefault();
+      const amount = Number(document.getElementById('depositAmountInput').value);
+      const utr = document.getElementById('depositUtrInput').value.trim();
+      const ok = await submitDepositCore(
+        amount,
+        utr,
+        document.getElementById('depositSubmitBtn'),
+        '<span>Submit Deposit for Approval</span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>'
+      );
+      if (ok) document.getElementById('depositUtrInput').value = '';
+    }
+
+    async function handleMobileDepositSubmit(e) {
+      e.preventDefault();
+      const amount = Number(document.getElementById('mobileDepositAmountInput').value);
+      const utr = document.getElementById('mobileDepositUtrInput').value.trim();
+      const ok = await submitDepositCore(
+        amount,
+        utr,
+        document.getElementById('mobileDepositSubmitBtn'),
+        '<span>Submit Deposit Request</span><span>&rarr;</span>',
+        'mobileDepositDialog'
+      );
+      if (ok) document.getElementById('mobileDepositUtrInput').value = '';
+    }
+
+    async function submitWithdrawCore(amount, upiId, submitBtn, defaultHtml, dialogToClose = null) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Submitting Withdrawal...</span>';
+      try {
+        const res = await fetch('/api/wallet/withdraw', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount, upiId })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          localStorage.setItem(getUserStorageKey('saved_upi'), upiId);
+          if (dialogToClose) document.getElementById(dialogToClose)?.close();
+          showAlert('Withdrawal #' + data.withdrawal.id + ' for ₹' + amount.toLocaleString('en-IN') + ' submitted!', false);
+          await loadWalletData();
+          return true;
+        } else {
+          if (dialogToClose) document.getElementById(dialogToClose)?.close();
+          showAlert(data.error || 'Withdrawal failed.');
+        }
+      } catch (err) {
+        showAlert('Network error submitting withdrawal.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = defaultHtml;
+      }
+      return false;
+    }
+
+    async function handleWithdrawSubmit(e) {
+      e.preventDefault();
+      const amount = Number(document.getElementById('withdrawAmountInput').value);
+      const upiId = document.getElementById('withdrawUpiInput').value.trim();
+      const ok = await submitWithdrawCore(
+        amount,
+        upiId,
+        document.getElementById('withdrawSubmitBtn'),
+        '<span>Submit Withdrawal Request</span><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>'
+      );
+      if (ok) document.getElementById('withdrawAmountInput').value = '';
+    }
+
+    async function handleMobileWithdrawSubmit(e) {
+      e.preventDefault();
+      const amount = Number(document.getElementById('mobileWithdrawAmountInput').value);
+      const upiId = document.getElementById('mobileWithdrawUpiInput').value.trim();
+      const ok = await submitWithdrawCore(
+        amount,
+        upiId,
+        document.getElementById('mobileWithdrawSubmitBtn'),
+        '<span>Submit Withdrawal Request</span><span>&rarr;</span>',
+        'mobileWithdrawDialog'
+      );
+      if (ok) document.getElementById('mobileWithdrawAmountInput').value = '';
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const requestedTab = urlParams.get('tab');
+    if (requestedTab === 'withdraw') {
+      switchWalletTab('withdraw');
+    }
+
+    loadWalletData().then(() => {
+      if (window.innerWidth < 1024) {
+        if (requestedTab === 'deposit') openMobileDepositSheet();
+        else if (requestedTab === 'withdraw') openMobileWithdrawSheet();
+      }
+    });
+  </script>
+</body>
+</html>

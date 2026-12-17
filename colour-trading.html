@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101012" />
+  <title>PrimeBet99 — Colour Trading (Live 30s Rounds)</title>
+  <link rel="icon" type="image/png" href="imgs/lotus999-logo.png">
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Central Authentication Client Engine -->
+  <script src="auth.js"></script>
+
+  <style>
+    :root { color-scheme: dark; }
+
+    /* ==========================================================================
+       MODERN WEB GUIDANCE: Semantic <progress> Ring with @property & Fallbacks
+       ========================================================================== */
+    @property --value {
+      syntax: "<number>";
+      inherits: true;
+      initial-value: 0;
+    }
+
+    progress#roundProgressRing {
+      --progress: calc((var(--value) / var(--max)) * 100%);
+      --ring-color: #E5B95C;
+      --track-color: #2E2E35;
+      --thickness: 7px;
+
+      /* Sync the value and max attributes into custom properties */
+      --value: attr(value type(<number>), 0);
+      --max: attr(max type(<number>), 300);
+
+      appearance: none;
+      width: 122px;
+      height: 122px;
+      border: var(--thickness) solid transparent;
+      border-radius: 9999px;
+      background-color: transparent;
+      background-image: conic-gradient(
+        var(--ring-color) var(--progress),
+        var(--track-color) var(--progress)
+      );
+
+      /* MANDATORY: Clip the background to the border-area. */
+      background-clip: border-area;
+      background-origin: border-box;
+      transition: --value 0.18s linear;
+      display: block;
+    }
+
+    progress#roundProgressRing.locked-ring {
+      --ring-color: #EF4444;
+      --track-color: rgba(239, 68, 68, 0.2);
+    }
+
+    progress#roundProgressRing::-webkit-progress-bar,
+    progress#roundProgressRing::-webkit-progress-value {
+      background-color: transparent;
+    }
+
+    progress#roundProgressRing::-moz-progress-bar {
+      background-color: transparent;
+    }
+
+    /* Fallback for browsers that don't yet support background-clip: border-area */
+    @supports not (background-clip: border-area) {
+      progress#roundProgressRing {
+        mask-image: radial-gradient(
+          closest-side,
+          transparent calc(100% - var(--thickness) - 1px),
+          black calc(100% - var(--thickness))
+        );
+        -webkit-mask-image: radial-gradient(
+          closest-side,
+          transparent calc(100% - var(--thickness) - 1px),
+          black calc(100% - var(--thickness))
+        );
+      }
+    }
+
+    /* Mobile Bet Slip Bottom Sheet Dialog (Modern Web Guidance: light-dismiss-a-dialog) */
+    dialog#mobileBetSlipDialog {
+      border: none;
+      background: transparent;
+      padding: 0;
+      margin: auto auto 0 auto;
+      width: 100%;
+      max-width: 480px;
+      outline: none;
+    }
+    dialog#mobileBetSlipDialog::backdrop {
+      background-color: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    dialog#mobileBetSlipDialog[open] {
+      animation: mobSheetSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes mobSheetSlideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    /* Native <dialog> Result & How to Play Modal Styling (Modern Web Guidance: light-dismiss-a-dialog) */
+    dialog#roundResultDialog,
+    dialog#howToPlayDialog {
+      border: none;
+      background: transparent;
+      padding: 0;
+      margin: auto;
+      outline: none;
+    }
+    dialog#roundResultDialog::backdrop,
+    dialog#howToPlayDialog::backdrop {
+      background-color: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+    @keyframes resultChipPop {
+      0% { transform: scale(0.65) rotate(-12deg); opacity: 0; }
+      60% { transform: scale(1.08) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .animate-chip-pop {
+      animation: resultChipPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @media (max-width: 639px) {
+      .chip-plaque {
+        height: 38px;
+        font-size: 12.5px;
+      }
+    }
+
+    /* ==========================================================================
+       STUDIO BACKGROUND & GLOSSY 3D PLAQUES / CHIPS
+       ========================================================================== */
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #101012;
+      color: #EAECEF;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 3D Glossy Chip Amount Plaques */
+    .chip-plaque {
+      position: relative;
+      height: 50px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #FFFFFF;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+      user-select: none;
+    }
+
+    .chip-plaque::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 58%);
+      pointer-events: none;
+    }
+
+    .chip-plaque:hover {
+      transform: translateY(-2px);
+    }
+
+    .chip-plaque:active {
+      transform: scale(0.96);
+    }
+
+    .chip-plaque-10 {
+      background: linear-gradient(180deg, #3B82F6 0%, #1D4ED8 100%);
+      box-shadow: 0 6px 14px rgba(29, 78, 216, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -3px 5px rgba(15, 23, 42, 0.35);
+      border: 2px solid #60A5FA;
+    }
+
+    .chip-plaque-50 {
+      background: linear-gradient(180deg, #22C55E 0%, #15803D 100%);
+      box-shadow: 0 6px 14px rgba(21, 128, 61, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -3px 5px rgba(15, 23, 42, 0.35);
+      border: 2px solid #4ADE80;
+    }
+
+    .chip-plaque-100 {
+      background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%);
+      box-shadow: 0 6px 14px rgba(217, 119, 6, 0.30), inset 0 2px 3px rgba(255, 255, 255, 0.5), inset 0 -3px 5px rgba(120, 53, 15, 0.35);
+      border: 2px solid #FDE68A;
+    }
+
+    .chip-plaque-500 {
+      background: linear-gradient(180deg, #8B5CF6 0%, #5B21B6 100%);
+      box-shadow: 0 6px 14px rgba(91, 33, 182, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -3px 5px rgba(15, 23, 42, 0.35);
+      border: 2px solid #A78BFA;
+    }
+
+    .chip-plaque-1000 {
+      background: linear-gradient(180deg, #EF4444 0%, #B91C1C 100%);
+      box-shadow: 0 6px 14px rgba(185, 28, 28, 0.28), inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -3px 5px rgba(15, 23, 42, 0.35);
+      border: 2px solid #F87171;
+    }
+
+    /* Active selected chip glow ring (matches ₹100 golden double glow in reference) */
+    .chip-plaque.active-plaque {
+      transform: translateY(-2px) scale(1.03);
+      outline: 3.5px solid rgba(251, 191, 36, 0.55);
+      outline-offset: 2px;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.42), 0 0 0 6px rgba(254, 243, 199, 0.85), inset 0 2px 3px rgba(255, 255, 255, 0.6);
+    }
+
+    /* Big Colour Cards Hover & Active */
+    .colour-card-btn {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+    }
+    .colour-card-btn:hover {
+      transform: translateY(-3px);
+    }
+    .colour-card-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Number Chip Hover */
+    .num-chip-btn {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .num-chip-btn:hover .chip-svg-wrap {
+      transform: translateY(-3px) scale(1.05);
+    }
+    .num-chip-btn:active .chip-svg-wrap {
+      transform: scale(0.95);
+    }
+
+    /* Custom Scrollbar for Your Bets list if many bets added */
+    .bets-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .bets-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .bets-scroll::-webkit-scrollbar-thumb {
+      background: #3F3F46;
+      border-radius: 9999px;
+    }
+
+    /* Hide number input arrows */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-purple-600 selection:text-white">
+
+  <!-- ========================================================================
+       SUBTLE DARK AMBIENT GLOW (Mobile-Only)
+       ======================================================================== -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-25" aria-hidden="true">
+    <!-- Top-Left Floating Red Casino Chip -->
+    <div class="absolute -left-20 top-[130px] w-[230px] h-[230px] opacity-65 blur-[1px] transform -rotate-[22deg]">
+      <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-[0_20px_30px_rgba(239,68,68,0.22)]">
+        <defs>
+          <linearGradient id="bgRedGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FCA5A5" />
+            <stop offset="50%" stop-color="#F87171" />
+            <stop offset="100%" stop-color="#EF4444" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="100" cy="100" rx="92" ry="82" fill="url(#bgRedGrad)" />
+        <ellipse cx="100" cy="100" rx="82" ry="72" fill="none" stroke="#FEE2E2" stroke-width="12" stroke-dasharray="22 28" />
+        <ellipse cx="100" cy="100" rx="64" ry="56" fill="#F87171" stroke="#FECACA" stroke-width="2.5" stroke-dasharray="8 8" />
+        <ellipse cx="88" cy="84" rx="50" ry="35" fill="white" opacity="0.22" />
+      </svg>
+    </div>
+
+    <!-- Top-Right Floating Violet Casino Chip (Behind top-left of Your Bets card) -->
+    <div class="absolute right-[31%] top-[28px] w-[175px] h-[175px] opacity-65 blur-[0.5px] transform rotate-[24deg] hidden lg:block">
+      <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-[0_18px_28px_rgba(124,58,237,0.20)]">
+        <defs>
+          <linearGradient id="bgVioletGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#C4B5FD" />
+            <stop offset="50%" stop-color="#A78BFA" />
+            <stop offset="100%" stop-color="#7C3AED" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="100" cy="100" rx="88" ry="76" fill="url(#bgVioletGrad)" />
+        <ellipse cx="100" cy="100" rx="78" ry="67" fill="none" stroke="#EDE9FE" stroke-width="12" stroke-dasharray="20 26" />
+        <ellipse cx="100" cy="100" rx="60" ry="51" fill="#A78BFA" stroke="#DDD6FE" stroke-width="2.5" stroke-dasharray="8 8" />
+        <ellipse cx="85" cy="82" rx="45" ry="30" fill="white" opacity="0.25" />
+      </svg>
+    </div>
+
+    <!-- Bottom-Right Floating Green Casino Chip (Behind bottom-right of Game Info card) -->
+    <div class="absolute -right-12 -bottom-10 w-[220px] h-[220px] opacity-70 blur-[0.5px] transform -rotate-[18deg]">
+      <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-[0_20px_30px_rgba(16,185,129,0.22)]">
+        <defs>
+          <linearGradient id="bgGreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#86EFAC" />
+            <stop offset="50%" stop-color="#4ADE80" />
+            <stop offset="100%" stop-color="#16A34A" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="100" cy="100" rx="90" ry="78" fill="url(#bgGreenGrad)" />
+        <ellipse cx="100" cy="100" rx="80" ry="69" fill="none" stroke="#DCFCE7" stroke-width="12" stroke-dasharray="20 26" />
+        <ellipse cx="100" cy="100" rx="62" ry="53" fill="#4ADE80" stroke="#BBF7D0" stroke-width="2.5" stroke-dasharray="8 8" />
+        <ellipse cx="86" cy="82" rx="45" ry="30" fill="white" opacity="0.24" />
+      </svg>
+    </div>
+
+    <!-- Floating Pastel Dots matching reference image -->
+    <div class="absolute left-[30.5%] top-[148px] w-2.5 h-2.5 rounded-full bg-[#F87171]/65 hidden md:block"></div>
+    <div class="absolute left-[26%] top-[198px] w-4 h-4 rounded-full bg-[#F87171]/60 hidden md:block"></div>
+    <div class="absolute left-[54.2%] top-[62px] w-5 h-5 rounded-full bg-[#6EE7B7]/75 hidden md:block"></div>
+    <div class="absolute left-[48.2%] top-[160px] w-2.5 h-2.5 rounded-full bg-[#8B5CF6]/70 hidden md:block"></div>
+    <div class="absolute left-[9%] top-[382px] w-3.5 h-3.5 rounded-full bg-[#86EFAC]/65 hidden md:block"></div>
+  </div>
+
+  <!-- ========================================================================
+       MAIN CONTAINER
+       ======================================================================== -->
+  <!-- ========================================================================
+       MOBILE-ONLY SHELL CONTAINER
+       ======================================================================== -->
+  <div id="mainContainer" class="relative z-10 w-full max-w-[460px] mx-auto min-h-dvh bg-[#141417] border-x border-white/5 shadow-2xl px-3 pt-3 pb-[calc(148px+env(safe-area-inset-bottom,0px))]">
+
+    <!-- TOP HEADER: Brand Logo + Wallet Pill -->
+    <header class="relative flex items-center justify-between gap-2 mb-3 min-h-[52px]">
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- Mobile Back Arrow -->
+        <a href="index.html" class="w-8 h-8 rounded-full bg-[#222226] hover:bg-[#2C2C32] border border-white/10 flex items-center justify-center text-slate-200 shadow-2xs shrink-0 active:scale-95 transition" title="Back to Lobby">
+          <svg class="w-4 h-4 text-[#F8E7A6]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </a>
+
+        <a href="index.html" class="flex items-center select-none bg-[#252529] border border-[#E5B95C]/30 px-2 py-1 rounded-xl" title="Back to Lotus 999 Lobby">
+          <img src="imgs/lotus999-logo.png" alt="Lotus 999" class="h-7 w-auto object-contain" />
+        </a>
+      </div>
+
+      <!-- Top-Right Actions: How to Play, Sound Toggle & Wallet Pill -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- How to Play Button -->
+        <button type="button" onclick="openHowToPlayModal()" class="w-8 h-8 rounded-full bg-[#222226] hover:bg-[#2C2C32] text-[#F8E7A6] border border-white/10 text-xs font-extrabold shadow-2xs flex items-center justify-center transition active:scale-95 shrink-0" title="How to Play & Game Rules">
+          <svg class="w-3.5 h-3.5 text-[#E5B95C] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>
+          </svg>
+        </button>
+
+        <!-- Sound Toggle Button -->
+        <button id="soundToggleBtn" type="button" onclick="toggleAudio()" class="w-8 h-8 rounded-full bg-[#222226] hover:bg-[#2C2C32] text-slate-300 hover:text-[#F8E7A6] border border-white/10 flex items-center justify-center shadow-2xs transition active:scale-95 shrink-0" title="Toggle Sound">
+          <svg id="soundIconOn" class="w-4 h-4 text-slate-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="soundIconOff" class="w-4 h-4 hidden text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+
+        <!-- Auth & Wallet Controls -->
+        <div id="colourTradingAuthGroup" class="flex items-center gap-1.5 shrink-0">
+          <div id="ctLoggedOutBtns" class="flex items-center gap-1.5">
+            <a href="auth.html?mode=login" class="px-2.5 py-1 rounded-full bg-[#252529] hover:bg-[#2F2F35] text-slate-100 font-bold text-xs border border-white/10 shadow-2xs transition whitespace-nowrap">Log In</a>
+            <a href="auth.html?mode=signup" class="px-2.5 py-1 rounded-full bg-gradient-to-b from-[#F8E7A6] to-[#C99C3E] text-[#1F1503] font-extrabold text-xs shadow-sm transition whitespace-nowrap">Sign Up</a>
+          </div>
+
+          <div id="ctLoggedInPill" data-nav-auth="user" style="display:none !important;" class="flex items-center gap-1.5">
+            <div class="bg-[#252529] rounded-full pl-2.5 pr-1 py-1 border border-[#E5B95C]/30 flex items-center gap-2 shrink-0">
+              <a href="account.html" class="flex items-center gap-1.5 hover:opacity-80 transition" title="View Account & History">
+                <svg class="w-3.5 h-3.5 text-[#E7C671] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 7H5a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12a1 1 0 1 1 0 2H5v.01L19 5a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 0 3 0h14Zm-2.5 8a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/>
+                </svg>
+                <span id="walletBalanceText" class="text-xs font-extrabold text-white tracking-tight tabular-nums">₹ 0.00</span>
+              </a>
+              <a href="wallet.html?tab=deposit" id="openDepositModalBtn" class="w-6 h-6 rounded-full bg-gradient-to-b from-[#F8E7A6] to-[#C99C3E] text-[#1F1503] flex items-center justify-center transition active:scale-95 shrink-0" title="Add Funds">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+              </a>
+            </div>
+            <a href="account.html" class="flex items-center justify-center w-8 h-8 rounded-full bg-[#222226] border border-white/10 text-[#E7C671] font-bold text-xs transition" title="Account Settings">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         MOBILE-ONLY VERTICAL STACK: Game Board + Live Players
+         ====================================================================== -->
+    <div class="flex flex-col gap-3.5">
+
+      <!-- ==================== GAME BOARD ==================== -->
+      <div class="flex flex-col gap-3.5">
+
+        <!-- 1. ROUND PILL & CIRCULAR COUNTDOWN TIMER -->
+        <div class="flex flex-col items-center justify-center mt-0.5 mb-0.5">
+          <!-- Round #482931 Pill -->
+          <div class="bg-[#222226] border border-[#E5B95C]/30 text-[#F8E7A6] text-[13px] font-extrabold px-4 py-1 rounded-full shadow-2xs mb-2.5 tabular-nums">
+            Round #<span id="roundNumberText">482931</span>
+          </div>
+
+          <!-- Circular Progress Ring Container -->
+          <div class="relative w-[136px] h-[136px] rounded-full bg-[#1B1B1E] border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.45)] flex items-center justify-center p-[7px]">
+            <!-- Semantic <progress> ring (Modern Web Guidance) -->
+            <progress id="roundProgressRing" value="170" max="300"></progress>
+
+            <!-- Inner Dark Dial -->
+            <div class="absolute inset-[14px] rounded-full bg-[#222226] shadow-inner flex flex-col items-center justify-center text-center px-2">
+              <span id="countdownText" class="text-[27px] font-black text-white leading-none tracking-tight tabular-nums">00:17</span>
+              <span id="countdownSubtext" class="text-[11px] font-semibold text-[#E7C671] mt-1 leading-tight">Place your bets</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. THREE PRIMARY COLOUR CARDS: RED (1.90x), GREEN (1.90x), VIOLET (4.50x) -->
+        <div class="grid grid-cols-3 gap-2">
+
+          <!-- RED 1.90x CARD -->
+          <button type="button" onclick="handleAddBet('color', 'red', 'Red', 1.90)" class="colour-card-btn rounded-2xl bg-gradient-to-b from-[#2A181B] to-[#1D1214] border border-rose-500/30 py-2.5 px-1 flex items-center justify-center shadow-lg focus:outline-none">
+            <div class="w-[76px] h-[76px] relative flex items-center justify-center" id="bigChipRed"></div>
+          </button>
+
+          <!-- GREEN 1.90x CARD -->
+          <button type="button" onclick="handleAddBet('color', 'green', 'Green', 1.90)" class="colour-card-btn rounded-2xl bg-gradient-to-b from-[#162920] to-[#111D17] border border-emerald-500/30 py-2.5 px-1 flex items-center justify-center shadow-lg focus:outline-none">
+            <div class="w-[76px] h-[76px] relative flex items-center justify-center" id="bigChipGreen"></div>
+          </button>
+
+          <!-- VIOLET 4.50x CARD -->
+          <button type="button" onclick="handleAddBet('color', 'violet', 'Violet', 4.50)" class="colour-card-btn rounded-2xl bg-gradient-to-b from-[#251C36] to-[#191324] border border-purple-500/35 py-2.5 px-1 flex items-center justify-center shadow-lg focus:outline-none">
+            <div class="w-[76px] h-[76px] relative flex items-center justify-center" id="bigChipViolet"></div>
+          </button>
+
+        </div>
+
+        <!-- 3. SMALL (0 - 4) & BIG (5 - 9) BARS -->
+        <div class="grid grid-cols-2 gap-2.5">
+
+          <!-- SMALL (0 - 4) 1.90x -->
+          <button type="button" onclick="handleAddBet('size', 'small', 'Small (0-4)', 1.90)" class="colour-card-btn rounded-2xl bg-gradient-to-r from-[#2A2315] via-[#221C12] to-[#2B2415] border border-[#E5B95C]/40 px-3 py-2.5 flex items-center justify-between shadow-md focus:outline-none">
+            <div class="text-left">
+              <div class="text-sm font-black text-[#F8E7A6] tracking-tight leading-tight">SMALL</div>
+              <div class="text-[10.5px] font-bold text-slate-400 leading-tight">0 - 4</div>
+            </div>
+            <span class="bg-[#E5B95C]/20 text-[#F8E7A6] border border-[#E5B95C]/30 font-extrabold text-xs px-2.5 py-1 rounded-xl tabular-nums">1.90x</span>
+          </button>
+
+          <!-- BIG (5 - 9) 1.90x -->
+          <button type="button" onclick="handleAddBet('size', 'big', 'Big (5-9)', 1.90)" class="colour-card-btn rounded-2xl bg-gradient-to-r from-[#162032] via-[#141A26] to-[#1B253A] border border-sky-400/35 px-3 py-2.5 flex items-center justify-between shadow-md focus:outline-none">
+            <div class="text-left">
+              <div class="text-sm font-black text-sky-200 tracking-tight leading-tight">BIG</div>
+              <div class="text-[10.5px] font-bold text-slate-400 leading-tight">5 - 9</div>
+            </div>
+            <span class="bg-sky-500/20 text-sky-200 border border-sky-400/30 font-extrabold text-xs px-2.5 py-1 rounded-xl tabular-nums">1.90x</span>
+          </button>
+
+        </div>
+
+        <!-- 4. NUMBERS 0 - 9 CASINO CHIP ROW -->
+        <div class="bg-[#1B1B1E] rounded-[20px] px-3 py-3.5 border border-white/10">
+          <div id="numberChipsRow" class="grid grid-cols-5 gap-2 items-start justify-items-center">
+            <!-- Populated by JS with realistic 0-9 casino chips + colour sub-labels -->
+          </div>
+        </div>
+
+        <!-- 5. SELECT CHIP AMOUNT -->
+        <div class="bg-[#1B1B1E] rounded-[20px] px-4 py-3.5 border border-white/10">
+          <h3 class="text-[14px] font-extrabold text-[#F8E7A6] tracking-tight mb-3">Select Chip Amount</h3>
+          <div class="grid grid-cols-5 gap-2" id="chipPlaqueContainer">
+            <button type="button" data-chip="10" onclick="selectChipAmount(10)" class="chip-plaque chip-plaque-10 tabular-nums">₹10</button>
+            <button type="button" data-chip="50" onclick="selectChipAmount(50)" class="chip-plaque chip-plaque-50 tabular-nums">₹50</button>
+            <button type="button" data-chip="100" onclick="selectChipAmount(100)" class="chip-plaque chip-plaque-100 active-plaque tabular-nums">₹100</button>
+            <button type="button" data-chip="500" onclick="selectChipAmount(500)" class="chip-plaque chip-plaque-500 tabular-nums">₹500</button>
+            <button type="button" data-chip="1000" onclick="selectChipAmount(1000)" class="chip-plaque chip-plaque-1000 tabular-nums">₹1,000</button>
+          </div>
+        </div>
+
+        <!-- 6. RECENT RESULTS (LAST 20) -->
+        <div class="bg-[#1B1B1E] rounded-[20px] px-4 py-3.5 border border-white/10">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-[14px] font-extrabold text-[#F8E7A6] tracking-tight">Recent Results</h3>
+            <button type="button" onclick="openHistoryModal()" class="text-xs font-bold text-[#E7C671] hover:text-[#F8E7A6] flex items-center gap-1 transition">
+              <span>Last 20</span>
+              <span>&rarr;</span>
+            </button>
+          </div>
+          <div id="recentResultsStrip" class="flex items-center justify-between gap-1 overflow-x-auto py-0.5">
+            <!-- 20 mini casino chips rendered by JS -->
+          </div>
+          <div id="placedBetsBanner" class="hidden mt-3 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold flex items-center justify-between">
+            <span id="placedBetsBannerText">Active in Round #482931</span>
+            <span id="placedBetsBannerAmount" class="font-extrabold tabular-nums">₹250</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ==================== LIVE PLAYERS FEED ==================== -->
+      <div class="flex flex-col gap-3.5">
+
+        <!-- CARD: LIVE PLAYERS -->
+        <div class="bg-[#1B1B1E] rounded-[20px] p-4 border border-white/10 flex flex-col">
+          <!-- Header: Live pulse indicator, Title, Online count -->
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              </span>
+              <h3 class="text-[14px] font-extrabold text-white tracking-tight">Live Players</h3>
+            </div>
+            <span id="liveOnlineCount" class="text-[11px] font-bold text-[#E7C671] bg-[#252529] border border-white/10 px-2.5 py-0.5 rounded-full tabular-nums">1,248 online</span>
+          </div>
+
+          <!-- Column Header -->
+          <div class="grid grid-cols-12 text-[10.5px] font-bold text-slate-500 px-2 pb-1.5 border-b border-white/10">
+            <div class="col-span-5">Player</div>
+            <div class="col-span-4 text-center">Bet</div>
+            <div class="col-span-3 text-right">Amount</div>
+          </div>
+
+          <!-- Live Player Rows List -->
+          <div id="livePlayersList" class="flex flex-col gap-1.5 mt-1.5 max-h-[240px] overflow-y-auto bets-scroll pr-0.5 divide-y divide-white/5">
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       COLOUR TRADING MOBILE-ONLY FIXED FLOATING CHECKOUT BAR (< 1024px)
+       Positioned just above the mobile bottom navigation dock. Displays:
+       1. Number of bets added (expandable button to open mobile bet slip sheet)
+       2. Total stake amount
+       3. Prominent Place Bets button displaying total amount to be placed
+       Always visible while scrolling, updates dynamically, never covers content.
+       ======================================================================== -->
+  <aside id="mobileCheckoutBar"
+         class="fixed left-0 right-0 z-[9970] px-3 pointer-events-none transition-all duration-300"
+         style="bottom: calc(58px + env(safe-area-inset-bottom, 0px) + 6px);"
+         aria-label="Mobile bet slip checkout">
+    <div class="max-w-[440px] mx-auto pointer-events-auto">
+      <div class="bg-[#1B1B1E]/95 backdrop-blur-md text-white border border-[#E5B95C]/30 rounded-2xl p-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.65)] flex items-center justify-between gap-2">
+        
+        <!-- Left: Bets Count + Expandable Trigger -->
+        <button type="button"
+                id="mobileCheckoutExpandBtn"
+                onclick="toggleMobileBetSlip()"
+                class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 transition text-left cursor-pointer focus:outline-none shrink-0"
+                aria-expanded="false"
+                aria-controls="mobileBetSlipDialog"
+                title="Expand Bet Slip">
+          <span id="mobCheckoutBetsCountBadge" class="w-6 h-6 rounded-full bg-gradient-to-b from-[#F8E7A6] to-[#C99C3E] text-[#1F1503] text-xs font-black flex items-center justify-center shrink-0 shadow-xs tabular-nums">
+            3
+          </span>
+          <div class="flex flex-col leading-tight">
+            <div class="flex items-center gap-1">
+              <span class="text-xs font-black text-white">Bets</span>
+              <svg id="mobCheckoutChevronIcon" class="w-3.5 h-3.5 text-[#E7C671] transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m18 15-6-6-6 6"/>
+              </svg>
+            </div>
+            <span class="text-[9.5px] text-slate-400 font-medium">View slip</span>
+          </div>
+        </button>
+
+        <!-- Center: Total Stake Amount -->
+        <div class="flex flex-col text-left pl-1 min-w-0">
+          <span class="text-[9.5px] text-slate-400 font-bold uppercase tracking-wider leading-none">Total Stake</span>
+          <span id="mobCheckoutTotalStake" class="text-[15px] font-black text-[#F8E7A6] tabular-nums leading-tight mt-0.5 truncate">₹250</span>
+        </div>
+
+        <!-- Right: Prominent Place Bets Button -->
+        <button type="button"
+                id="mobCheckoutPlaceBtn"
+                onclick="submitBetSlip()"
+                class="px-3.5 py-2.5 rounded-xl bg-gradient-to-b from-[#F8E7A6] via-[#E7C671] to-[#C99C3E] text-[#1F1503] font-extrabold text-xs shadow-[0_4px_16px_rgba(229,185,92,0.35)] flex items-center gap-1.5 whitespace-nowrap active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                title="Place All Bets">
+          <svg class="w-4 h-4 text-[#1F1503] shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <ellipse cx="12" cy="6" rx="8" ry="3"/>
+            <path d="M4 6v4c0 1.66 3.58 3 8 3s8-1.34 8-3V6"/>
+            <path d="M4 10v4c0 1.66 3.58 3 8 3s8-1.34 8-3v-4"/>
+            <path d="M4 14v4c0 1.66 3.58 3 8 3s8-1.34 8-3v-4"/>
+          </svg>
+          <span id="mobCheckoutPlaceBtnText">Place ₹250</span>
+        </button>
+
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       MOBILE BET SLIP EXPANDABLE BOTTOM SHEET DIALOG
+       ======================================================================== -->
+  <dialog id="mobileBetSlipDialog" closedby="any" aria-labelledby="mobSheetTitle">
+    <div class="relative bg-[#1B1B1E] text-white rounded-t-[28px] shadow-[0_-12px_40px_rgba(0,0,0,0.6)] border-t border-[#E5B95C]/30 max-w-[460px] w-full mx-auto select-none overflow-hidden pb-[calc(18px+env(safe-area-inset-bottom,0px))] flex flex-col max-h-[82dvh]">
+      
+      <!-- Drag affordance pill -->
+      <div class="w-10 h-1.5 rounded-full bg-white/20 mx-auto mt-2.5 mb-1 cursor-pointer" onclick="closeMobileBetSlip()"></div>
+
+      <!-- Sheet Header -->
+      <div class="flex items-center justify-between px-5 py-2.5 border-b border-white/10">
+        <div class="flex items-center gap-2">
+          <h2 id="mobSheetTitle" class="text-base font-extrabold text-white tracking-tight">
+            Your Bets (<span id="mobSheetBetsCount">0</span>)
+          </h2>
+          <span class="text-[10.5px] font-bold text-[#F8E7A6] bg-[#E5B95C]/15 px-2 py-0.5 rounded-full border border-[#E5B95C]/30">Slip</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="clearAllBets()" class="text-xs font-bold text-rose-400 hover:text-rose-300 flex items-center gap-1 transition active:scale-95">
+            <span>Clear All</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14ZM10 11v6M14 11v6"/>
+            </svg>
+          </button>
+          <button type="button" onclick="closeMobileBetSlip()" class="w-7 h-7 rounded-full bg-[#252529] hover:bg-[#323238] text-slate-300 hover:text-white flex items-center justify-center font-bold text-sm transition" title="Close">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sheet Items List -->
+      <div id="mobileBetSlipItems" class="flex-1 overflow-y-auto bets-scroll px-4 py-3 flex flex-col gap-2.5">
+        <!-- Rendered dynamically by renderBetSlip() -->
+      </div>
+
+      <!-- Add More Bets Trigger -->
+      <div class="px-4 pt-1 pb-2">
+        <button type="button" onclick="closeMobileBetSlip(); pulseBoardHint();" class="w-full py-2 rounded-xl border border-dashed border-[#E5B95C]/40 bg-[#252529]/60 hover:bg-[#252529] text-[#F8E7A6] text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-98">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8v8M8 12h8" stroke-linecap="round"/>
+          </svg>
+          <span>Add More Bets from Board</span>
+        </button>
+      </div>
+
+      <!-- Sheet Footer -->
+      <div class="px-5 pt-3 border-t border-white/10 bg-[#141417]/80 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-400">Total Stake</span>
+          <span id="mobSheetTotalStake" class="font-black text-white text-sm tabular-nums">₹0</span>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-400">Potential Return</span>
+          <span id="mobSheetPotentialReturn" class="font-black text-emerald-400 text-sm tabular-nums">₹0.00</span>
+        </div>
+
+        <button id="mobSheetPlaceBtn" type="button" onclick="submitBetSlip()" class="w-full py-3 rounded-2xl bg-gradient-to-b from-[#F8E7A6] via-[#E7C671] to-[#C99C3E] text-[#1F1503] font-extrabold text-sm shadow-[0_8px_20px_rgba(229,185,92,0.3)] flex items-center justify-center gap-2 transition active:scale-98 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <ellipse cx="12" cy="6" rx="8" ry="3"/>
+            <path d="M4 6v4c0 1.66 3.58 3 8 3s8-1.34 8-3V6"/>
+            <path d="M4 10v4c0 1.66 3.58 3 8 3s8-1.34 8-3v-4"/>
+            <path d="M4 14v4c0 1.66 3.58 3 8 3s8-1.34 8-3v-4"/>
+          </svg>
+          <span id="mobSheetPlaceBtnLabel">Place Bets</span>
+        </button>
+      </div>
+
+    </div>
+  </dialog>
+
+  <dialog id="roundResultDialog" closedby="any" aria-labelledby="resultDialogTitle">
+    <div class="relative bg-[#1B1B1E] text-white rounded-[32px] p-6 shadow-2xl border border-[#E5B95C]/30 max-w-[370px] w-full text-center mx-auto transform transition-all select-none">
+      
+      <!-- Close Button -->
+      <button type="button" onclick="closeResultDialog()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#252529] hover:bg-[#323238] text-slate-300 hover:text-white flex items-center justify-center font-bold text-base transition" title="Dismiss">&times;</button>
+
+      <!-- Top Badge -->
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#252529] border border-white/10 text-[#F8E7A6] text-xs font-black mb-1 tabular-nums">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        ROUND #<span id="resDialogRoundNumber">482931</span> RESULT
+      </div>
+
+      <h3 id="resultDialogTitle" class="text-xl font-black text-white tracking-tight">Winning Result</h3>
+
+      <!-- 3D Casino Chip Centerpiece with Aura -->
+      <div class="my-4 flex items-center justify-center relative">
+        <div id="resDialogChipAura" class="absolute inset-0 m-auto w-24 h-24 rounded-full blur-xl opacity-60 bg-amber-400"></div>
+        <div id="resDialogChipGraphic" class="relative z-10 transform scale-110 drop-shadow-xl animate-chip-pop">
+        </div>
+      </div>
+
+      <!-- Result Breakdown Badges: Colour, Number, Size -->
+      <div class="flex items-center justify-center gap-1.5 mb-3 flex-wrap">
+        <span id="resDialogColourBadge" class="px-3 py-1 rounded-xl text-xs font-extrabold shadow-2xs bg-rose-500/20 text-rose-300 border border-rose-500/30">RED 1.90x</span>
+        <span id="resDialogNumberBadge" class="px-3 py-1 rounded-xl bg-[#252529] text-white border border-white/10 text-xs font-extrabold shadow-2xs">NUMBER 8</span>
+        <span id="resDialogSizeBadge" class="px-3 py-1 rounded-xl bg-blue-500/20 text-blue-300 border border-blue-500/30 text-xs font-extrabold shadow-2xs">BIG (5-9)</span>
+      </div>
+
+      <!-- Player Win/Loss Card -->
+      <div id="resDialogPlayerOutcome" class="rounded-2xl p-3 my-2 text-xs">
+      </div>
+
+      <!-- Next Round Countdown Bar -->
+      <div class="mt-4 pt-3 border-t border-white/10">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-400 mb-1.5">
+          <span>Next round starts in</span>
+          <span id="resDialogNextSec" class="text-[#F8E7A6] font-black text-sm tabular-nums">5s</span>
+        </div>
+        <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+          <div id="resDialogProgressBar" class="h-full bg-gradient-to-r from-[#C99C3E] to-[#F8E7A6] transition-all duration-200 rounded-full w-full"></div>
+        </div>
+      </div>
+
+    </div>
+  </dialog>
+
+  <!-- TOAST / ROUND RESULT NOTIFICATION BANNER -->
+  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div id="toastInner" class="bg-[#252529] text-white px-5 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 border border-[#E5B95C]/30">
+      <span id="toastText">Bets placed!</span>
+    </div>
+  </div>
+
+  <!-- MODAL 1: LAST 20 RESULTS HISTORY -->
+  <div id="historyModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-[#1B1B1E] text-white rounded-3xl max-w-[440px] w-full p-6 shadow-2xl border border-[#E5B95C]/30">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Recent 30s Round Results</h3>
+          <p class="text-xs text-slate-400 font-medium">Live 24/7 Server History (Last 20 Rounds)</p>
+        </div>
+        <button type="button" onclick="closeHistoryModal()" class="w-8 h-8 rounded-full bg-[#252529] hover:bg-[#323238] text-slate-300 flex items-center justify-center font-bold">&times;</button>
+      </div>
+      <div id="historyModalList" class="max-h-[360px] overflow-y-auto divide-y divide-white/10 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: HOW TO PLAY -->
+  <dialog id="howToPlayDialog" closedby="any" aria-labelledby="howToPlayTitle">
+    <div class="relative bg-[#1B1B1E] text-white rounded-[32px] p-6 shadow-2xl border border-[#E5B95C]/30 max-w-[440px] w-full mx-auto select-none max-h-[90vh] overflow-y-auto bets-scroll">
+      <button type="button" onclick="closeHowToPlayModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#252529] hover:bg-[#323238] text-slate-300 hover:text-white flex items-center justify-center font-bold text-base transition" title="Close">&times;</button>
+
+      <div class="flex items-center gap-3 mb-4 pr-8">
+        <div class="w-10 h-10 rounded-2xl bg-[#E5B95C]/15 border border-[#E5B95C]/30 text-[#F8E7A6] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>
+          </svg>
+        </div>
+        <div>
+          <h3 id="howToPlayTitle" class="text-xl font-black text-white tracking-tight">How to Play Colour Trading</h3>
+          <p class="text-xs text-slate-400 font-semibold">Rules, Betting Markets &amp; Payout Multipliers</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+        <div class="bg-[#252529] rounded-2xl p-2.5 border border-white/10">
+          <div class="w-6 h-6 rounded-full bg-gradient-to-b from-[#F8E7A6] to-[#C99C3E] text-[#1F1503] text-xs font-black flex items-center justify-center mx-auto mb-1">1</div>
+          <div class="text-xs font-black text-white">Select Chip</div>
+          <div class="text-[10px] text-slate-400 font-medium">₹10 to ₹1,000</div>
+        </div>
+        <div class="bg-[#252529] rounded-2xl p-2.5 border border-white/10">
+          <div class="w-6 h-6 rounded-full bg-gradient-to-b from-[#F8E7A6] to-[#C99C3E] text-[#1F1503] text-xs font-black flex items-center justify-center mx-auto mb-1">2</div>
+          <div class="text-xs font-black text-white">Pick Market</div>
+          <div class="text-[10px] text-slate-400 font-medium">Colour, Size or Num</div>
+        </div>
+        <div class="bg-[#252529] rounded-2xl p-2.5 border border-white/10">
+          <div class="w-6 h-6 rounded-full bg-gradient-to-b from-[#F8E7A6] to-[#C99C3E] text-[#1F1503] text-xs font-black flex items-center justify-center mx-auto mb-1">3</div>
+          <div class="text-xs font-black text-white">Win Instantly</div>
+          <div class="text-[10px] text-slate-400 font-medium">Up to 9.00x return</div>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="rounded-2xl border border-white/10 p-3 bg-[#252529]/70">
+          <h4 class="font-extrabold text-white text-xs mb-1.5 flex items-center gap-1.5">
+            <span>Colour Betting Markets</span>
+          </h4>
+          <div class="space-y-1 text-slate-300 text-[11px] leading-relaxed">
+            <p>• <strong class="text-emerald-400 font-bold">GREEN (1.90x):</strong> Numbers 1, 3, 7, 9 (if 5 appears, pays 1.50x)</p>
+            <p>• <strong class="text-rose-400 font-bold">RED (1.90x):</strong> Numbers 2, 4, 6, 8 (if 0 appears, pays 1.50x)</p>
+            <p>• <strong class="text-purple-400 font-bold">VIOLET (4.50x):</strong> Numbers 0 and 5</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 p-3 bg-[#252529]/70">
+          <h4 class="font-extrabold text-white text-xs mb-1.5">Small vs Big (1.90x)</h4>
+          <div class="space-y-1 text-slate-300 text-[11px]">
+            <p>• <strong class="text-[#F8E7A6] font-bold">SMALL (0 - 4):</strong> Wins if result number is 0, 1, 2, 3, or 4.</p>
+            <p>• <strong class="text-sky-300 font-bold">BIG (5 - 9):</strong> Wins if result number is 5, 6, 7, 8, or 9.</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 p-3 bg-[#252529]/70">
+          <h4 class="font-extrabold text-white text-xs mb-1.5">Exact Number Prediction (9.00x)</h4>
+          <p class="text-slate-300 text-[11px]">Pick any exact number from <strong class="text-white">0 through 9</strong>. If the ball lands on your exact number, you win a <strong class="text-[#F8E7A6]">9.00x payout</strong>!</p>
+        </div>
+
+        <div class="rounded-2xl border border-[#E5B95C]/30 p-3 bg-[#E5B95C]/10">
+          <h4 class="font-extrabold text-[#F8E7A6] text-xs mb-1">30-Second Round &amp; Result Popup</h4>
+          <p class="text-slate-300 text-[11px] leading-relaxed">Each round gives <strong class="text-white">30 seconds</strong> to place your bets. When the countdown reaches 00:00, a result popup appears revealing the winning number.</p>
+        </div>
+      </div>
+
+      <button type="button" onclick="closeHowToPlayModal()" class="mt-4 w-full py-3 rounded-2xl bg-gradient-to-b from-[#F8E7A6] via-[#E7C671] to-[#C99C3E] text-[#1F1503] font-extrabold text-xs shadow-[0_8px_20px_rgba(229,185,92,0.3)] transition transform active:scale-98">
+        Got It, Let's Play!
+      </button>
+    </div>
+  </dialog>
+
+  <!-- MODAL 3: QUICK WALLET TOP-UP -->
+  <div id="depositModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-[#1B1B1E] text-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-[#E5B95C]/30">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-white">Top Up Wallet</h3>
+        <button type="button" onclick="closeDepositModal()" class="w-8 h-8 rounded-full bg-[#252529] hover:bg-[#323238] text-slate-300 flex items-center justify-center font-bold">&times;</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3 font-medium">Select an instant top-up amount for Colour Trading:</p>
+      <div class="grid grid-cols-3 gap-2.5 mb-4">
+        <button type="button" onclick="addWalletFunds(1000)" class="py-2.5 rounded-xl bg-[#252529] border border-white/10 hover:border-[#E5B95C]/50 text-white font-extrabold text-xs transition">+ ₹1,000</button>
+        <button type="button" onclick="addWalletFunds(5000)" class="py-2.5 rounded-xl bg-[#252529] border border-white/10 hover:border-[#E5B95C]/50 text-white font-extrabold text-xs transition">+ ₹5,000</button>
+        <button type="button" onclick="addWalletFunds(10000)" class="py-2.5 rounded-xl bg-[#252529] border border-white/10 hover:border-[#E5B95C]/50 text-white font-extrabold text-xs transition">+ ₹10,000</button>
+      </div>
+      <button type="button" onclick="closeDepositModal()" class="w-full py-2.5 rounded-xl bg-gradient-to-b from-[#F8E7A6] to-[#C99C3E] text-[#1F1503] font-bold text-xs">Done</button>
+    </div>
+  </div>
+
+  <!-- Admin Config Sync Script -->
+  <script src="admin-config.js"></script>
+
+  <!-- ========================================================================
+       CLIENT ENGINE: SVG CASINO CHIP GENERATOR, BET SLIP & 24/7 30S SERVER SYNC
+       ======================================================================== -->
+  <script>
+    // ------------------------------------------------------------------------
+    // 1. MODERN WEB GUIDANCE: <progress> attr() fallback via MutationObserver
+    // ------------------------------------------------------------------------
+    (function initProgressRingFallback() {
+      const ring = document.getElementById('roundProgressRing');
+      if (!ring) return;
+      if (!CSS.supports('width: attr(value type(<number>))')) {
+        const syncVars = () => {
+          ring.style.setProperty('--value', ring.getAttribute('value') || '0');
+          ring.style.setProperty('--max', ring.getAttribute('max') || '300');
+        };
+        syncVars();
+        const observer = new MutationObserver(mutations => {
+          for (const m of mutations) {
+            if (m.type === 'attributes' && (m.attributeName === 'value' || m.attributeName === 'max')) {
+              syncVars();
+            }
+          }
+        });
+        observer.observe(ring, { attributes: true });
+      }
+    })();
+
+    // ------------------------------------------------------------------------
+    // 2. REALISTIC SVG CASINO CHIP BUILDERS (Matches Reference Image Chips)
+    // ------------------------------------------------------------------------
+    const CHIP_PALETTES = {
+      red: {
+        outer1: '#EF4444', outer2: '#B91C1C',
+        inner1: '#DC2626', inner2: '#991B1B',
+        ring: '#FCA5A5', shadow: 'rgba(185, 28, 28, 0.35)'
+      },
+      green: {
+        outer1: '#22C55E', outer2: '#15803D',
+        inner1: '#16A34A', inner2: '#14532D',
+        ring: '#86EFAC', shadow: 'rgba(21, 128, 61, 0.35)'
+      },
+      violet: {
+        outer1: '#8B5CF6', outer2: '#4C1D95',
+        inner1: '#6D28D9', inner2: '#3B0764',
+        ring: '#C4B5FD', shadow: 'rgba(91, 33, 182, 0.35)'
+      },
+      amber: {
+        outer1: '#F59E0B', outer2: '#B45309',
+        inner1: '#D97706', inner2: '#78350F',
+        ring: '#FDE68A', shadow: 'rgba(180, 83, 9, 0.32)'
+      },
+      blue: {
+        outer1: '#3B82F6', outer2: '#1D4ED8',
+        inner1: '#2563EB', inner2: '#1E3A8A',
+        ring: '#93C5FD', shadow: 'rgba(29, 78, 216, 0.32)'
+      }
+    };
+
+    // Generates the 6 white edge stripe inserts around a casino chip
+    function getSixEdgeStripesSVG(tickColor) {
+      const angles = [30, 90, 150, 210, 270, 330];
+      return angles.map(deg => `
+        <g transform="rotate(${deg} 100 100)">
+          <rect x="89" y="6" width="22" height="15" rx="3" fill="#FFFFFF" opacity="0.96"/>
+          <rect x="97" y="9" width="6" height="6" rx="1.5" fill="${tickColor}" />
+        </g>
+      `).join('');
+    }
+
+    // Large Big Casino Chip (RED 1.90x, GREEN 1.90x, VIOLET 4.50x)
+    function createBigColourChipSVG(type, title, multText) {
+      const p = CHIP_PALETTES[type];
+      const uid = `big_${type}`;
+      return `
+        <svg viewBox="0 0 200 200" class="w-full h-full" style="filter: drop-shadow(0 12px 18px ${p.shadow});">
+          <defs>
+            <radialGradient id="${uid}_outer" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="${p.outer1}" />
+              <stop offset="100%" stop-color="${p.outer2}" />
+            </radialGradient>
+            <radialGradient id="${uid}_inner" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="${p.inner1}" />
+              <stop offset="100%" stop-color="${p.inner2}" />
+            </radialGradient>
+            <clipPath id="${uid}_clip">
+              <circle cx="100" cy="100" r="94" />
+            </clipPath>
+          </defs>
+
+          <g clip-path="url(#${uid}_clip)">
+            <!-- Base Outer Body -->
+            <circle cx="100" cy="100" r="94" fill="url(#${uid}_outer)" />
+            <!-- 6 Classic White Edge Stripes -->
+            ${getSixEdgeStripesSVG(p.inner1)}
+            <!-- Outer Bevel Ring -->
+            <circle cx="100" cy="100" r="93" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" />
+            <!-- Recessed Groove Ring -->
+            <circle cx="100" cy="100" r="76" fill="url(#${uid}_inner)" stroke="rgba(0,0,0,0.28)" stroke-width="3" />
+            <circle cx="100" cy="100" r="71" fill="none" stroke="${p.ring}" stroke-opacity="0.55" stroke-width="1.8" />
+            <!-- Top-Left Glossy Specular Highlight -->
+            <ellipse cx="82" cy="64" rx="56" ry="34" fill="rgba(255,255,255,0.13)" transform="rotate(-18 82 64)" />
+          </g>
+
+          <!-- Center Typography -->
+          <text x="100" y="99" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-weight="900" font-size="25" letter-spacing="0.5">${title}</text>
+          <text x="100" y="124" text-anchor="middle" fill="rgba(255,255,255,0.95)" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="17">${multText}</text>
+        </svg>
+      `;
+    }
+
+    // Number Casino Chip (0-9) for the 0-9 Row, Recent Results, and Bet Slip icons
+    function createNumberChipSVG(num, sizeClass = 'w-[54px] h-[54px]', fontSize = 44, customId = '') {
+      const n = Number(num);
+      const uid = `chip_${n}_${customId || Math.random().toString(36).slice(2, 7)}`;
+      const isZero = n === 0;
+      const isFive = n === 5;
+      const isGreen = [1, 3, 5, 7, 9].includes(n);
+      const baseType = isGreen ? 'green' : 'red';
+      const p = CHIP_PALETTES[baseType];
+      const v = CHIP_PALETTES.violet;
+
+      // For 0 (Red + Violet) and 5 (Green + Violet), split the chip diagonally
+      const splitDefs = (isZero || isFive) ? `
+        <linearGradient id="${uid}_splitOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${v.outer1}" />
+          <stop offset="49%" stop-color="${v.outer2}" />
+          <stop offset="51%" stop-color="${p.outer1}" />
+          <stop offset="100%" stop-color="${p.outer2}" />
+        </linearGradient>
+        <linearGradient id="${uid}_splitInner" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${v.inner1}" />
+          <stop offset="49%" stop-color="${v.inner2}" />
+          <stop offset="51%" stop-color="${p.inner1}" />
+          <stop offset="100%" stop-color="${p.inner2}" />
+        </linearGradient>
+      ` : `
+        <radialGradient id="${uid}_outer" cx="35%" cy="28%" r="72%">
+          <stop offset="0%" stop-color="${p.outer1}" />
+          <stop offset="100%" stop-color="${p.outer2}" />
+        </radialGradient>
+        <radialGradient id="${uid}_inner" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="${p.inner1}" />
+          <stop offset="100%" stop-color="${p.inner2}" />
+        </radialGradient>
+      `;
+
+      const outerFill = (isZero || isFive) ? `url(#${uid}_splitOuter)` : `url(#${uid}_outer)`;
+      const innerFill = (isZero || isFive) ? `url(#${uid}_splitInner)` : `url(#${uid}_inner)`;
+      const tickColor = (isZero || isFive) ? v.inner1 : p.inner1;
+      const shadowColor = (isZero || isFive) ? v.shadow : p.shadow;
+
+      return `
+        <svg viewBox="0 0 200 200" class="${sizeClass} shrink-0" style="filter: drop-shadow(0 5px 10px ${shadowColor});">
+          <defs>
+            ${splitDefs}
+            <clipPath id="${uid}_clip">
+              <circle cx="100" cy="100" r="94" />
+            </clipPath>
+          </defs>
+          <g clip-path="url(#${uid}_clip)">
+            <circle cx="100" cy="100" r="94" fill="${outerFill}" />
+            ${getSixEdgeStripesSVG(tickColor)}
+            <circle cx="100" cy="100" r="93" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2.5" />
+            <circle cx="100" cy="100" r="72" fill="${innerFill}" stroke="rgba(0,0,0,0.28)" stroke-width="3.5" />
+            <circle cx="100" cy="100" r="66" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" />
+            <ellipse cx="80" cy="64" rx="50" ry="30" fill="rgba(255,255,255,0.16)" transform="rotate(-18 80 64)" />
+          </g>
+          <text x="100" y="${100 + fontSize * 0.35}" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="${fontSize}">${n}</text>
+        </svg>
+      `;
+    }
+
+    // Mini Chip Icon for Bet Slip rows (matches Red '8', Violet '8', Green '5' in reference screenshot)
+    function createBetSlipChipIcon(item) {
+      let paletteKey = 'red';
+      let centerLabel = '8';
+
+      if (item.selectionType === 'color') {
+        paletteKey = item.selection; // 'red' | 'green' | 'violet'
+        centerLabel = item.selection === 'green' ? '7' : '8';
+      } else if (item.selectionType === 'number') {
+        const n = Number(item.selection);
+        centerLabel = String(n);
+        if (n === 0 || n === 5) {
+          return createNumberChipSVG(n, 'w-11 h-11', 44, 'slip_' + item.key);
+        }
+        paletteKey = [1, 3, 5, 7, 9].includes(n) ? 'green' : 'red';
+      } else if (item.selectionType === 'size') {
+        paletteKey = item.selection === 'small' ? 'amber' : 'blue';
+        centerLabel = item.selection === 'small' ? 'S' : 'B';
+      }
+
+      const p = CHIP_PALETTES[paletteKey] || CHIP_PALETTES.red;
+      const uid = `slip_${item.key}_${Math.random().toString(36).slice(2, 6)}`;
+
+      return `
+        <svg viewBox="0 0 200 200" class="w-11 h-11 shrink-0" style="filter: drop-shadow(0 4px 8px ${p.shadow});">
+          <defs>
+            <radialGradient id="${uid}_o" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="${p.outer1}" />
+              <stop offset="100%" stop-color="${p.outer2}" />
+            </radialGradient>
+            <radialGradient id="${uid}_i" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="${p.inner1}" />
+              <stop offset="100%" stop-color="${p.inner2}" />
+            </radialGradient>
+            <clipPath id="${uid}_c"><circle cx="100" cy="100" r="94"/></clipPath>
+          </defs>
+          <g clip-path="url(#${uid}_c)">
+            <circle cx="100" cy="100" r="94" fill="url(#${uid}_o)" />
+            ${getSixEdgeStripesSVG(p.inner1)}
+            <circle cx="100" cy="100" r="72" fill="url(#${uid}_i)" stroke="rgba(0,0,0,0.25)" stroke-width="3.5" />
+            <circle cx="100" cy="100" r="66" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" />
+          </g>
+          <text x="100" y="115" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="44">${centerLabel}</text>
+        </svg>
+      `;
+    }
+
+    // ------------------------------------------------------------------------
+    // 3. INITIALIZE STATIC BOARD GRAPHICS (Big Colour Chips & 0-9 Chip Strip)
+    // ------------------------------------------------------------------------
+    document.getElementById('bigChipRed').innerHTML = createBigColourChipSVG('red', 'RED', '1.90x');
+    document.getElementById('bigChipGreen').innerHTML = createBigColourChipSVG('green', 'GREEN', '1.90x');
+    document.getElementById('bigChipViolet').innerHTML = createBigColourChipSVG('violet', 'VIOLET', '4.50x');
+
+    const NUMBER_META = [
+      { num: 0, label: 'Red + Violet', colorClass: 'text-purple-400 font-bold' },
+      { num: 1, label: 'Green', colorClass: 'text-slate-300 font-medium' },
+      { num: 2, label: 'Red', colorClass: 'text-slate-300 font-medium' },
+      { num: 3, label: 'Green', colorClass: 'text-slate-300 font-medium' },
+      { num: 4, label: 'Red', colorClass: 'text-slate-300 font-medium' },
+      { num: 5, label: 'Green + Violet', colorClass: 'text-purple-400 font-bold' },
+      { num: 6, label: 'Red', colorClass: 'text-slate-300 font-medium' },
+      { num: 7, label: 'Green', colorClass: 'text-slate-300 font-medium' },
+      { num: 8, label: 'Red', colorClass: 'text-slate-300 font-medium' },
+      { num: 9, label: 'Green', colorClass: 'text-slate-300 font-medium' }
+    ];
+
+    function renderNumbersBoard() {
+      const container = document.getElementById('numberChipsRow');
+      container.innerHTML = NUMBER_META.map(m => `
+        <button type="button" onclick="handleAddBet('number', ${m.num}, 'Number ${m.num}', 9.00)" class="num-chip-btn flex flex-col items-center gap-1 focus:outline-none group w-full max-w-[56px]">
+          <div class="chip-svg-wrap transition-transform duration-150">
+            ${createNumberChipSVG(m.num, 'w-[44px] h-[44px] xs:w-[50px] xs:h-[50px] sm:w-[56px] sm:h-[56px]', 44, 'board_' + m.num)}
+          </div>
+          <span class="text-[9px] xs:text-[10px] sm:text-[10.5px] ${m.colorClass} tracking-tight leading-none truncate max-w-full">${m.label}</span>
+        </button>
+      `).join('');
+    }
+    renderNumbersBoard();
+
+    // ------------------------------------------------------------------------
+    // 4. WALLET, CHIP SELECTION & BET SLIP STATE
+    // ------------------------------------------------------------------------
+    let selectedChip = 100;
+    let currentRoundNumber = 482931;
+    let currentPeriodId = '';
+    let isRoundLocked = false;
+    let recentHistory = [
+      { number: 7, roundNumber: 482930 },
+      { number: 3, roundNumber: 482929 },
+      { number: 0, roundNumber: 482928 },
+      { number: 5, roundNumber: 482927 },
+      { number: 2, roundNumber: 482926 },
+      { number: 9, roundNumber: 482925 },
+      { number: 1, roundNumber: 482924 },
+      { number: 4, roundNumber: 482923 },
+      { number: 6, roundNumber: 482922 },
+      { number: 8, roundNumber: 482921 },
+      { number: 1, roundNumber: 482920 },
+      { number: 3, roundNumber: 482919 },
+      { number: 2, roundNumber: 482918 },
+      { number: 5, roundNumber: 482917 },
+      { number: 7, roundNumber: 482916 },
+      { number: 9, roundNumber: 482915 },
+      { number: 0, roundNumber: 482914 },
+      { number: 4, roundNumber: 482913 },
+      { number: 6, roundNumber: 482912 },
+      { number: 8, roundNumber: 482911 }
+    ];
+
+    // Pre-populated with the exact 3 bets from the reference screenshot
+    let betSlip = [
+      { key: 'color_red', selectionType: 'color', selection: 'red', label: 'Red', multiplier: 1.90, amount: 100 },
+      { key: 'color_violet', selectionType: 'color', selection: 'violet', label: 'Violet', multiplier: 4.50, amount: 50 },
+      { key: 'number_5', selectionType: 'number', selection: 5, label: 'Number 5', multiplier: 9.00, amount: 100 }
+    ];
+
+    // Track active placed bets for the current round so we can settle payouts when the 30s round completes
+    let activePlacedRoundId = null;
+    let activePlacedBets = [];
+
+    function getBalance() {
+      if (window.PrimebetAuth && window.PrimebetAuth.authenticated) {
+        return window.PrimebetAuth.balance;
+      }
+      return 0.00;
+    }
+
+    function setBalance(newBal) {
+      const clean = Math.max(0, +(newBal).toFixed(2));
+      if (window.PrimebetAuth) {
+        window.PrimebetAuth.updateBalance(clean);
+      }
+      refreshWalletUI();
+    }
+
+    function refreshWalletUI() {
+      const bal = getBalance();
+      const el = document.getElementById('walletBalanceText');
+      const loggedOutBox = document.getElementById('ctLoggedOutBtns');
+      const loggedInBox = document.getElementById('ctLoggedInPill');
+
+      if (window.PrimebetAuth && !window.PrimebetAuth.authenticated) {
+        if (loggedOutBox) { loggedOutBox.classList.remove('hidden'); loggedOutBox.classList.add('flex'); }
+        if (loggedInBox) { loggedInBox.classList.add('hidden'); loggedInBox.classList.remove('flex'); }
+      } else {
+        if (loggedOutBox) { loggedOutBox.classList.add('hidden'); loggedOutBox.classList.remove('flex'); }
+        if (loggedInBox) { loggedInBox.classList.remove('hidden'); loggedInBox.classList.add('flex'); }
+        if (el) {
+          el.textContent = '₹ ' + bal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+      }
+    }
+
+    if (window.PrimebetAuth) {
+      window.PrimebetAuth.onChange(refreshWalletUI);
+    }
+    refreshWalletUI();
+
+    // ------------------------------------------------------------------------
+    // SOUND EFFECTS ENGINE (Web Audio API Synthesizer - 0 External Dependencies)
+    // ------------------------------------------------------------------------
+    let audioCtx = null;
+    let soundEnabled = localStorage.getItem('primebet_sound_enabled') !== 'false';
+    let lastTickSec = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function toggleAudio() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem('primebet_sound_enabled', String(soundEnabled));
+      updateSoundUI();
+      if (soundEnabled) playChipSound();
+    }
+
+    function updateSoundUI() {
+      const onIcon = document.getElementById('soundIconOn');
+      const offIcon = document.getElementById('soundIconOff');
+      if (onIcon && offIcon) {
+        onIcon.classList.toggle('hidden', !soundEnabled);
+        offIcon.classList.toggle('hidden', soundEnabled);
+      }
+    }
+    updateSoundUI();
+
+    // Crisp Casino Chip Clink
+    function playChipSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1800, now);
+        osc.frequency.exponentialRampToValueAtTime(700, now + 0.04);
+
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } catch (e) {}
+    }
+
+    // Solid Stack Placement Sound
+    function playBetPlacedSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // Click 1
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(1200, now);
+        osc1.frequency.exponentialRampToValueAtTime(550, now + 0.035);
+        gain1.gain.setValueAtTime(0.3, now);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.045);
+
+        // Click 2 (slight bounce)
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(1600, now + 0.03);
+        osc2.frequency.exponentialRampToValueAtTime(750, now + 0.07);
+        gain2.gain.setValueAtTime(0.28, now + 0.03);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(now + 0.03);
+        osc2.stop(now + 0.085);
+      } catch (e) {}
+    }
+
+    // Countdown Woodblock Tick Sound
+    function playTickSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(980, now);
+        osc.frequency.exponentialRampToValueAtTime(450, now + 0.03);
+
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.04);
+      } catch (e) {}
+    }
+
+    // Dramatic Result Reveal Pop/Whoosh
+    function playResultRevealSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(950, now + 0.12);
+
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.linearRampToValueAtTime(0.3, now + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      } catch (e) {}
+    }
+
+    // Triumphant Casino Victory Chime (C5 - E5 - G5 - C6 Chord + Bell Shimmer)
+    function playWinSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const start = now + idx * 0.07;
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, start);
+
+          gain.gain.setValueAtTime(0.32, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.5);
+        });
+
+        // High sparkle bell
+        const sparkle = ctx.createOscillator();
+        const sGain = ctx.createGain();
+        sparkle.type = 'sine';
+        sparkle.frequency.setValueAtTime(2093.00, now + 0.28);
+        sGain.gain.setValueAtTime(0.22, now + 0.28);
+        sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+        sparkle.connect(sGain);
+        sGain.connect(ctx.destination);
+        sparkle.start(now + 0.28);
+        sparkle.stop(now + 0.85);
+      } catch (e) {}
+    }
+
+    // Subtle Loss Tone
+    function playLossSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.18);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      } catch (e) {}
+    }
+
+    // ------------------------------------------------------------------------
+    // FAKE LIVE PLAYERS ENGINE (Real-Time Masked Player Stream)
+    // ------------------------------------------------------------------------
+    const MASKED_NAMES = [
+      'R***j', 'A***t', 'S***m', 'P***a', 'V***k', 'M***h',
+      'D***p', 'K***n', 'N***h', 'J***t', 'B***u', 'T***r',
+      'H***h', 'G***v', 'C***n', 'Y***h', 'W***m', 'F***z',
+      'L***t', 'Z***d', 'O***r', 'E***a', 'I***n', 'U***l'
+    ];
+
+    const LIVE_MARKETS = [
+      { type: 'color', label: 'RED 1.90x', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' },
+      { type: 'color', label: 'GREEN 1.90x', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      { type: 'color', label: 'VIOLET 4.50x', badgeClass: 'bg-purple-50 text-purple-700 border-purple-200' },
+      { type: 'size', label: 'SMALL 1.90x', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200' },
+      { type: 'size', label: 'BIG 1.90x', badgeClass: 'bg-blue-50 text-blue-700 border-blue-200' },
+      { type: 'num', label: 'NUM 0 (9x)', badgeClass: 'bg-purple-50 text-purple-700 border-purple-200' },
+      { type: 'num', label: 'NUM 1 (9x)', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      { type: 'num', label: 'NUM 3 (9x)', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      { type: 'num', label: 'NUM 5 (9x)', badgeClass: 'bg-purple-50 text-purple-700 border-purple-200' },
+      { type: 'num', label: 'NUM 7 (9x)', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      { type: 'num', label: 'NUM 8 (9x)', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' }
+    ];
+
+    const LIVE_AMOUNTS = [50, 100, 100, 200, 500, 500, 1000, 1000, 2000, 5000];
+    let livePlayersBets = [];
+
+    function generateRandomPlayerBet() {
+      const name = MASKED_NAMES[Math.floor(Math.random() * MASKED_NAMES.length)];
+      const market = LIVE_MARKETS[Math.floor(Math.random() * LIVE_MARKETS.length)];
+      const amount = LIVE_AMOUNTS[Math.floor(Math.random() * LIVE_AMOUNTS.length)];
+      return {
+        id: 'lp_' + Math.random().toString(36).slice(2, 7),
+        name,
+        isUser: false,
+        market: market.label,
+        badgeClass: market.badgeClass,
+        amount
+      };
+    }
+
+    function initLivePlayersList() {
+      livePlayersBets = [];
+      const count = 7 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < count; i++) {
+        livePlayersBets.push(generateRandomPlayerBet());
+      }
+      renderLivePlayers();
+    }
+
+    function renderLivePlayers() {
+      const container = document.getElementById('livePlayersList');
+      if (!container) return;
+
+      container.innerHTML = livePlayersBets.slice(0, 12).map(p => `
+        <div class="grid grid-cols-12 items-center py-1.5 px-2 text-xs hover:bg-white/5 rounded-xl transition ${p.isUser ? 'bg-[#E5B95C]/15 font-black' : ''}">
+          <!-- Player Name -->
+          <div class="col-span-5 flex items-center gap-1.5 min-w-0">
+            <span class="w-5 h-5 rounded-full ${p.isUser ? 'bg-gradient-to-b from-[#F8E7A6] to-[#C99C3E] text-[#1F1503]' : 'bg-[#252529] text-slate-300 border border-white/10'} text-[9px] font-black flex items-center justify-center shrink-0">
+              ${p.name.charAt(0)}
+            </span>
+            <span class="font-extrabold ${p.isUser ? 'text-[#F8E7A6]' : 'text-slate-200'} truncate tabular-nums">${p.name}</span>
+          </div>
+
+          <!-- Market Badge -->
+          <div class="col-span-4 text-center">
+            <span class="inline-block px-1.5 py-0.5 rounded-md text-[9.5px] font-extrabold border ${p.badgeClass} leading-tight whitespace-nowrap">
+              ${p.market}
+            </span>
+          </div>
+
+          <!-- Stake Amount -->
+          <div class="col-span-3 text-right">
+            <span class="font-black ${p.isUser ? 'text-[#F8E7A6]' : 'text-white'} tabular-nums">₹${p.amount.toLocaleString('en-IN')}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addLivePlayerBet(bet) {
+      livePlayersBets.unshift(bet);
+      if (livePlayersBets.length > 15) livePlayersBets.length = 15;
+      renderLivePlayers();
+    }
+
+    // Stream random player bets periodically during open betting phase
+    setInterval(() => {
+      if (!isRoundLocked && Math.random() < 0.65) {
+        addLivePlayerBet(generateRandomPlayerBet());
+        const onlineEl = document.getElementById('liveOnlineCount');
+        if (onlineEl && Math.random() < 0.3) {
+          const count = 1200 + Math.floor(Math.random() * 85);
+          onlineEl.textContent = `${count.toLocaleString('en-IN')} online`;
+        }
+      }
+    }, 2200);
+
+    initLivePlayersList();
+
+    function selectChipAmount(amount) {
+      selectedChip = amount;
+      playChipSound();
+      document.querySelectorAll('#chipPlaqueContainer .chip-plaque').forEach(btn => {
+        const val = Number(btn.getAttribute('data-chip'));
+        btn.classList.toggle('active-plaque', val === amount);
+      });
+    }
+
+    function renderBetSlip() {
+      const container = document.getElementById('betSlipContainer');
+      const countEl = document.getElementById('yourBetsCount');
+      const totalStakeEl = document.getElementById('totalStakeText');
+      const potentialReturnEl = document.getElementById('potentialReturnText');
+      const placeBtn = document.getElementById('placeBetsBtn');
+
+      // Mobile Floating Checkout Bar Elements
+      const mobCountBadge = document.getElementById('mobCheckoutBetsCountBadge');
+      const mobTotalStake = document.getElementById('mobCheckoutTotalStake');
+      const mobPlaceBtn = document.getElementById('mobCheckoutPlaceBtn');
+      const mobPlaceBtnText = document.getElementById('mobCheckoutPlaceBtnText');
+
+      // Mobile Expandable Sheet Elements
+      const mobSheetContainer = document.getElementById('mobileBetSlipItems');
+      const mobSheetCount = document.getElementById('mobSheetBetsCount');
+      const mobSheetStake = document.getElementById('mobSheetTotalStake');
+      const mobSheetReturn = document.getElementById('mobSheetPotentialReturn');
+      const mobSheetBtn = document.getElementById('mobSheetPlaceBtn');
+      const mobSheetBtnLabel = document.getElementById('mobSheetPlaceBtnLabel');
+
+      // Synchronize counts
+      if (countEl) countEl.textContent = betSlip.length;
+      if (mobCountBadge) mobCountBadge.textContent = betSlip.length;
+      if (mobSheetCount) mobSheetCount.textContent = betSlip.length;
+
+      const totalStake = betSlip.reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
+      const potentialReturn = betSlip.reduce((sum, b) => sum + (Number(b.amount) || 0) * b.multiplier, 0);
+
+      const formattedStake = '₹' + totalStake.toLocaleString('en-IN');
+      const formattedReturn = '₹' + potentialReturn.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      // Synchronize total stake & potential returns
+      if (totalStakeEl) totalStakeEl.textContent = formattedStake;
+      if (potentialReturnEl) potentialReturnEl.textContent = formattedReturn;
+
+      if (mobTotalStake) mobTotalStake.textContent = formattedStake;
+      if (mobSheetStake) mobSheetStake.textContent = formattedStake;
+      if (mobSheetReturn) mobSheetReturn.textContent = formattedReturn;
+
+      const isDisabled = isRoundLocked || betSlip.length === 0 || totalStake <= 0;
+
+      if (placeBtn) {
+        placeBtn.disabled = isDisabled;
+      }
+      if (mobPlaceBtn) {
+        mobPlaceBtn.disabled = isDisabled;
+      }
+      if (mobSheetBtn) {
+        mobSheetBtn.disabled = isDisabled;
+      }
+
+      const placeLabel = totalStake > 0 ? `Place ${formattedStake}` : 'Place Bets';
+      if (mobPlaceBtnText) mobPlaceBtnText.textContent = placeLabel;
+      if (mobSheetBtnLabel) mobSheetBtnLabel.textContent = placeLabel;
+
+      // 1. Desktop Bet Slip HTML
+      if (container) {
+        if (betSlip.length === 0) {
+          container.innerHTML = `
+            <div class="py-8 text-center text-xs font-semibold text-slate-400 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
+              Click Red, Green, Violet, Small/Big, or any Number (0–9) to add bets.
+            </div>
+          `;
+        } else {
+          container.innerHTML = betSlip.map((item, idx) => `
+            <div class="bg-[#FBFBFE] border border-slate-100 rounded-2xl px-3 py-2.5 flex items-center justify-between shadow-2xs relative group">
+              <!-- Left: Mini Chip + Bet Name & Multiplier -->
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${createBetSlipChipIcon(item)}
+                <div class="leading-tight truncate">
+                  <div class="text-[14px] font-extrabold text-[#0F172A] truncate">${item.label}</div>
+                  <div class="text-[12px] font-semibold text-[#475569] tabular-nums">${item.multiplier.toFixed(2)}x</div>
+                </div>
+              </div>
+
+              <!-- Center: Stepper [- 100 +] -->
+              <div class="flex items-center bg-[#F3F4F9] rounded-xl p-1 border border-slate-200/80">
+                <button type="button" onclick="adjustBetItemAmount(${idx}, -1)" class="w-6 h-6 rounded-lg text-[#475569] hover:bg-white hover:text-[#0F172A] font-bold text-sm flex items-center justify-center transition">&minus;</button>
+                <input
+                  type="number"
+                  value="${item.amount}"
+                  onchange="setBetItemAmount(${idx}, this.value)"
+                  class="w-12 text-center bg-white rounded-lg py-0.5 mx-1 text-xs font-extrabold text-[#0F172A] border border-slate-200/60 focus:outline-none tabular-nums"
+                />
+                <button type="button" onclick="adjustBetItemAmount(${idx}, 1)" class="w-6 h-6 rounded-lg text-[#475569] hover:bg-white hover:text-[#0F172A] font-bold text-sm flex items-center justify-center transition">+</button>
+              </div>
+
+              <!-- Right: Row Total + Top-Right Remove -->
+              <div class="text-right pl-2 pr-1">
+                <button type="button" onclick="removeBetItem(${idx})" class="absolute top-1.5 right-1.5 text-slate-300 hover:text-rose-500 transition" title="Remove">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="m15 9-6 6M9 9l6 6" stroke-linecap="round"/>
+                  </svg>
+                </button>
+                <span class="text-[13px] font-extrabold text-[#0F172A] tabular-nums block mt-2">₹${item.amount.toLocaleString('en-IN')}</span>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      // 2. Mobile Expandable Sheet Items HTML
+      if (mobSheetContainer) {
+        if (betSlip.length === 0) {
+          mobSheetContainer.innerHTML = `
+            <div class="py-8 text-center text-xs font-semibold text-slate-400 bg-[#252529]/60 rounded-2xl border border-dashed border-white/15">
+              No bets added yet.<br><span class="text-[11px] text-slate-500">Tap Red, Green, Violet, Small/Big, or any Number (0–9) on the board.</span>
+            </div>
+          `;
+        } else {
+          mobSheetContainer.innerHTML = betSlip.map((item, idx) => `
+            <div class="bg-[#252529] border border-white/10 rounded-2xl px-3 py-2.5 flex items-center justify-between shadow-2xs relative">
+              <!-- Left: Mini Chip + Bet Name & Multiplier -->
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${createBetSlipChipIcon(item)}
+                <div class="leading-tight truncate">
+                  <div class="text-[13.5px] font-extrabold text-white truncate">${item.label}</div>
+                  <div class="text-[11.5px] font-semibold text-[#E7C671] tabular-nums">${item.multiplier.toFixed(2)}x payout</div>
+                </div>
+              </div>
+
+              <!-- Center: Stepper [- 100 +] -->
+              <div class="flex items-center bg-[#141417] rounded-xl p-1 border border-white/10">
+                <button type="button" onclick="adjustBetItemAmount(${idx}, -1)" class="w-7 h-7 rounded-lg text-slate-300 active:bg-white/10 active:text-white font-bold text-base flex items-center justify-center transition" aria-label="Decrease">&minus;</button>
+                <input
+                  type="number"
+                  value="${item.amount}"
+                  onchange="setBetItemAmount(${idx}, this.value)"
+                  class="w-14 text-center bg-[#1B1B1E] rounded-lg py-1 mx-1 text-xs font-extrabold text-white border border-white/10 focus:outline-none tabular-nums"
+                />
+                <button type="button" onclick="adjustBetItemAmount(${idx}, 1)" class="w-7 h-7 rounded-lg text-slate-300 active:bg-white/10 active:text-white font-bold text-base flex items-center justify-center transition" aria-label="Increase">+</button>
+              </div>
+
+              <!-- Right: Row Total + Remove Button -->
+              <div class="text-right pl-2 pr-1">
+                <button type="button" onclick="removeBetItem(${idx})" class="absolute top-1.5 right-1.5 text-slate-400 hover:text-rose-400 active:scale-90 transition p-1" title="Remove" aria-label="Remove bet">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="m15 9-6 6M9 9l6 6" stroke-linecap="round"/>
+                  </svg>
+                </button>
+                <span class="text-[13px] font-black text-[#F8E7A6] tabular-nums block mt-2">₹${item.amount.toLocaleString('en-IN')}</span>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // MOBILE BET SLIP SHEET CONTROLLER (Modern Web Guidance: light-dismiss-a-dialog)
+    // ------------------------------------------------------------------------
+    function openMobileBetSlip() {
+      const dialog = document.getElementById('mobileBetSlipDialog');
+      const trigger = document.getElementById('mobileCheckoutExpandBtn');
+      const chevron = document.getElementById('mobCheckoutChevronIcon');
+      if (dialog && typeof dialog.showModal === 'function' && !dialog.open) {
+        dialog.showModal();
+        if (trigger) trigger.setAttribute('aria-expanded', 'true');
+        if (chevron) chevron.classList.add('rotate-180');
+      }
+    }
+
+    function closeMobileBetSlip() {
+      const dialog = document.getElementById('mobileBetSlipDialog');
+      const trigger = document.getElementById('mobileCheckoutExpandBtn');
+      const chevron = document.getElementById('mobCheckoutChevronIcon');
+      if (dialog && dialog.open) {
+        dialog.close();
+      }
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      if (chevron) chevron.classList.remove('rotate-180');
+    }
+
+    function toggleMobileBetSlip() {
+      const dialog = document.getElementById('mobileBetSlipDialog');
+      if (dialog && dialog.open) {
+        closeMobileBetSlip();
+      } else {
+        openMobileBetSlip();
+      }
+    }
+
+    // Fallback for light-dismiss on mobile bet slip backdrop click
+    (function initMobileBetSlipLightDismiss() {
+      const dialog = document.getElementById('mobileBetSlipDialog');
+      if (dialog) {
+        dialog.addEventListener('click', (event) => {
+          if (event.target !== dialog) return;
+          const rect = dialog.getBoundingClientRect();
+          const isInside = (
+            rect.top <= event.clientY &&
+            event.clientY <= rect.bottom &&
+            rect.left <= event.clientX &&
+            event.clientX <= rect.right
+          );
+          if (!isInside) closeMobileBetSlip();
+        });
+        dialog.addEventListener('close', () => {
+          const trigger = document.getElementById('mobileCheckoutExpandBtn');
+          const chevron = document.getElementById('mobCheckoutChevronIcon');
+          if (trigger) trigger.setAttribute('aria-expanded', 'false');
+          if (chevron) chevron.classList.remove('rotate-180');
+        });
+      }
+    })();
+
+    function handleAddBet(selectionType, selection, label, multiplier) {
+      const key = `${selectionType}_${selection}`;
+      const existing = betSlip.find(b => b.key === key);
+      if (existing) {
+        existing.amount += selectedChip;
+      } else {
+        betSlip.push({
+          key,
+          selectionType,
+          selection,
+          label,
+          multiplier,
+          amount: selectedChip
+        });
+      }
+      playChipSound();
+      renderBetSlip();
+    }
+
+    function adjustBetItemAmount(idx, direction) {
+      const item = betSlip[idx];
+      if (!item) return;
+      const step = item.amount >= 100 ? 50 : 10;
+      const next = item.amount + direction * step;
+      if (next <= 0) {
+        betSlip.splice(idx, 1);
+      } else {
+        item.amount = next;
+      }
+      playChipSound();
+      renderBetSlip();
+    }
+
+    function setBetItemAmount(idx, rawValue) {
+      const item = betSlip[idx];
+      if (!item) return;
+      const val = Math.max(10, Math.round(Number(rawValue) || 10));
+      item.amount = val;
+      renderBetSlip();
+    }
+
+    function removeBetItem(idx) {
+      betSlip.splice(idx, 1);
+      renderBetSlip();
+    }
+
+    function clearAllBets() {
+      betSlip = [];
+      renderBetSlip();
+    }
+
+    function pulseBoardHint() {
+      showToast('Select Red, Green, Violet, Small/Big, or any Number 0–9 on the board!');
+    }
+
+    renderBetSlip();
+
+    // ------------------------------------------------------------------------
+    // 5. RENDER RECENT RESULTS STRIP (20 MINI CASINO CHIPS)
+    // ------------------------------------------------------------------------
+    function renderRecentResultsStrip() {
+      const strip = document.getElementById('recentResultsStrip');
+      if (!strip) return;
+      const list = recentHistory.slice(0, 20);
+      strip.innerHTML = list.map((item, idx) => `
+        <div class="shrink-0" title="Round #${item.roundNumber || ''}: Number ${item.number}">
+          ${createNumberChipSVG(item.number, 'w-[34px] h-[34px] sm:w-[37px] sm:h-[37px]', 48, 'recent_' + idx)}
+        </div>
+      `).join('');
+    }
+    renderRecentResultsStrip();
+
+    // ------------------------------------------------------------------------
+    // 6. SUBMIT BET SLIP TO LIVE 24/7 30-SECOND SERVER
+    // ------------------------------------------------------------------------
+    const API_ORIGIN = (window.location.protocol.startsWith('http') && window.location.port !== '5500')
+      ? window.location.origin
+      : 'http://localhost:8080';
+
+    async function submitBetSlip() {
+      if (window.PrimebetAuth && !window.PrimebetAuth.authenticated) {
+        window.PrimebetAuth.showAuthModal('Log in or sign up to place bets on Colour Trading.');
+        return;
+      }
+
+      if (isRoundLocked) {
+        showToast('Round is locked for draw! Wait a moment for the next 30s round.', true);
+        return;
+      }
+      if (betSlip.length === 0) {
+        showToast('Add at least one bet to your slip first.', true);
+        return;
+      }
+
+      const totalStake = betSlip.reduce((s, b) => s + b.amount, 0);
+      const currentBal = getBalance();
+      if (totalStake > currentBal) {
+        showToast('Insufficient wallet balance! Click + next to your wallet to top up.', true);
+        return;
+      }
+
+      // Close mobile sheet if open
+      closeMobileBetSlip();
+
+      // Deduct stake immediately
+      setBalance(currentBal - totalStake);
+      playBetPlacedSound();
+
+      const betsPayload = betSlip.map(b => ({
+        selectionType: b.selectionType,
+        selection: b.selection,
+        label: b.label,
+        multiplier: b.multiplier,
+        amount: b.amount
+      }));
+
+      // Save locally for current round settlement
+      if (activePlacedRoundId !== currentRoundNumber) {
+        activePlacedRoundId = currentRoundNumber;
+        activePlacedBets = [];
+      }
+      activePlacedBets.push(...betsPayload);
+      updatePlacedBanner();
+
+      // Show user's bets in the fake Live Players stream
+      betsPayload.forEach(b => {
+        addLivePlayerBet({
+          id: 'user_' + Math.random().toString(36).slice(2, 7),
+          name: 'You (PrimeBet)',
+          isUser: true,
+          market: `${b.label.toUpperCase()} (${b.multiplier.toFixed(2)}x)`,
+          badgeClass: b.selectionType === 'color' && b.selection === 'green' ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : b.selectionType === 'color' && b.selection === 'violet' ? 'bg-purple-50 text-purple-700 border-purple-200'
+            : b.selectionType === 'color' && b.selection === 'red' ? 'bg-rose-50 text-rose-700 border-rose-200'
+            : b.selectionType === 'size' && b.selection === 'small' ? 'bg-amber-50 text-amber-800 border-amber-200'
+            : b.selectionType === 'size' && b.selection === 'big' ? 'bg-blue-50 text-blue-700 border-blue-200'
+            : 'bg-purple-50 text-purple-700 border-purple-200',
+          amount: b.amount
+        });
+      });
+
+      // Send to 24/7 server
+      try {
+        const adminCfg = (typeof getAdminConfig === 'function') ? getAdminConfig() : null;
+        const res = await fetch(`${API_ORIGIN}/api/colour-trading/bet`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            bets: betsPayload,
+            adminConfig: adminCfg
+          })
+        });
+
+        if (res.status === 401) {
+          setBalance(currentBal);
+          if (window.PrimebetAuth) window.PrimebetAuth.showAuthModal('Your session expired. Please log in again.');
+          return;
+        }
+
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Failed to place bet.', true);
+          setBalance(currentBal);
+          return;
+        }
+
+        if (data.balance !== undefined && window.PrimebetAuth) {
+          window.PrimebetAuth.updateBalance(data.balance);
+        }
+      } catch (e) {
+        // Offline fallback still settles locally
+      }
+
+      showToast(`Placed ${betsPayload.length} bet(s) (₹${totalStake.toLocaleString('en-IN')}) on Round #${currentRoundNumber}`);
+    }
+
+    function updatePlacedBanner() {
+      const banner = document.getElementById('placedBetsBanner');
+      const textEl = document.getElementById('placedBetsBannerText');
+      const amtEl = document.getElementById('placedBetsBannerAmount');
+      if (!banner) return;
+
+      if (activePlacedRoundId === currentRoundNumber && activePlacedBets.length > 0) {
+        const total = activePlacedBets.reduce((s, b) => s + b.amount, 0);
+        banner.classList.remove('hidden');
+        textEl.textContent = `Locked in Round #${currentRoundNumber} (${activePlacedBets.length})`;
+        amtEl.textContent = `₹${total.toLocaleString('en-IN')}`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    // Evaluate payout for activePlacedBets when round finishes
+    let lastSettledRoundNum = null;
+    let lastRoundOutcome = null;
+
+    function settleCompletedRound(winningNum, finishedRoundNum) {
+      if (lastSettledRoundNum === finishedRoundNum && lastRoundOutcome) {
+        return lastRoundOutcome;
+      }
+
+      lastSettledRoundNum = finishedRoundNum;
+
+      if (!activePlacedBets || activePlacedBets.length === 0) {
+        lastRoundOutcome = {
+          hadBets: false,
+          won: false,
+          totalStake: 0,
+          totalPayout: 0,
+          winningNum,
+          finishedRoundNum
+        };
+        return lastRoundOutcome;
+      }
+
+      const winColors = [];
+      if ([1, 3, 5, 7, 9].includes(winningNum)) winColors.push('green');
+      if ([0, 2, 4, 6, 8].includes(winningNum)) winColors.push('red');
+      if ([0, 5].includes(winningNum)) winColors.push('violet');
+      const winSize = winningNum >= 5 ? 'big' : 'small';
+
+      let totalStake = 0;
+      let totalPayout = 0;
+
+      activePlacedBets.forEach(b => {
+        totalStake += b.amount;
+        if (b.selectionType === 'color' && winColors.includes(b.selection)) {
+          const mult = b.selection === 'violet' ? 4.50 : 1.90;
+          totalPayout += +(b.amount * mult).toFixed(2);
+        } else if (b.selectionType === 'size' && b.selection === winSize) {
+          totalPayout += +(b.amount * 1.90).toFixed(2);
+        } else if (b.selectionType === 'number' && Number(b.selection) === winningNum) {
+          totalPayout += +(b.amount * 9.00).toFixed(2);
+        }
+      });
+
+      if (totalPayout > 0) {
+        setBalance(getBalance() + totalPayout);
+      }
+
+      // Record to global PrimeBet99 stats for dashboard sync
+      if (typeof getGameStats === 'function' && typeof saveGameStats === 'function') {
+        const stats = getGameStats();
+        stats.totalBets = (stats.totalBets || 0) + activePlacedBets.length;
+        stats.totalWagered = (stats.totalWagered || 0) + totalStake;
+        if (totalPayout > (stats.biggestWin || 0)) stats.biggestWin = totalPayout;
+        stats.recentBets = stats.recentBets || [];
+        stats.recentBets.unshift({
+          game: 'Colour Trading',
+          multiplier: totalPayout > 0 ? +(totalPayout / totalStake).toFixed(2) : 0,
+          profit: +(totalPayout - totalStake).toFixed(2),
+          payout: totalPayout,
+          bet: totalStake,
+          won: totalPayout > 0,
+          time: 'Just now'
+        });
+        stats.recentBets = stats.recentBets.slice(0, 15);
+        saveGameStats(stats);
+      }
+      if (typeof window.fetchLivePlatformStats === 'function') {
+        window.fetchLivePlatformStats();
+      }
+      if (window.PrimebetAuth?.authenticated) {
+        setTimeout(() => window.PrimebetAuth.refresh(), 400);
+      }
+
+      lastRoundOutcome = {
+        hadBets: true,
+        won: totalPayout > 0,
+        totalStake,
+        totalPayout,
+        winningNum,
+        finishedRoundNum
+      };
+
+      activePlacedBets = [];
+      activePlacedRoundId = null;
+      updatePlacedBanner();
+
+      return lastRoundOutcome;
+    }
+
+    // ------------------------------------------------------------------------
+    // 7. ROUND RESULT POPUP MODAL CONTROLLER (Modern Web Guidance)
+    // ------------------------------------------------------------------------
+    let currentResultDialogRound = null;
+
+    function showResultDialog(resultData, outcome, remainingSec = 5, totalSec = 5) {
+      const dialog = document.getElementById('roundResultDialog');
+      if (!dialog) return;
+
+      const num = Number(resultData.number);
+      const roundNum = resultData.roundNumber || currentRoundNumber;
+
+      // Update round number badge
+      const roundNumEl = document.getElementById('resDialogRoundNumber');
+      if (roundNumEl) roundNumEl.textContent = roundNum;
+
+      // Update 3D casino chip graphic
+      const chipContainer = document.getElementById('resDialogChipGraphic');
+      if (chipContainer) {
+        chipContainer.innerHTML = createNumberChipSVG(num, 'w-[90px] h-[90px]', 50, 'res_win');
+      }
+
+      // Update radial aura glow
+      const aura = document.getElementById('resDialogChipAura');
+      if (aura) {
+        if (num === 0 || num === 5) {
+          aura.className = 'absolute inset-0 m-auto w-24 h-24 rounded-full blur-xl opacity-75 bg-purple-500';
+        } else if ([1, 3, 7, 9].includes(num)) {
+          aura.className = 'absolute inset-0 m-auto w-24 h-24 rounded-full blur-xl opacity-75 bg-emerald-500';
+        } else {
+          aura.className = 'absolute inset-0 m-auto w-24 h-24 rounded-full blur-xl opacity-75 bg-rose-500';
+        }
+      }
+
+      // Update Colour badge
+      const cBadge = document.getElementById('resDialogColourBadge');
+      if (cBadge) {
+        if (num === 0) {
+          cBadge.textContent = 'RED + VIOLET 4.50x';
+          cBadge.className = 'px-3 py-1 rounded-xl text-xs font-black shadow-2xs bg-purple-50 text-purple-700 border border-purple-200';
+        } else if (num === 5) {
+          cBadge.textContent = 'GREEN + VIOLET 4.50x';
+          cBadge.className = 'px-3 py-1 rounded-xl text-xs font-black shadow-2xs bg-purple-50 text-purple-700 border border-purple-200';
+        } else if ([1, 3, 7, 9].includes(num)) {
+          cBadge.textContent = 'GREEN 1.90x';
+          cBadge.className = 'px-3 py-1 rounded-xl text-xs font-black shadow-2xs bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else {
+          cBadge.textContent = 'RED 1.90x';
+          cBadge.className = 'px-3 py-1 rounded-xl text-xs font-black shadow-2xs bg-rose-50 text-rose-700 border border-rose-200';
+        }
+      }
+
+      // Update Number & Size badges
+      const nBadge = document.getElementById('resDialogNumberBadge');
+      if (nBadge) nBadge.textContent = `NUMBER ${num} (9.00x)`;
+
+      const sBadge = document.getElementById('resDialogSizeBadge');
+      if (sBadge) {
+        const sizeText = num >= 5 ? 'BIG 5-9 (1.90x)' : 'SMALL 0-4 (1.90x)';
+        sBadge.textContent = sizeText;
+        sBadge.className = num >= 5
+          ? 'px-3 py-1 rounded-xl text-xs font-black shadow-2xs bg-blue-50 text-blue-700 border border-blue-200'
+          : 'px-3 py-1 rounded-xl text-xs font-black shadow-2xs bg-amber-50 text-amber-800 border border-amber-200';
+      }
+
+      // Update Player Outcome
+      const outcomeContainer = document.getElementById('resDialogPlayerOutcome');
+      if (outcomeContainer) {
+        if (outcome && outcome.hadBets) {
+          if (outcome.won) {
+            outcomeContainer.className = 'rounded-2xl p-3.5 my-2.5 bg-emerald-500/15 border border-emerald-500/35 text-center shadow-xs';
+            outcomeContainer.innerHTML = `
+              <div class="text-[11px] font-black text-emerald-400 uppercase tracking-wider mb-0.5 flex items-center justify-center gap-1">
+                <svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/></svg>
+                <span>CONGRATULATIONS!</span>
+              </div>
+              <div class="text-2xl font-black text-emerald-300 tabular-nums leading-tight">+ ₹${outcome.totalPayout.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
+              <div class="text-[10.5px] font-semibold text-emerald-300/80 mt-1">Stake: ₹${outcome.totalStake.toLocaleString('en-IN')} • Winnings Credited</div>
+            `;
+          } else {
+            outcomeContainer.className = 'rounded-2xl p-3 my-2 bg-[#252529] border border-white/10 text-center';
+            outcomeContainer.innerHTML = `
+              <div class="text-[11px] font-bold text-slate-400 mb-0.5">Round Settled</div>
+              <div class="text-sm font-extrabold text-white tabular-nums">Stake: ₹${outcome.totalStake.toLocaleString('en-IN')}</div>
+              <div class="text-[11px] font-semibold text-slate-400 mt-0.5">Better luck next round!</div>
+            `;
+          }
+        } else {
+          outcomeContainer.className = 'rounded-2xl p-2.5 my-2 bg-[#252529] border border-white/10 text-center';
+          outcomeContainer.innerHTML = `
+            <div class="text-[11.5px] font-bold text-white">Round #${roundNum} Result Announced</div>
+            <div class="text-[10.5px] font-medium text-slate-400 mt-0.5">Place your bets when the next round starts!</div>
+          `;
+        }
+      }
+
+      // Update countdown bar & text
+      updateResultDialogCountdown(remainingSec, totalSec);
+
+      // Open modal if not open
+      if (!dialog.open) {
+        currentResultDialogRound = roundNum;
+        dialog.showModal();
+        playResultRevealSound();
+        if (outcome && outcome.hadBets) {
+          if (outcome.won) {
+            setTimeout(() => playWinSound(), 260);
+          } else {
+            setTimeout(() => playLossSound(), 260);
+          }
+        }
+      }
+    }
+
+    function updateResultDialogCountdown(remainingSec, totalSec = 5) {
+      const secEl = document.getElementById('resDialogNextSec');
+      const barEl = document.getElementById('resDialogProgressBar');
+      if (secEl) secEl.textContent = `${Math.max(1, remainingSec)}s`;
+      if (barEl) {
+        const pct = Math.max(0, Math.min(100, (remainingSec / totalSec) * 100));
+        barEl.style.width = `${pct}%`;
+      }
+    }
+
+    function closeResultDialog() {
+      const dialog = document.getElementById('roundResultDialog');
+      if (dialog && dialog.open) {
+        dialog.close();
+      }
+      currentResultDialogRound = null;
+    }
+
+    // Fallback for light-dismiss on dialog backdrop click (Modern Web Guidance)
+    (function initDialogLightDismissFallback() {
+      const dialog = document.getElementById('roundResultDialog');
+      if (dialog && !('closedBy' in HTMLDialogElement.prototype)) {
+        dialog.addEventListener('click', (event) => {
+          if (event.target !== dialog) return;
+          const rect = dialog.getBoundingClientRect();
+          const isDialogContent = (
+            rect.top <= event.clientY &&
+            event.clientY <= rect.top + rect.height &&
+            rect.left <= event.clientX &&
+            event.clientX <= rect.left + rect.width
+          );
+          if (isDialogContent) return;
+          closeResultDialog();
+        });
+      }
+    })();
+
+    // ------------------------------------------------------------------------
+    // 8. LIVE 24/7 30-SECOND SERVER SYNCHRONIZATION LOOP (with 5s Result Showcase)
+    // ------------------------------------------------------------------------
+    let lastSeenPeriodId = null;
+    let lastSeenRoundNumber = null;
+    let fallbackPhase = 'BETTING'; // 'BETTING' or 'RESULT'
+    let fallbackRemainingDeci = 300; // 30.0s betting
+    let fallbackResultDeci = 50;     // 5.0s result showcase
+
+    function updateCountdownRingUI(remainingMs, status, roundNum, resultRemainingSec) {
+      const sec = Math.ceil(remainingMs / 1000);
+      const formattedSec = sec < 10 ? '0' + sec : String(sec);
+      const countdownEl = document.getElementById('countdownText');
+      const subtextEl = document.getElementById('countdownSubtext');
+      const roundEl = document.getElementById('roundNumberText');
+      const ringEl = document.getElementById('roundProgressRing');
+      const placeBtn = document.getElementById('placeBetsBtn');
+      const mobPlaceBtn = document.getElementById('mobCheckoutPlaceBtn');
+      const mobSheetBtn = document.getElementById('mobSheetPlaceBtn');
+
+      if (roundEl && roundNum) roundEl.textContent = roundNum;
+
+      if (status === 'SHOWING_RESULT') {
+        isRoundLocked = true;
+        lastTickSec = null;
+        if (countdownEl) countdownEl.textContent = `00:00`;
+        if (subtextEl) {
+          subtextEl.textContent = `Result Revealed`;
+          subtextEl.className = 'text-[11px] font-black text-[#F8E7A6] mt-1 leading-tight';
+        }
+        if (ringEl) {
+          ringEl.setAttribute('value', '0');
+          ringEl.classList.remove('locked-ring');
+        }
+        if (placeBtn) placeBtn.disabled = true;
+        if (mobPlaceBtn) mobPlaceBtn.disabled = true;
+        if (mobSheetBtn) mobSheetBtn.disabled = true;
+        return;
+      }
+
+      if (countdownEl) countdownEl.textContent = `00:${formattedSec}`;
+      isRoundLocked = status === 'LOCKED' || sec <= 3;
+
+      // Countdown audio tick during final 3 seconds
+      if (sec <= 3 && sec >= 1) {
+        if (lastTickSec !== sec) {
+          lastTickSec = sec;
+          playTickSound();
+        }
+      } else if (sec > 3) {
+        lastTickSec = null;
+      }
+
+      if (subtextEl) {
+        subtextEl.textContent = isRoundLocked ? 'Locked — Drawing' : 'Place your bets';
+        subtextEl.className = isRoundLocked
+          ? 'text-[11px] font-bold text-rose-400 mt-1 leading-tight'
+          : 'text-[11px] font-semibold text-[#E7C671] mt-1 leading-tight';
+      }
+
+      if (ringEl) {
+        const val = Math.max(0, Math.min(300, Math.round(remainingMs / 100)));
+        ringEl.setAttribute('value', String(val));
+        ringEl.classList.toggle('locked-ring', isRoundLocked);
+      }
+
+      const totalStake = betSlip.reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
+      const isPlaceDisabled = isRoundLocked || betSlip.length === 0 || totalStake <= 0;
+      if (placeBtn) {
+        placeBtn.disabled = isPlaceDisabled;
+      }
+      if (mobPlaceBtn) {
+        mobPlaceBtn.disabled = isPlaceDisabled;
+      }
+      if (mobSheetBtn) {
+        mobSheetBtn.disabled = isPlaceDisabled;
+      }
+    }
+
+    async function pollLiveServer() {
+      try {
+        const res = await fetch(`${API_ORIGIN}/api/colour-trading/state`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Server unreachable');
+        const data = await res.json();
+
+        currentPeriodId = data.periodId;
+        currentRoundNumber = data.roundNumber || 482931;
+
+        if (lastSeenRoundNumber !== currentRoundNumber) {
+          lastSeenRoundNumber = currentRoundNumber;
+          initLivePlayersList();
+        }
+
+        // PHASE 1: SHOWING RESULT (5-second popup in the middle)
+        if (data.status === 'SHOWING_RESULT') {
+          if (data.lastResult) {
+            const outcome = settleCompletedRound(data.lastResult.number, data.lastResult.roundNumber);
+            showResultDialog(data.lastResult, outcome, data.resultRemainingSec || 5, data.resultSec || 5);
+          }
+        }
+        // PHASE 2: BETTING or LOCKED (New round started or in progress)
+        else {
+          // If result popup was open, close it now that the new round has started!
+          closeResultDialog();
+          lastRoundOutcome = null;
+        }
+
+        updateCountdownRingUI(data.remainingMs, data.status, currentRoundNumber, data.resultRemainingSec);
+        updatePlacedBanner();
+
+        if (Array.isArray(data.history) && data.history.length > 0) {
+          recentHistory = data.history;
+          renderRecentResultsStrip();
+        }
+      } catch (err) {
+        // Fallback local 30s betting + 5s result showcase loop if server isn't reachable
+        if (fallbackPhase === 'BETTING') {
+          fallbackRemainingDeci -= 2;
+          if (fallbackRemainingDeci <= 0) {
+            fallbackPhase = 'RESULT';
+            fallbackResultDeci = 50;
+
+            const finishedRound = currentRoundNumber;
+            const nextNum = Math.floor(Math.random() * 10);
+            const finishedData = { number: nextNum, roundNumber: finishedRound };
+            recentHistory.unshift(finishedData);
+            if (recentHistory.length > 30) recentHistory.length = 30;
+            renderRecentResultsStrip();
+
+            const outcome = settleCompletedRound(nextNum, finishedRound);
+            showResultDialog(finishedData, outcome, 5, 5);
+          } else {
+            const remMs = fallbackRemainingDeci * 100;
+            updateCountdownRingUI(remMs, remMs <= 3000 ? 'LOCKED' : 'BETTING', currentRoundNumber);
+          }
+        } else if (fallbackPhase === 'RESULT') {
+          fallbackResultDeci -= 2;
+          const remSec = Math.ceil(fallbackResultDeci / 10);
+          updateResultDialogCountdown(remSec, 5);
+
+          if (fallbackResultDeci <= 0) {
+            closeResultDialog();
+            lastRoundOutcome = null;
+            fallbackPhase = 'BETTING';
+            fallbackRemainingDeci = 300;
+            currentRoundNumber += 1;
+            updateCountdownRingUI(30000, 'BETTING', currentRoundNumber);
+          }
+        }
+      }
+    }
+
+    pollLiveServer();
+    setInterval(pollLiveServer, 200);
+
+    // ------------------------------------------------------------------------
+    // 8. MODALS & TOAST HELPERS
+    // ------------------------------------------------------------------------
+    let toastTimer = null;
+    function showToast(msg, isAlert = false) {
+      const banner = document.getElementById('toastBanner');
+      const inner = document.getElementById('toastInner');
+      const text = document.getElementById('toastText');
+      if (!banner || !text) return;
+
+      text.textContent = msg;
+      inner.className = isAlert
+        ? 'bg-rose-600 text-white px-5 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2.5'
+        : 'bg-[#191538] text-white px-5 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2.5';
+
+      banner.classList.remove('opacity-0', 'translate-y-3');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('opacity-0', 'translate-y-3');
+        banner.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+
+    function openHistoryModal() {
+      const modal = document.getElementById('historyModal');
+      const listEl = document.getElementById('historyModalList');
+      if (!modal || !listEl) return;
+
+      listEl.innerHTML = recentHistory.slice(0, 20).map((h, i) => {
+        const n = Number(h.number);
+        const cLabel = (n === 0) ? 'Red + Violet' : (n === 5) ? 'Green + Violet' : ([1, 3, 7, 9].includes(n) ? 'Green' : 'Red');
+        const sizeLabel = n >= 5 ? 'Big (5-9)' : 'Small (0-4)';
+        return `
+          <div class="py-2.5 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-3">
+              ${createNumberChipSVG(n, 'w-9 h-9', 46, 'modal_' + i)}
+              <div>
+                <div class="font-extrabold text-white">Round #${h.roundNumber || (currentRoundNumber - i - 1)}</div>
+                <div class="text-[11px] text-slate-400 font-medium">${cLabel} • ${sizeLabel}</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-[#252529] border border-white/10 font-extrabold text-[#F8E7A6] tabular-nums">Number ${n}</span>
+          </div>
+        `;
+      }).join('');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeHistoryModal() {
+      const modal = document.getElementById('historyModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function openHowToPlayModal() {
+      const dialog = document.getElementById('howToPlayDialog');
+      if (dialog) {
+        playChipSound();
+        if (typeof dialog.showModal === 'function') {
+          dialog.showModal();
+        }
+      }
+    }
+
+    function closeHowToPlayModal() {
+      const dialog = document.getElementById('howToPlayDialog');
+      if (dialog && dialog.open) {
+        dialog.close();
+      }
+    }
+
+    // Aliases for compatibility
+    function openRulesModal() { openHowToPlayModal(); }
+    function closeRulesModal() { closeHowToPlayModal(); }
+
+    // Fallback for light-dismiss on How to Play dialog backdrop click (Modern Web Guidance)
+    (function initHowToPlayLightDismissFallback() {
+      const dialog = document.getElementById('howToPlayDialog');
+      if (dialog && !('closedBy' in HTMLDialogElement.prototype)) {
+        dialog.addEventListener('click', (event) => {
+          if (event.target !== dialog) return;
+          const rect = dialog.getBoundingClientRect();
+          const isDialogContent = (
+            rect.top <= event.clientY &&
+            event.clientY <= rect.top + rect.height &&
+            rect.left <= event.clientX &&
+            event.clientX <= rect.left + rect.width
+          );
+          if (isDialogContent) return;
+          closeHowToPlayModal();
+        });
+      }
+    })();
+
+    const depositBtnEl = document.getElementById('openDepositModalBtn');
+    if (depositBtnEl) {
+      depositBtnEl.addEventListener('click', (e) => {
+        if (window.PrimebetAuth && !window.PrimebetAuth.authenticated) {
+          e.preventDefault();
+          window.PrimebetAuth.showAuthModal('Log in to deposit funds to your wallet.');
+        }
+      });
+    }
+
+    function closeDepositModal() {
+      const modal = document.getElementById('depositModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function addWalletFunds(amount) {
+      setBalance(getBalance() + amount);
+      showToast(`+ ₹${amount.toLocaleString('en-IN')} added to your wallet!`);
+      closeDepositModal();
+    }
+  </script>
+</body>
+</html>
